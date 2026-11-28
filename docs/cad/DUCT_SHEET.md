@@ -152,6 +152,8 @@ finite fitting/installation and engineering acceptance remain separate.
 ## Verify saved plan flow labels
 
 Run `bsa delivery verify-duct-flow-labels SAVED.dxf SOURCE.json BINDING.json`.
+From MCP call `bsa_verify_duct_flow_labels` with the same three project-relative
+paths as `drawing`, `source` and `binding`. Read the returned engineering status.
 For a native DWG, use the DXF exported from the actual reopened drawing. The
 command prints a JSON receipt. Exit 0 means the declared check passed. Exit 2
 means a finding, pending association, or invalid input. Use the actual plot to

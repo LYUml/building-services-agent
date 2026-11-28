@@ -44,6 +44,7 @@ OPERATIONS=frozenset('bsa.'+module+'.'+name for module,names in {
     'ifc_port_bcf':'run verify_export',
     'delivery_archive':'verify_archive',
     'air_terminal_review':'review',
+    'duct_flow_labels':'run',
     'three_phase_drawing':'verify_contacts',
     'changes.access':'checkpoint inspect',
 }.items() for name in names.split())
