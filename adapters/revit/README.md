@@ -376,3 +376,43 @@ The untouched source fixture has the checksum above. The saved native route
 SHA-256 is `225a7d7478547c2f19c2b00c874653cd0ab551e5994a671e4083f47a9a1f10a5`.
 Slope, hydraulics, clearance across other categories and installation remain
 outside this test.
+
+### Reconcile a reopened native pipe schedule
+
+A separate byte-checked copy of the two-pipe elbow trial received unique
+instance Marks on both pipes and the fitting. Horizun's typed schedule tools
+created an itemized, host-only Revit Pipes schedule with Mark, Length and
+Diameter, applied a trial Mark prefix filter, and set both numeric columns to
+millimetres with 0.1 mm rounding. The exact active RVT path was checked before
+each mutation. After Revit's built-in Save, Close and Open, an independent
+bridge session read back native schedule 1750222, `BSA Route Pipe Schedule`.
+Its two displayed rows each show 1857.1 mm length and 101.6 mm nominal
+diameter. The fitting remains available in the separate external inventory.
+
+Query the same host elements before and after the schedule edit and native
+reopen with links excluded, cache bypass, connectors in millimetres, and the
+instance parameters Mark, Length, Diameter, System Type and Reference Level.
+Supply the native `horizun_get_schedule_data` readback as a separate input.
+The script compares identities, ports, reciprocal peers, and straight pipe
+length from Revit's internal-feet Length and the three-dimensional connector
+chord. The native displayed cells are reconciled by Mark within half the
+declared display rounding step. This method applies to a closed selection
+of straight round pipes and two-port round fittings, with all connected
+peers selected. An external CSV row retains each port's observed direction,
+peer owner, origin and nominal diameter. Fitting rows have no centreline
+length. The pipe diameter is nominal and does not give the hydraulic bore.
+
+```powershell
+python scripts/verify_revit_route_schedule.py BEFORE.json REOPENED-ELEMENTS.json --coordinate-units mm --tolerance-mm 0.01 --native-schedule REOPENED-NATIVE-SCHEDULE.json --schedule-rounding-mm 0.1 --csv NEW-EXTERNAL-INVENTORY.csv
+```
+
+The verifier consumes JSON captures. Native save, reopen, units, and file
+identity are established by the host and recorded separately. The model and
+captures are retained locally in `runs/revit-route-schedule-eb266d4a`.
+The original trial RVT kept its earlier SHA-256. The schedule RVT SHA-256 is
+`5549a8cae7f51ccccf558e2e14b93a582c62591b294a6fea3f6ed20fe7465d5f`.
+The native schedule capture SHA-256 is
+`45e456d5fd301e4cc2a3a20a6cdd3d02e688491c1e0bd5a6ff752a7448b43fb6`.
+The CSV is an independent three-element inventory, while the native schedule
+lists the two pipes. Sheet placement and plotted presentation remain outside
+this trial.
