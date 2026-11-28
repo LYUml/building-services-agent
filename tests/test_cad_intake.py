@@ -119,6 +119,12 @@ class CADIntakeTests(unittest.TestCase):
         (ROOT/'runs').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT/'runs') as folder:
             root=Path(folder);path,selection=fixture(root);dwg=root/'synthetic-base.dwg'
+            doc=ezdxf.readfile(path)
+            model=doc.modelspace()
+            note=model.add_mtext('Terminal branch',dxfattribs={'insert': (3600,4300,0)})
+            model.add_leader([(3500,4000,0),(3550,4300,0),(3600,4300,0)],
+                             dxfattribs={'annotation_handle':note.dxf.handle,'annotation_type':0})
+            doc.saveas(path)
             condition=f'(= (strcase (vl-string-translate (chr 92) "/" (strcat (getvar "DWGPREFIX") (getvar "DWGNAME")))) (strcase {lisp_string(path)}))'
             script=root/'create.scr';script.write_text(f'(if {condition} (progn (setvar "FILEDIA" 0) (command "_.SAVEAS" "2018" {lisp_string(dwg)})))\n_.QUIT\n_Y\n',encoding='ascii')
             execute(DEFAULT_EXE,path,script,root/'create.log',120)
@@ -130,6 +136,12 @@ class CADIntakeTests(unittest.TestCase):
             measurements=json.loads((root/'intake/measurements.json').read_text())
             self.assertEqual(measurements['areas'][0]['area_m2'],18)
             self.assertFalse(result['design_accepted'])
+            entities=json.loads((root/'intake/inventory.json').read_text())['entities']
+            leader,=[row for row in entities if row['type']=='LEADER']
+            self.assertTrue(leader['has_arrowhead'])
+            self.assertEqual(leader['vertices'][0],[3500,4000,0])
+            note,=[row for row in entities if row['handle']==leader['annotation_handle']]
+            self.assertEqual(note['text'],'Terminal branch')
 
 
 if __name__=='__main__':unittest.main()
