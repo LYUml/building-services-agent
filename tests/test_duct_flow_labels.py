@@ -161,6 +161,24 @@ class DuctFlowLabelsTests(unittest.TestCase):
         self.assertEqual(ambiguous["reason"], "ambiguous_saved_centrelines")
         self.assertCountEqual(ambiguous["candidate_line_handles"], [line.dxf.handle, duplicate.dxf.handle])
 
+    def test_discover_label_targets_without_using_the_displayed_value(self):
+        for options, status in [({}, "pass"), ({"wrong_flow": True}, "fail"),
+                                ({"wrong_leader": True}, "fail"), ({"ambiguous": True}, "pending")]:
+            with self.subTest(options=options):
+                self.replay(**options)
+                spec = json.loads(self.binding.read_text())
+                spec["labels"] = "text_or_linked_leader"
+                del spec["sections"]
+                spec["centreline_layers"] = ["0"]
+                self.binding.write_text(json.dumps(spec))
+                report = run(self.drawing, self.source, self.binding)
+                self.assertEqual(report["status"], status)
+                self.assertEqual(len(report["labels"]), 3)
+                if options.get("wrong_leader"):
+                    misplaced = next(row for row in report["labels"] if row.get("leader_handle"))
+                    self.assertEqual(misplaced["section"], "B")
+                    self.assertEqual(misplaced["reason"], "section_flow_mismatch")
+
     def test_cli_and_changed_artifact(self):
         self.replay(wrong_flow=True)
         command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",

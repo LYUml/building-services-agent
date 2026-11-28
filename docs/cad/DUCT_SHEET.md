@@ -184,7 +184,14 @@ If section handles are unavailable, use `centreline_layers` in place of
 against both source endpoints in either drawing direction. It returns the
 candidate handles for each section. Missing and duplicate matches stay pending.
 Use explicit section handles to check whether a previously identified entity
-has moved. Both modes use the supplied label bindings.
+has moved. For label layers that use local text placement or linked classic LEADERs, set
+`labels` to `"text_or_linked_leader"` to scan the displayed flow callouts. The
+check identifies the section from the arrow tip or text anchor before comparing
+the number. Multiple candidates stay pending. This mode checks the value at the
+drawn location. To check independent label intent (including a swap between
+equal-flow sections), supply the label list. Use explicit bindings for callouts
+with separate LINE leaders. Unlabelled sections still require a separate
+coverage review when the brief requires a label on every section.
 
 The check reads TEXT and MTEXT, including `600 L/s`,
 `500×300 mm / 600 L/s` and `600 L/s TOTAL`. Volumetric labels also accept m³/s and m³/h, including ASCII m3 and m^3.

@@ -175,7 +175,8 @@ def run(drawing, source, binding):
         sections = spec["sections"]
     if set(sections) != set(topology):
         raise ValueError("Expected binding coverage for every source section")
-    labels = spec["labels"]
+    discover_labels = spec["labels"] == "text_or_linked_leader"
+    labels = [] if discover_labels else spec["labels"]
     if not isinstance(labels, list):
         raise ValueError("Expected a list of label bindings")
     for entry in labels:
@@ -220,11 +221,24 @@ def run(drawing, source, binding):
             linked_leaders.setdefault(annotation, []).append(handle)
     rows = []
     placed_lines = {name: ends for name, ends in lines.items() if ends}
+    unbound_rows = []
+    bound = {entry["text_handle"].upper() for entry in labels}
+    for handle, entity in model.items():
+        if handle in bound or entity.dxftype() not in ("TEXT", "MTEXT") or entity.dxf.layer.casefold() not in layers:
+            continue
+        raw = entity.dxf.text if entity.dxftype() == "TEXT" else entity.plain_text()
+        if not FLOW_UNIT.search(raw):
+            continue
+        if discover_labels:
+            labels.append({"text_handle": handle})
+        else:
+            unbound_rows.append(dict(text_handle=handle, text=raw, status="pending", reason="unbound_flow_label"))
     for entry in labels:
         entry = {key: value.upper() if key.endswith("_handle") else value for key, value in entry.items()}
-        name = entry["section"]
-        expected = total if name is None else flow["section_flow_L_s"][name]
-        row = {**entry, "expected_L_s": expected}
+        name = entry.get("section")
+        row = dict(entry)
+        if not discover_labels:
+            row["expected_L_s"] = total if name is None else flow["section_flow_L_s"][name]
         entity = model.get(entry["text_handle"])
         saved_leaders = linked_leaders.get(entry["text_handle"], [])
         if len(saved_leaders) > 1 or (
@@ -242,6 +256,14 @@ def run(drawing, source, binding):
                                      tolerance, label_tolerance))
         if "status" not in row:
             candidates = row["candidates"]
+            if discover_labels:
+                if not row["is_total"] and len(candidates) != 1:
+                    row.update(status="pending", reason="ambiguous_or_unattached_label")
+                    rows.append(row)
+                    continue
+                name = None if row["is_total"] else candidates[0]
+                row.update(section=name, expected_L_s=total if name is None else flow["section_flow_L_s"][name])
+            expected = row["expected_L_s"]
             displayed = row["shown_L_s"]
             rounding = row["rounding_L_s"]
             if name is None and not row["is_total"]:
@@ -261,13 +283,7 @@ def run(drawing, source, binding):
             else:
                 row.update(status="pass")
         rows.append(row)
-    bound = {entry["text_handle"].upper() for entry in labels}
-    for handle, entity in model.items():
-        if handle in bound or entity.dxftype() not in ("TEXT", "MTEXT") or entity.dxf.layer.casefold() not in layers:
-            continue
-        raw = entity.dxf.text if entity.dxftype() == "TEXT" else entity.plain_text()
-        if FLOW_UNIT.search(raw):
-            rows.append(dict(text_handle=handle, text=raw, status="pending", reason="unbound_flow_label"))
+    rows.extend(unbound_rows)
     if not rows:
         rows.append(dict(status="pending", reason="no_flow_labels_in_scope"))
     if any(digest(p) != hashes[str(p)] for p in paths):
