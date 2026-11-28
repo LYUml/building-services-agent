@@ -60,6 +60,11 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
     write=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False)
 
     @server.tool(annotations=read)
+    def bsa_verify_revit_route_schedule(manifest:str)->dict[str,Any]:
+        """Replay hash-bound Revit route and native schedule captures in the selected project."""
+        return invoke('bsa.revit_route_schedule.run',local(manifest))
+
+    @server.tool(annotations=read)
     def bsa_verify_delivery_archive(archive:str,manifest:str)->dict[str,Any]:
         """Verify exact ZIP member paths and SHA-256 hashes without extracting files."""
         return invoke('bsa.delivery_archive.verify_archive',local(archive),local(manifest))

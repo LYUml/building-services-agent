@@ -1,11 +1,17 @@
 """Check schedule reconciliation with arbitrary native element and port IDs."""
+import asyncio
 import copy
+import hashlib
+import os
 import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from scripts.verify_revit_route_schedule import reconcile_schedule, verify
+from bsa.revit_route_schedule import reconcile_schedule, run, verify
 
 
 def captured_parameter(raw, storage_type):
@@ -100,3 +106,56 @@ class RevitRouteScheduleTests(unittest.TestCase):
                 bad["body_rows"] = len(bad["body"])
                 with self.assertRaisesRegex(ValueError, error):
                     reconcile_schedule(self.save("bad-table.json", bad), result, 0.1)
+
+
+    def create_manifest(self):
+        model = self.root / "test.rvt"
+        model.write_bytes(b"offline byte pin fixture only")
+        paths = dict(model=model, before=self.baseline, reopened=self.save("saved.json", self.saved),
+                     native_schedule=self.save("table.json", self.table))
+        spec = dict(schema="bsa.revit-schedule-replay/1", tolerance_mm=0.01, schedule_rounding_mm=0.1,
+                    host=dict(active_document_path=str(model), revit_build="27.3.0.28",
+                              bridge_commit="a"*40, coordinate_units="mm"))
+        for name, path in paths.items():
+            spec[name] = dict(path=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        return self.save("manifest.json", spec), spec
+
+    def test_host_manifest_rejects_hash_path_escape_and_wrong_rvt(self):
+        manifest, spec = self.create_manifest()
+        with patch.dict(os.environ, {"BSA_PROJECT_ROOT": str(self.root)}):
+            self.assertFalse(run(manifest)["native_operation_independently_verified"])
+            trials = [
+                ("before", "path", "../outside.json", "project-relative"),
+                ("before", "path", str(self.baseline), "project-relative"),
+                ("before", "sha256", "a"*64, "hash differs"),
+                ("host", "active_document_path", str(self.root / "other.rvt"), "exact host RVT path"),
+                ("host", "coordinate_units", "feet", "active RVT path and mm"),
+            ]
+            for group, key, value, reason in trials:
+                with self.subTest(group=group, key=key, value=value):
+                    bad = copy.deepcopy(spec)
+                    bad[group][key] = value
+                    with self.assertRaisesRegex(ValueError, reason):
+                        run(self.save("bad.json", bad))
+
+    def test_cli_and_stdio_mcp_verify_same_selected_project(self):
+        from mcp import ClientSession, StdioServerParameters
+        from mcp.client.stdio import stdio_client
+
+        manifest, _ = self.create_manifest()
+        env = {**os.environ, "BSA_PROJECT_ROOT": str(self.root)}
+        proc = subprocess.run([sys.executable, "-m", "bsa.cli", "revit-verify-route-schedule", str(manifest)],
+                              text=True, capture_output=True, env=env, check=True)
+        expected = json.loads(proc.stdout)
+
+        async def check():
+            params = StdioServerParameters(command=sys.executable, args=["-m", "bsa.mcp_server"], env=env)
+            async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
+                await session.initialize()
+                name = "bsa_verify_revit_route_schedule"
+                result = await session.call_tool(name, {"manifest": manifest.name})
+                self.assertFalse(result.isError, result.content)
+                self.assertEqual(result.structuredContent, expected)
+                escaped = await session.call_tool(name, {"manifest": "../manifest.json"})
+                self.assertTrue(escaped.isError)
+        asyncio.run(asyncio.wait_for(check(), 20))

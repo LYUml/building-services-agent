@@ -35,6 +35,7 @@ OPERATIONS=frozenset('bsa.'+module+'.'+name for module,names in {
     'revit_connectivity':'run',
     'revit_automation_reopen':'verify',
     'revit_request':'prepare',
+    'revit_route_schedule':'run',
     'revit_file_metadata':'inspect',
     'dwg_readback':'run',
     'fds_temperature':'run verify',

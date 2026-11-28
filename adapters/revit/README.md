@@ -416,3 +416,48 @@ The native schedule capture SHA-256 is
 The CSV is an independent three-element inventory, while the native schedule
 lists the two pipes. Sheet placement and plotted presentation remain outside
 this trial.
+
+### Replay a saved schedule through BSA CLI or MCP
+
+Run `bsa revit-verify-route-schedule MANIFEST.json`. In MCP call
+`bsa_verify_revit_route_schedule` with the project-relative `manifest`.
+Both entry points replay the same read-only comparison and return a
+hash-bound result. Use the host-selected `BSA_PROJECT_ROOT` or the
+repository's `runs/` directory.
+
+A `bsa.revit-schedule-replay/1` manifest has these exact fields:
+
+| Field | Value |
+| --- | --- |
+| `schema` | `bsa.revit-schedule-replay/1` |
+| `host` | `active_document_path` (the absolute RVT path read from host health after reopening), `revit_build`, `bridge_commit` (full commit), and `coordinate_units: "mm"` |
+| `model` | Relative `path` to the saved RVT and its lowercase `sha256` |
+| `before` | Relative `path` and `sha256` of the selected native element capture immediately before saving |
+| `reopened` | Relative `path` and `sha256` of the independent capture after reopening |
+| `native_schedule` | Relative `path` and `sha256` of the native schedule capture after reopening |
+| `tolerance_mm`, `schedule_rounding_mm` | Declared position/length tolerance and native schedule display step |
+
+File paths resolve from the manifest directory and must stay in the selected
+project. Use the active document's exact saved path and capture title.
+Retain the separately captured health, transaction, and save/reopen
+observations. A local hash and JSON replay report correspondence of the
+supplied evidence; they do not authenticate Revit operation or host authorship.
+The standalone script above still supports generating an external CSV.
+
+On a new copy of the saved schedule RVT, the signed bridge's typed
+`transform_elements` operation `set_curve` extended BSA-ROUTE-P1's free
+end 500 mm along its original axis. It kept the inlet to the elbow at the
+original connector position. The three native identities, connected-port
+positions, reciprocal references, and the free/connected states were retained.
+After Revit Save, Close and Open, P1's native length was 2357.125 mm
+(2357.1 mm displayed) and P2 still showed 1857.1 mm. Both diameters remained
+101.6 mm. A manifest using the revised pre-save capture and reopened
+schedule passed. The old native schedule capture, with its own unchanged
+hash, failed the length comparison. The pre-edit element capture failed the
+geometry comparison. Thus an intended route edit needs a fresh pre-save
+baseline; keep the older one to assess the revision separately.
+
+The local replay files are in `runs/revit-schedule-revision-009b3191`.
+The signed bridge and Revit host versions match the original schedule
+trial. The saved revised RVT SHA-256 is
+`644fa188f8aecba9faec757e6e7108ef2361f7256b08f5346b6951413482da40`.

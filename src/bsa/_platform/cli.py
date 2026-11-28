@@ -129,6 +129,8 @@ def main():
     ids_check.add_argument('ids', type=Path)
     ids_check.add_argument('ifc', type=Path)
     ids_check.add_argument('--out', type=Path, required=True)
+    revit_schedule = sub.add_parser('revit-verify-route-schedule', help='Replay saved native Revit route and schedule evidence')
+    revit_schedule.add_argument('manifest', type=Path)
     revit_automation_reopen.add_arguments(sub.add_parser(
         'revit-verify-automation-reopen', help='Reconcile saved Revit Automation creation and reopen evidence'))
     group=sub.add_parser('engineering-data',help='Export or verify a source-bound common data view')
@@ -220,6 +222,10 @@ def main():
     s.add_argument('--moosas-deps',type=Path)
     a=parser.parse_args()
     try:
+        if a.command=='revit-verify-route-schedule':
+            from .revit_route_schedule import run as verify_route_schedule
+            print(json.dumps(verify_route_schedule(a.manifest), indent=2))
+            return 0
         if a.command=='delivery' and a.delivery_command=='verify-duct-flow-labels':
             from .duct_flow_labels import run as verify_duct_flow_labels
             result = verify_duct_flow_labels(a.drawing, a.source, a.binding)
