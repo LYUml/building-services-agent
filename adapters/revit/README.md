@@ -309,8 +309,17 @@ The test covers one existing pair and its saved state. Pipe/fitting creation,
 physical joint geometry and network-wide acceptance each require other evidence.
 
 ```powershell
-python scripts/verify_revit_connector_replay.py BEFORE.json REOPENED-DISCONNECTED.json REOPENED-RECONNECTED.json --a 1373212 1 --b 1380064 0 --tolerance-mm 1
+python scripts/verify_revit_connector_replay.py BEFORE.json REOPENED-DISCONNECTED.json REOPENED-RECONNECTED.json --a 1373212 1 --b 1380064 0 --tolerance-mm 1 --coordinate-units mm
 ```
+
+The replay checks matching document titles, host rows and owner UniqueIds.
+Use the same coordinate units in all three queries and declare them explicitly.
+The signed bridge's query response does not echo the connector coordinate units.
+The full active RVT path, actual query units and frame, save/reopen operations,
+native transaction receipts, and saved RVT hashes come from the host trial.
+The offline verifier reads JSON only. Its SHA-256 values are for those captures.
+A different RVT copied to the same title can carry the same owner identities,
+so keep the host path and RVT hashes alongside the captures.
 
 The local run retains the captures, transaction replies and both saved states
 under `runs/revit-connected-replay-696d2809`. Substituting the reconnected
