@@ -10,7 +10,7 @@ The direct IFC polygon-space interface now supports actual native IfcOpenShell
 replacement without MOOSAS runtime arguments. Same-request geometry correspondence
 and downstream lighting-input equivalence pass in the synthetic native trial;
 25distinct related tests pass. Shared source extraction limits the independence
-of this comparison. See POLYGON_PROVIDER_REPLACEMENT.md and
+of this comparison. See [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/POLYGON_PROVIDER_REPLACEMENT.md) and
 evidence/polygon-provider-replacement.json.
 
 Surface/direct-IFC recognition now supports explicit host project workspaces.

@@ -4,7 +4,7 @@ Installed shared entry: `bsa drawing run examples/drawing-document.json --out
 runs/fresh-drawing --autocad HOST_EXE`, then `bsa drawing inspect
 examples/drawing-document.json --out runs/fresh-drawing`. Install `.[drawing]`
 first. The same existing dispatch handles all seven documented drawing schemas.
-See [clean-install execution evidence](AGENT_USABILITY.md).
+See [clean-install execution evidence](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/AGENT_USABILITY.md).
 
 All seven schemas are now registered through project task `drawing_document`,
 with recipe/model/upstream/runtime bindings, independent native readback and
@@ -48,7 +48,7 @@ unfinished. The author does not infer engineering topology or dimensions.
 
 Executed evidence: synthetic plan/system/detail sheet saved/reopened with18model
 entities including3native dimensions and one symbol INSERT. Corrected printed
-dimensions105/55/30 inspected. The same entry then authored actual BSE3227 saved-IFC
+dimensions105/55/30 inspected. The same entry then authored actual HVAC project saved-IFC
 material cuts,132entities and2native dimensions (550/381.07mm), saved/reopened at
 1:10; actual final PDF inspected after correcting a view-label collision.50mm
 paper reference measures50.038mm in both cases. Four new tests cover invalid
@@ -70,7 +70,7 @@ Native/visual/design states remain separate, with design_accepted=false.
 
 Seven targeted tests execute, including actual MCP stdio native drawing and
 inspection, no-host runtime, extra runtime arguments, corrupt artifacts and
-source/geometry tampering. A separate actual BSE3227 stdio run authors132entities
+source/geometry tampering. A separate actual HVAC project stdio run authors132entities
 and2native dimensions; read-only inspection returns the same result. Its rendered
 pixels exactly match the previously visually inspected material-section drawing.
 This tests an independently started MCP process; it does not assert the desktop's
@@ -102,7 +102,7 @@ succeeded from the already hash-verified source archive.
 
 Three new tests pass for deterministic/nonoverlapping placement, retained model
 dimensions and input immutability, reserved/too-small windows and altered resolved
-documents. Existing five drawing and two MCP tests pass. Actual BSE3227 MCP
+documents. Existing five drawing and two MCP tests pass. Actual HVAC project MCP
 author/inspect executes on plan/side/notes views,132native entities/two dimensions;
 the actual PDF is rendered and visually inspected without observed view overlap
 or clipping. Printed550/381.07mm dimensions and1:10 scale stay unchanged. This is
@@ -123,7 +123,7 @@ No new dependency, CAD engine or security-setting change is introduced.
 Preservation covers every saved model/paper/block entity and layer/text/linetype/
 dimension-style record using ordered DXF tags. Strings and integers are exact;
 floating values use the existing native-adapter1e-7drawing-unit absolute bound,
-not an installation tolerance. The actual4609model-entity BSE3227 trial compares
+not an installation tolerance. The actual4609model-entity HVAC project trial compares
 4885records, edits3notes and observes maximum2.91e-11drawing-unit numeric difference.
 Paper layouts, architectural blocks and all remaining drawing entities reconcile.
 The A1 plot and enlarged notes were actually inspected. The inherited10m reference
@@ -227,7 +227,7 @@ adjustText was surveyed but not installed/integrated: textalloc's direct box and
 line inputs better match this CAD gap. No allocation algorithm was copied or
 rewritten. Exact version/internal API checks are intentional.
 
-Four actual BSE3227 source-linked stage labels execute through MCP, native save/
+Four actual HVAC project source-linked stage labels execute through MCP, native save/
 reopen and independent inspection:143entities,2unchanged native dimensions,
 4labels/7leader segments and7protected text boxes. A tighter30mm maximum with500
 candidates did not place every label and was rejected; a separate explicit60mm/
@@ -252,7 +252,7 @@ normalized start_angle/end_angle. All preconditions are checked before mutation.
 Targets must be unlocked model-space entities with supported planar geometry.
 Source SHA, native reopening and whole-record preservation remain mandatory.
 
-The actual BSE3227 trial changes three annotation leader segments, preserving
+The actual HVAC project trial changes three annotation leader segments, preserving
 the source anchor and label endpoint. Independent geometry checks show the
 approximate dimension-text clearance increases from 8 to 38 drawing mm, or
 3 paper mm at 1:10. Both original dimensions remain 550 and 381.07 mm. The
@@ -334,7 +334,7 @@ the current source, validates source/method/runtime binding and the nested nativ
 artifacts. This can be more expensive than merely reading a manifest. It does
 not perform hidden-line removal or accept engineering correctness.
 
-Actual BSE3227 MCP execution and independent inspection cover10views/20products/
+Actual HVAC project MCP execution and independent inspection cover10views/20products/
 10editable dimensions, all checked against saved native port separations. The
 actual A1 PDF and enlarged detail were inspected. Eleven related tests pass,
 including mirrored/skew frames, missed sections, off-plane ports, changed source

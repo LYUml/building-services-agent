@@ -37,7 +37,7 @@ Private executed evidence is under
 `07_Agent_Work/runs/recentered-vav-connection-schedule`.
 
 
-The later [recentered network delivery](RECENTERED_NETWORK.md) now integrates
+The later [recentered network delivery](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/RECENTERED_NETWORK.md) now integrates
 these source revisions into the matching rigid network and native drawing.
 Earlier snapshots above remain historical; full pressure/installation acceptance
 continues to be unresolved.

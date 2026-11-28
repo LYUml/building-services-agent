@@ -40,7 +40,7 @@ snapshots; only safe aggregate execution evidence is published.
 
 ## Executed evidence
 
-A real stdio client performs all three stages on BSE3227: fresh composed native
+A real stdio client performs all three stages on HVAC project: fresh composed native
 production, independent inspection and actual PDF-page image delivery. The first
 two summaries agree exactly except the inspector's added integrity_pass=true.
 All102 products and33 source requirements remain, DWG reopening and fixed-scale

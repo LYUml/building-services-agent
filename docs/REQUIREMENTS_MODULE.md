@@ -20,7 +20,7 @@ that exact plan;do not rewrite old module results. This binding does not infer
 engineering values or perform semantic requirement-to-design selection.
 
 Actual public electrical and native-water workflows execute with bound
-requirements and pass integrity/delivery correspondence. A fresh BSE3227 run
+requirements and pass integrity/delivery correspondence. A fresh HVAC project run
 preserves33requirements and9unresolved inputs,four existing calculation/drafting
 stages pass,and native/other unresolved stages remain pending without an explicit
 AutoCAD host. No native drawing or full design acceptance is established in this
@@ -61,10 +61,10 @@ interpretation_status is not_assessed,engineering_execution is not_executed,
 geometry_bound and design_accepted are false. Empty unresolved-input lists in a
 legacy plan do not prove complete input discovery or engineering readiness.
 
-Actual electrical,water and real BSE3227 plans verify through this boundary.
-BSE3227 retains90passages,33requirements and9unresolved inputs;no private source
+Actual electrical,water and real HVAC project plans verify through this boundary.
+HVAC project retains90passages,33requirements and9unresolved inputs;no private source
 content is published. A fresh public-source project_start also produces and
-verifies its common result. See evidence/requirements-module.json.
+verifies its common result. See [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/evidence/requirements-module.json).
 
 This is the requirements inventory boundary,not an autonomous brief-to-design
 solver. Semantic design-input binding and completeness checks remain unfinished;

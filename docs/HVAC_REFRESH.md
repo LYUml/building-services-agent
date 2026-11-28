@@ -53,7 +53,7 @@ execution/review work rather than being certified by a source hash.
 
 ## Actual project replay
 
-An authorized private BSE3227 project exposed seventeen changed tool methods and
+An authorized private HVAC project exposed seventeen changed tool methods and
 thirty-four added methods, with no original project-file change. The fresh
 requirements inventory retained all 33 requirements and six unresolved inputs.
 The new configuration executed the full existing HVAC package in that project
@@ -79,6 +79,6 @@ Forty-six related tests pass, covering tool-only drift, changed data, new method
 command fields, source/target tampering, nested old-inventory writes, host workspace
 selection, unavailable inventory, mid-preparation data changes, existing wrapper,
 package and performance behavior. Aggregate private-
-project evidence is in [hvac-refresh.json](evidence/hvac-refresh.json); course
+project evidence is in [hvac-refresh.json](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/evidence/hvac-refresh.json); course
 documents, configurations and detailed results remain excluded. No new external
 dependency or engineering engine is introduced; upstream attribution is unchanged.

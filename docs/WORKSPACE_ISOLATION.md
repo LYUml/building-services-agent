@@ -6,7 +6,7 @@ also rejects an unselected review path before executing any project task.
 Development outputs use the repository `runs` tree. External project operations
 require explicit host `BSA_PROJECT_ROOT`; a document cannot set it.
 
-The completed `polyu_bse3124` context is excluded from engine workspaces, including
+The completed `historical project` context is excluded from engine workspaces, including
 descendants and a selection of its parent directory. The known Desktop location
 remains protected when the tool source is installed in another directory.
 MCP's shared path boundary checks the same rule, including its direct JSON writer.
@@ -46,5 +46,5 @@ resolved data directories cannot be configured. The installer reports
 
 See [executed receipt](evidence/workspace-isolation.json). This establishes
 the listed entry-point behavior and a synthetic native workflow, not full agent,
-physical engineering or statutory acceptance. BSE3227 remains unchanged awaiting
+physical engineering or statutory acceptance. HVAC project remains unchanged awaiting
 user review; the broader agent goal remains active.

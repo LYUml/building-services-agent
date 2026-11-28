@@ -52,7 +52,7 @@ self-contained PDF case but failed on recovery's unneeded eager geometry import.
 The classic status endpoint was empty, so actual Actions jobs/logs were inspected
 instead. The current57-test and newly split network/clash matrix still require
 remote verification after the corrective commit. See
-[bootstrap/dependency diagnosis](CI_RECOVERY_DEPENDENCIES.md).
+[bootstrap/dependency diagnosis](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/CI_RECOVERY_DEPENDENCIES.md).
 
 The legacy all-test electrical job and remaining domain coverage still need
 explicit dependency/coverage review before candidate acceptance. There is no

@@ -93,7 +93,7 @@ The installed Codex CLI help and generated app-server schema were also checked.
 The installer preserves unrelated config bytes, backs up an existing local
 file before append, is idempotent for matching settings and rejects conflicting
 BSA entries. It does not edit global configuration, trust, approval/policy or
-model settings. Completed historical BSE3124 is explicitly rejected. Existing
+model settings. Completed historical archived project is explicitly rejected. Existing
 project trust requirements are retained; the installer does not grant trust.
 Local configs/backups and runtime diagnostics are excluded from public snapshots.
 
@@ -105,7 +105,7 @@ Codex itself. Diagnostics are separate from full engineering verification; a
 saved-byte read does not refresh the ledger's native/source ancestry. The probe
 closes only its own temporary app-server process. It does not restart user apps.
 
-Executed evidence: both development and BSE3227 configs are recognized by Codex.
+Executed evidence: both development and HVAC project configs are recognized by Codex.
 Both actual Codex backends discover38 BSA tools and execute the reference call;
 the coursework backend also returns45 numerical gaps from the existing real
 ledger. Three installer tests pass with verified durable receipt, covering

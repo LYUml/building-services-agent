@@ -9,7 +9,7 @@ the energy producer did not pass. No engineering checks were lowered and no
 failed tests were converted to skips. Subsequent batches continue to establish
 the remaining failure scope; overall regression is not green. See
 evidence/agent-regression-startup-failures.json. This preserves the earlier
-runtime finding in REGRESSION_20261109.md without retrying a blocked binary
+runtime finding in [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/REGRESSION_20261109.md) without retrying a blocked binary
 through a different loader or changing policy.
 
 The continuing whole-agent regression checkpoint now independently verifies four

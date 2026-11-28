@@ -4,7 +4,7 @@ The modular/data path now executes on a second real discipline using existing
 office lighting sources. This is a recorded-report power/area audit, not a new
 photometric calculation or acceptance of the original coursework. Source
 workspaces remain read-only; copied inputs and private evidence stay in ignored
-runs. The current BSE3227 submission is unchanged.
+runs. The current HVAC project submission is unchanged.
 
 ## Executed chain
 

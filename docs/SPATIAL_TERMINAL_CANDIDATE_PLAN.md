@@ -63,7 +63,7 @@ neck/clear-bore truth, physical joints, coordination or engineering acceptance.
 
 See evidence/automatic-candidate-bim-plan.json for executed five-terminal studies
 and retained original requirement/coordination states. These are synthetic model
-studies, not BSE3227 modifications or complete installation designs.
+studies, not HVAC project modifications or complete installation designs.
 
 Shared systems retain one consistent declaration per original system identity;
 per-terminal template origins live separately in the provenance bindings. An

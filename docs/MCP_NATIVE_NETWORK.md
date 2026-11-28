@@ -46,7 +46,7 @@ rehashed to conceal method drift; new engine versions require fresh runs.
 
 ## Actual protocol evidence
 
-The real BSE3227 project executes through a separate stdio client using the
+The real HVAC project executes through a separate stdio client using the
 fixed selected workspace. Fitting execution returns31/76 conditional paths,
 31 separate transition end-straight studies and pending engineering acceptance;
 its independent inspection agrees exactly, adding integrity_pass=true. Source

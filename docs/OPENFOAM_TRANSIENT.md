@@ -71,7 +71,7 @@ deviations, not an exact continuous variance or uncertainty estimate. Difference
 requires exact simultaneous time labels. There is no stationarity threshold,
 pressure acceptance or conversion to steady iteration labels.
 
-Actual completed BSE3227 replay reads five981-row native histories and matches
+Actual completed HVAC project replay reads five981-row native histories and matches
 24previously recorded scalar statistics across four paths/two windows. Four new
 focused tests and six existing steady-history tests pass. This verifies scoped
 history handling, not the CFD model or design pressure. See

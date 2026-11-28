@@ -14,7 +14,7 @@ velocities and dynamic pressures. It does not modify saved IFC or source flows.
 The supplied analysis still needs its own native/source verification; this is
 not a substitute for the existing network verifier or a registered MCP producer.
 
-The actual saved BSE3227 network executes this reader for 14 tees/42 ports at
+The actual saved HVAC project network executes this reader for 14 tees/42 ports at
 maximum and given minimum flow. All existing conditional results match to the
 declared relative numerical check, with nulls retained: 30 conditional paths
 and 33 numerical gaps. No new coefficient or pressure-saving claim follows.

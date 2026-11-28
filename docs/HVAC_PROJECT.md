@@ -6,7 +6,7 @@ stages. Six package stages have no execution errors;five workflow tasks pass.
 The24-page report retains33requirements and six unresolved inputs. ADPI remains
 pending with unknown room load,L/installation and a declared load-domain mismatch.
 Actual report contact sheets,selected detailed pages and native plot were reviewed.
-See evidence/current-coursework-hvac-replay.json;full acceptance is not established.
+See [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/evidence/current-coursework-hvac-replay.json);full acceptance is not established.
 
 Both `hvac_project run` and `hvac_package` accept repeated host options
 `--module-provider TASK=PROVIDER` and `--disable-module-provider PROVIDER`.

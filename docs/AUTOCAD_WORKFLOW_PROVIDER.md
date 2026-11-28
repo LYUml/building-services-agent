@@ -25,7 +25,7 @@ rehashing a forged receipt cannot replace replay. Full acceptance remains pendin
 
 ## Real complete-plan replay
 
-Only writer selection changed in a new sibling of the original BSE3227 plan;
+Only writer selection changed in a new sibling of the original HVAC project plan;
 the original was preserved. All 16 tasks and 33 requirements remain. Five scoped
 executable stages pass: air allocation, terminal lookup, duct schedule, writer,
 and actual native DWG save/reopen/plot. Eleven regulatory/manual tasks stay pending,

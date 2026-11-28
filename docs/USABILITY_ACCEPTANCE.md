@@ -56,7 +56,7 @@ The known exact-build EnergyPlus SQL-flag limitation and original warnings are
 preserved in [native energy evidence](NATIVE_ENERGY_USABILITY.md). Thermal energy
 is separate from electrical energy. No source fact, clause or rating was invented.
 
-BSE3227 remains the existing coursework package awaiting user feedback; this
+HVAC project remains the existing coursework package awaiting user feedback; this
 audit does not change it or infer acceptance. The broader multi-service roadmap
 is preserved. The completed outcome here is normal use of the existing supported
 workflows with explicit engineering/review limits.

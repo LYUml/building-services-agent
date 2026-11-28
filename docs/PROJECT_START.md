@@ -2,7 +2,7 @@
 
 User-selected coursework workspaces now separate project inputs/runs/deliverables
 from reusable tool source. Supported entry points use explicit host BSA_PROJECT_ROOT;
-actual BSE3227 execution now occurs in its own project directory. Other adapters
+actual HVAC project execution now occurs in its own project directory. Other adapters
 are not all migrated. See PROJECT_WORKSPACE.md.
 
 
@@ -25,7 +25,7 @@ that exact plan;do not rewrite old module results. This binding does not infer
 engineering values or perform semantic requirement-to-design selection.
 
 Actual public electrical and native-water workflows execute with bound
-requirements and pass integrity/delivery correspondence. A fresh BSE3227 run
+requirements and pass integrity/delivery correspondence. A fresh HVAC project run
 preserves33requirements and9unresolved inputs,four existing calculation/drafting
 stages pass,and native/other unresolved stages remain pending without an explicit
 AutoCAD host. No native drawing or full design acceptance is established in this
@@ -35,7 +35,7 @@ trial. See evidence/requirements-workflow-binding.json.
 Common source-linked requirements inventory now executes through the trusted
 module runner and automatically after validated project_start intake. Exact
 passages,requirements,locators and unresolved inputs survive source replay on
-electrical,water and real BSE3227 plans. Semantic completeness and design-input
+electrical,water and real HVAC project plans. Semantic completeness and design-input
 binding remain unfinished. See REQUIREMENTS_MODULE.md.
 
 The real interpreted bundle now also executes5existing engineering adapters

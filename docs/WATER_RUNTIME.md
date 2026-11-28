@@ -1,6 +1,6 @@
 # Current WNTR runtime boundary
 
-Current recheck: the later [full modular regression](REGRESSION_MODULAR_20261111.md)
+Current recheck: the later [full modular regression](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/REGRESSION_MODULAR_20261111.md)
 passes all 11 test_epanet invocations. A separate WNTR1.5.0 import and real public
 water-loop EPANET2.2 run also pass, with all12 recorded numerical checks true.
 See evidence/regression-modular-20261111.json for hashes and runtime versions.
@@ -34,7 +34,7 @@ passing import still needs actual EPANET execution, numerical QA and all relevan
 domain/model/regulatory checks. No security setting, binary or loader is modified.
 
 The complete regression finished with988 invocations,25 failures,17 errors and103
-skips; see REGRESSION_20261111.md for classification and limitations. The suite did
+skips; see [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/REGRESSION_20261111.md) for classification and limitations. The suite did
 not pass. The water adapter now records an explicit application_control_block
 category when the worker log contains that message, without emitting pipe results.
 Workflow dependency diagnosis now carries that explicit classification and hashed

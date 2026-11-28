@@ -15,7 +15,7 @@ General agent source,skills and software tests live in this repository.
 Actual coursework inputs,runs and deliverables live in the user-selected
 project directory. Existing historical repository runs remain preserved.
 
-For the supported intake/common-module/BSE3227 calculation path,set an explicit
+For the supported intake/common-module/HVAC project calculation path,set an explicit
 host workspace before invoking the installed agent from the project directory:
 
 ```powershell
@@ -31,7 +31,7 @@ Verification of external module results requires the same explicit host root.
 Unconfigured operation retains the earlier repository-local default.
 
 This currently supports project_start,workflow_draft,work_plan_review,the common
-module runner and requirements bindings used by the existing BSE3227 calculation
+module runner and requirements bindings used by the existing HVAC project calculation
 workflow. Other domain adapters with their own repository-only guards have not
 all been migrated;do not claim universal external-workspace support or silently
 fall back to generating private coursework inside the tool repository.

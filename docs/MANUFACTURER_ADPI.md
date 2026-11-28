@@ -6,11 +6,11 @@ Wall/neck diagnosis: all35terminals with wall-limited proxy rays fail the unchan
 
 Length-basis follow-up: source a1-10 prose includes downward mixed-jet travel, while its adjacent table uses abbreviated wording. The earlier planar-length diagnostic and square-grid density bound do not cover that interpretation. A separate actual80terminal/8inch sensitivity sweep preserves walls, flow, loads, source curves and margins:462failed direction/case combinations at zero added distance; best sampled70 at hypothetical2.32m, including55unchanged wall-limited failures. No full pass among301samples; no actual height or length rule adopted. See [review](evidence/adpi-length-sensitivity.json).
 
-Current source audit: manufacturer guide explicitly maps1400toType3; independent native PDF-coordinate extraction of all54metric flow/T025 rows matches the current parser. No type/throw-column error was found. The170.1vs160W/m2 coursework applicability conflict remains; final basis choice requires clarification. The12page coursework review report now binds the completed DWG recheck. See [audit](evidence/course-adpi-source-audit.json).
+Current source audit: manufacturer guide explicitly maps1400toType3; independent native PDF-coordinate extraction of all54metric flow/T025 rows matches the current parser. No type/throw-column error was found. The170.1vs160W/m2 coursework applicability conflict remains; final basis choice requires clarification. The12page coursework review report now binds the completed DWG recheck. See [audit](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/evidence/course-adpi-source-audit.json).
 
 # Separate manufacturer ADPI comparison
 
-Latest native status: all current coursework demands now have 49 actual GRD10.0.2 native reports, 2,401 independent PDF scalar checks and 640 native-reported classroom ratio checks. Original load-domain applicability and ADPI remain pending. The separate user-owned MCP toolkit is reused unchanged. Earlier blocked-launch records below remain historical. See CURRENT_COURSE_KSELECT.md.
+Latest native status: all current coursework demands now have 49 actual GRD10.0.2 native reports, 2,401 independent PDF scalar checks and 640 native-reported classroom ratio checks. Original load-domain applicability and ADPI remain pending. The separate user-owned MCP toolkit is reused unchanged. Earlier blocked-launch records below remain historical. See [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/CURRENT_COURSE_KSELECT.md).
 
 The user selected a separate manufacturer-based comparison while preserving the
 coursework design. This study does not replace the historical classroom criterion,

@@ -41,7 +41,7 @@ In the source repository itself the original skills are used without rewriting.
 Generated skills and their ownership file contain local paths; keep them local.
 Open that project in Codex and review normal project trust; other MCP hosts can
 reuse the saved command, args, cwd and environment. Host UI connection is a
-separate check. Never select the completed BSE3124 workspace.
+separate check. Never select an archived workspace.
 
 An extracted release restores its exact commit's Git objects for immutable
 reference retrieval without checking out or overwriting source files. Existing

@@ -6,7 +6,7 @@ reuse, and finally a different real project with actual output propagation.
 Reuse existing providers and preserve all capabilities, original requirements,
 units, source identities and historical evidence. Deliver a verifiable candidate
 for user acceptance, periodically push permitted verified milestones, and ask
-only for major decisions. BSE3227 submissions remain unchanged; BSE3124 read-only.
+only for major decisions. HVAC project submissions remain unchanged; archived project read-only.
 First executed slice: ENGINEERING_DATA.md. Full goal remains incomplete.
 
 ## Preserved long-term scope and earlier milestones
@@ -71,8 +71,8 @@ failed designs and unverified integrations remain explicit.
 
 User correction recorded2026-11-12:general agent development/skills/tests stay
 in this repository;coursework inputs,runs and deliverables belong in the explicit
-user project directory (BSE3227 uses Desktop/polyu_bse3227). Historical runs remain
-preserved. Completed polyu_bse3124
+user project directory. Historical runs remain
+preserved. Completed historical project
 remains read-only. Do not publish private coursework,credentials or generated
 environments. Preserve third-party attribution and push verified milestones.
 Retain all original requirements and distinguish thermal/electrical power.

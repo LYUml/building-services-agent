@@ -37,7 +37,7 @@ Official sources:
 
 The prior synthetic study deliberately used nominal size as an explicit bore
 assumption. The new review exposes that limitation; it is not a newly measured
-error in the BSE3227 coursework. Six interface-clearance failures remain.
+error in the project submission. Six interface-clearance failures remain.
 
 Executed verification: 24 related tests pass. A fresh source-bound diagnosis of
 the saved native study retains six assumed-bore requests, fourteen engineering

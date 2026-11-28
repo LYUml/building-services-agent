@@ -33,7 +33,7 @@ compare generated layers and plot a reference-scaled PDF. Visual review is separ
 
 ## Executed real task
 
-BSE3227 replay covered 47 sections, 235 bound cells (70 changed values), and
+HVAC project replay covered 47 sections, 235 bound cells (70 changed values), and
 94 lines representing 47 flow arrows. Native reopening reconciled 718 generated
 entities across nine layers. All 33 original requirements and six unresolved
 inputs remain. Final A1 PDF, enlarged table and notes were actually inspected:

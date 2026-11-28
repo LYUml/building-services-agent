@@ -28,7 +28,7 @@ project-run.json, source-bound workflow verification and every required output.
 The command returns 2 for review_required; an exit code alone cannot establish
 which stages executed or a complete design. Preserve failed/incomplete records.
 
-## Actual BSE3227 result
+## Actual HVAC project result
 
 The full package executes without stage errors. Fresh native AutoCAD reopening
 reconciles 718 generated entities. The existing whole-tree analysis covers 47

@@ -47,7 +47,7 @@ six-terminal baseline, with identical keyed positions and inherited flows.
 All10maximum/minimum cases are within the source table. An infeasible-grid control
 publishes neither candidate nor drawing, and changed chosen positions reject.
 See evidence/automatic-terminal-search.json. These are synthetic engineering
-studies; the BSE3227 coursework is unchanged.
+studies; the project submission is unchanged.
 
 The generated schematic also passed the existing isolated AutoCAD DWG save/reopen
 and1:75 PDF reference check. Initial PDF schedule clipping was found by actual

@@ -34,7 +34,7 @@ This is a host CLI/library path; no new client MCP tool or desktop setup is clai
 
 ## Actual same-source result
 
-On the BSE3227 original source DWG, the adapter preserves original bytes and
+On the HVAC project original source DWG, the adapter preserves original bytes and
 matches 3,894 model-space entity handles/types/layer assignments, 16 layers and
 three layouts. Header INSUNITS=4 reports millimetres; it does not independently
 prove actual building dimensions or physical scale. Blocks/attributes, layout

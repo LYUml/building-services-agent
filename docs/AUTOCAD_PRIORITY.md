@@ -41,7 +41,7 @@ reopen and every required plot page. Preserve missing dimensions/product/code
 applicability and normal engineering gaps. A new bridge is adopted only after
 that native/source/visual evidence, not after import or a listing of tools.
 
-BSE3227 inputs/runs/deliverables stay in Desktop/polyu_bse3227 under explicit host
+HVAC project inputs/runs/deliverables stay in selected project under explicit host
 BSA_PROJECT_ROOT. Public fixtures/tools/tests stay here; historical runs remain.
 Check staged files, exclusions and remote HEAD separately before publishing each
 repository. No private source archives, student lists, credentials, environments

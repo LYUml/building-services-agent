@@ -3,7 +3,7 @@
 The native `ifcopenshell.polygon-spaces` provider now accepts the same IFC/settings
 request as the MOOSAS composed provider and feeds the same polygon-space consumer.
 Actual component replacement preserves geometry IDs/quantities and byte-identical
-lighting input. See POLYGON_PROVIDER_REPLACEMENT.md for scope,grid metadata and
+lighting input. See [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/POLYGON_PROVIDER_REPLACEMENT.md) for scope,grid metadata and
 shared-extraction limitations. Both adapters retain full acceptance pending.
 
 Provider `moosas.ifc-room-recognition`,capability `spatial.ifc-room-recognition`,

@@ -29,8 +29,7 @@ and Poppler paths; it does not automatically configure every optional engine.
 
 For a real project, select its existing directory in the host environment as
 `BSA_PROJECT_ROOT`. Keep its inputs and outputs there. Without a selection,
-development outputs use this checkout's ignored `runs` directory. Completed
-BSE3124 stays read-only. BSE3227's existing delivery remains awaiting user review.
+development outputs use this checkout's ignored `runs` directory.
 
 For recorded-lighting source audits, a standalone terminal needs the same
 explicit toolkit root as its MCP profile. Profile environment settings apply to

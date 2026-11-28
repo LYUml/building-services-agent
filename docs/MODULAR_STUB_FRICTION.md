@@ -29,7 +29,7 @@ remain unresolved. Parallel branch pressure components are not summed.
 Executed evidence: native and MOOSAS geometry-provider chains, analysis-disabled
 and geometry-disabled workflows are recorded in
 `evidence/modular-stub-friction.json`. These are explicitly synthetic studies,
-not the BSE3227 coursework and not a complete engineering design. Only one
+not the project submission and not a complete engineering design. Only one
 pressure provider is implemented; a second pressure engine is not verified.
 The unchanged coordination policy retains interface failures and final review.
 

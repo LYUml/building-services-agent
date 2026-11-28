@@ -42,8 +42,7 @@ local study does not clear an entire real network or certify installation.
 
 ## Working rules
 
-Work from existing project results. Keep coursework in the selected project;
-BSE3124 remains read-only and BSE3227 is not automatically revised. Preserve
+Work from existing project results. Keep coursework in the selected project. Preserve
 source originals, failed baselines, engineering limits and upstream notices.
 Use [START_USING.md](START_USING.md) for operations and
 [DEVELOPMENT.md](DEVELOPMENT.md) for implementation references.

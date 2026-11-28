@@ -41,7 +41,7 @@ parent workspace. See [isolation checks](WORKSPACE_ISOLATION.md).
 
 The installed entry also offers `bsa doctor --extra drawing --extra mcp` and
 `bsa drawing run/inspect`. These reuse the existing dependency declarations and
-MCP drawing dispatch. See [current installation and execution](AGENT_USABILITY.md)
+MCP drawing dispatch. See [current installation and execution](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/AGENT_USABILITY.md)
 and the root README for runnable commands. Missing native drawing prerequisites
 reject before output creation. Doctor is a direct-dependency/path check only.
 Optional `--mcp-config PATH` also checks explicitly saved BSA command/cwd/runtime

@@ -20,8 +20,7 @@ Use [START_USING.md](START_USING.md) to operate and
 source versions, skipped cases and limitations. The
 [roadmap](ROADMAP.md) retains the full multi-service goal and remaining work.
 
-BSE3227's existing submission is unchanged by this architecture stage. BSE3124
-remains read-only. Historical runs and private sources are not public snapshots.
+Private sources and historical runs stay outside public snapshots.
 
 Older status narrative is available through
 [Git history](https://github.com/LYUml/building-services-agent/blob/19e29fb41a7c3dd80e59813d28c6a79310075a24/docs/AGENT_STATUS.md),

@@ -10,10 +10,10 @@ was changed. Its failure diagnostics remain supported.
 The existing annual example, saved-IFC annual example and fixed-size PTAC
 example completed using the existing adapters. Each baseline/variant contains
 8760 hourly records for the declared 2025 calendar. These are synthetic
-capability models with Chicago TMY3 weather, not Hong Kong weather or BSE3227.
+capability models with Chicago TMY3 weather, not Hong Kong weather or HVAC project.
 Source models, weather, native outputs and execution logs remain in ignored
 local runs; the compact public receipt is
-[native-energy-usability.json](evidence/native-energy-usability.json).
+[native-energy-usability.json](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/evidence/native-energy-usability.json).
 
 The PTAC baseline/variant results are:
 
@@ -71,4 +71,4 @@ The existing desktop chat was not restarted and hot reload is not claimed.
 
 This milestone restores bounded native energy use through CLI and MCP. It does
 not establish that every optional engine or arbitrary project is ready. Full
-agent work remains active; BSE3227 is unchanged awaiting user feedback.
+agent work remains active; HVAC project is unchanged awaiting user feedback.

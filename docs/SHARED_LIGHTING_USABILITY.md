@@ -53,5 +53,5 @@ engine, dependency or new test suite was added for this host repair.
 
 Manufacturer photometry, emitting origins, actual room/obstruction fidelity,
 sampling coverage, glare, daylight, emergency lighting, protection and full code
-acceptance remain separate engineering work. BSE3227 is unchanged awaiting
+acceptance remain separate engineering work. HVAC project is unchanged awaiting
 user feedback; full agent work remains active.

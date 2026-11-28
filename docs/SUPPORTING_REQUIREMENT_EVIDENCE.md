@@ -39,7 +39,7 @@ physical design or claiming an unimplemented capability.
 
 ## Executed real project
 
-A fresh BSE3227 sibling plan changes only supporting-task declarations on five
+A fresh HVAC project sibling plan changes only supporting-task declarations on five
 requirements. All original quotes, acceptance text, primary tasks, 33 requirements
 and six ordinary input gaps remain. The original plan is unchanged. The common
 requirements provider executes, full task graph reruns, independent workflow and

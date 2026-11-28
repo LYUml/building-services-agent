@@ -13,7 +13,6 @@ Extract the source ZIP and run `Setup.cmd`; see the installation guide below.
 - [One-click installation](docs/INSTALL.md): Windows prerelease setup and profiles.
 - [Supported capabilities](docs/CANDIDATE_SUPPORT.md) and host requirements.
 - [Acceptance evidence](docs/ARCHITECTURE_ACCEPTANCE.md): actual results and limits.
-- [Documentation index](docs/README.md): choose a focused guide.
 
 Use a Git checkout and a dedicated Python environment (verified on Python3.12):
 
@@ -37,8 +36,7 @@ capabilities; they are not completed building designs.
 
 Select the existing project through host `BSA_PROJECT_ROOT`; keep its sources
 and outputs there. Documents cannot select workspaces or executables. Without
-a project selection, development outputs use ignored `runs`. Completed BSE3124
-is read-only; BSE3227's existing submission is not changed automatically.
+a project selection, development outputs use ignored `runs`.
 
 The [workflow guide](docs/START_USING.md) covers source interpretation, execution,
 saved-result inspection and separate engineering review. Shared

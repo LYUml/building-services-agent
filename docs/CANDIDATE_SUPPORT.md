@@ -12,7 +12,7 @@ six domain jobs pass, including the remote SDK contract and lightweight profile
 gates. Fresh-source actual native MCP execution also passes. Whole-repository
 regression succeeds with1840tests, zero failures/errors and258skip outcomes.
 All skips remain unexecuted in that run; see final full-suite evidence and
-CANDIDATE_REVIEW.md. User acceptance remains pending.
+[historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/CANDIDATE_REVIEW.md). User acceptance remains pending.
 
 This contract describes the current candidate, not a stable release or user
 acceptance. Preserve the full multi-service roadmap. Existing experimental

@@ -32,7 +32,7 @@ topology different from the input remains untested.
 
 ## Saved IFC port and BCF fault controls
 
-An isolated BSE3227 assembly had two measurable declared connections and
+An isolated HVAC project assembly had two measurable declared connections and
 zero BCF topics at a 1 mm diagnostic tolerance. Moving one port origin by
 20 mm while keeping both declared connections produced one gap topic.
 Removing one relationship with both port origins preserved produced one

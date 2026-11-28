@@ -100,7 +100,7 @@ Research checked 2026-11-08. These are integration candidates, not bundled imple
 | https://github.com/Show2Instruct/bonsai-mcp | IFC semantic authoring through Bonsai/IfcOpenShell | inspect license at pinned revision; not installed |
 | https://github.com/ladybug-tools/honeybee-radiance | lighting and daylight analysis | AGPL family; inspect selected component/revision before integration |
 
-The Python engine, DXF integration wrapper and skills are original code authored for this project; DXF serialization uses ezdxf as credited below. The completed BSE3124 workflow informed provenance, common device/circuit data, native CAD verification, and visual acceptance practices; no coursework assets are redistributed.
+The Python engine, DXF integration wrapper and skills are original code authored for this project; DXF serialization uses ezdxf as credited below. An archived workflow informed provenance, common device/circuit data, native CAD verification, and visual acceptance practices; no coursework assets are redistributed.
 
 Saved-IFC segment schedule/projection code is original integration using the already pinned IfcOpenShell 0.8.5 placement/system/unit APIs and ezdxf 1.4.5. No additional dependency or upstream source is bundled. The optional recorded preview was rendered by a local isolated headless Microsoft Edge process; Edge is not redistributed and SVG inspection does not establish native CAD acceptance.
 

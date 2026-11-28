@@ -4,9 +4,9 @@ The user reopened the goal on 2026-11-17: prepare a modular, lighter, debugged
 candidate for user acceptance before any formal release. The earlier
 [usability checkpoint](USABILITY_ACCEPTANCE.md) proved bounded workflows, not
 release maturity. No release/tag is authorized by this hardening work alone.
-BSE3227 and read-only history remain outside these implementation changes.
+HVAC project and read-only history remain outside these implementation changes.
 
-The [current requirement-by-requirement audit](CANDIDATE_GATE_AUDIT.md) records
+The [current requirement-by-requirement audit](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/CANDIDATE_GATE_AUDIT.md) records
 executed support, clean native MCP installation, actual project revision and
 quantified optimization evidence. Full-regression completion/skip review and
 final candidate handoff are complete. User acceptance is pending.
@@ -19,13 +19,13 @@ Git installation completes six actual native MCP calls, independent package
 inspection, DWG reopening and rendered-page review. The source candidate archive
 is downloaded and hash/inventory verified. Whole-repository regression passes:
 1840tests, zero failures/errors,258skip outcomes; all_tests_pass=false retained.
-See CANDIDATE_REVIEW.md. No stable release or user acceptance is claimed.
+See [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/CANDIDATE_REVIEW.md). No stable release or user acceptance is claimed.
 
 Measured optimizations now include 25,558,050 bytes less installed HVAC dependency
 content (10.68%), pump import peak 101.23 to 28.56 MiB and median import time
 0.513 to 0.042 seconds, plus the diagnostic transport figures below. These are
 different benchmark scopes; they are not total host/solver memory or speed claims.
-See CANDIDATE_GATE_AUDIT.md and the linked evidence for current results.
+See [historical record](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/CANDIDATE_GATE_AUDIT.md) and the linked evidence for current results.
 
 ## First measured improvement: worker diagnostics
 
@@ -89,7 +89,7 @@ No cross-platform byte-identity or complete native-profile acceptance is claimed
   actual Windows/Ubuntu runners. The current57-test core, network-only MCP and
   coupled clash profiles fix diagnosed bootstrap/import gaps; corrected remote
   results and remaining legacy jobs still need inspection. See
-  [dependency isolation and measured import cost](CI_RECOVERY_DEPENDENCIES.md).
+  [dependency isolation and measured import cost](https://github.com/LYUml/building-services-agent/blob/9a2563c8015ed5211e51c0a5ccf8ce3d34e2d866/docs/CI_RECOVERY_DEPENDENCIES.md).
 
 - Freeze supported platform/runtime/profile contracts and map promised project
   operations to actual MCP calls; identify explicit host/manual preparation.
