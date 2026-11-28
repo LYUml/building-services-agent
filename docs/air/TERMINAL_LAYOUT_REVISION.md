@@ -52,6 +52,10 @@ Font rendering and label overlap still require review of the actual PDF.
 To screen line crossings, set `sheet.text_line_clearance` with
 `text_handles` and `line_layers`. The check reports the modelspace TEXT
 and LINE handles when a projected line enters an estimated text box.
+For duct outlines, select `polyline_layers` alongside or in place of
+`line_layers`. Each selected LWPOLYLINE must be straight and zero-width;
+the check uses every segment, including the closing edge of a closed outline.
+The result counts outline entities and tested segments separately.
 When either scoped check is enabled for a native duct sheet, it runs
 before DWG creation and again on the reopened export before plotting.
 The original course drawing flagged three VAV labels. After their explicit

@@ -39,6 +39,21 @@ class CADSheetTests(unittest.TestCase):
         label.translate(0, y1 - y0 + 1, 0)
         self.assertEqual(check_text_line_clearance(drawing, selection), dict(text_count=1, obstacle_line_count=1))
 
+    def test_closed_duct_outline_checks_closing_edge_and_requires_straight_segments(self):
+        drawing = ezdxf.new()
+        model = drawing.modelspace()
+        label = model.add_text('D-1', dxfattribs={'height': 1, 'insert': (-0.3, 4)})
+        outline = model.add_lwpolyline([(0, 0), (10, 0), (10, 10), (0, 10)],
+                                       dxfattribs={'layer': 'DUCT'})
+        settings = dict(text_handles=[label.dxf.handle], polyline_layers=['duct'])
+        self.assertEqual(check_text_line_clearance(drawing, settings)['obstacle_segment_count'], 3)
+        outline.closed = True
+        with self.assertRaisesRegex(ProjectError, f'LWPOLYLINE {outline.dxf.handle}'):
+            check_text_line_clearance(drawing, settings)
+        outline.dxf.const_width = 1
+        with self.assertRaisesRegex(ProjectError, 'zero-width'):
+            check_text_line_clearance(drawing, settings)
+
     def test_required_entity_bounds_reject_clipping_before_plot(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

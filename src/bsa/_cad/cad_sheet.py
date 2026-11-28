@@ -82,21 +82,33 @@ def check_text_line_clearance(doc, settings):
     from .cad_text_layout import text_box
     from .route_drawing_qa import enters
 
-    if not isinstance(settings, dict) or set(settings) != {'text_handles', 'line_layers'}:
-        raise ProjectError('Text-line check requires explicit text handles and line layers')
-    handles, layers = settings['text_handles'], settings['line_layers']
-    for values in (handles, layers):
+    if (not isinstance(settings, dict) or 'text_handles' not in settings
+            or not {'line_layers', 'polyline_layers'}.intersection(settings)
+            or set(settings) - {'text_handles', 'line_layers', 'polyline_layers'}):
+        raise ProjectError('Text-line check requires explicit text handles and obstacle layers')
+    handles = settings['text_handles']
+    for values in settings.values():
         if (not isinstance(values, list) or not values
                 or any(not isinstance(value, str) or not value.strip() for value in values)
                 or len({value.casefold() for value in values}) != len(values)):
             raise ProjectError('Text-line check requires distinct nonempty handles and layers')
     entities = {entity.dxf.handle: entity for entity in doc.modelspace()}
-    layer_names = {name.casefold() for name in layers}
-    lines = [entity for entity in entities.values()
-             if entity.dxftype() == 'LINE' and entity.dxf.layer.casefold() in layer_names]
-    if {entity.dxf.layer.casefold() for entity in lines} != layer_names:
-        raise ProjectError('Every selected text-line obstacle layer needs a modelspace LINE')
-    segments = [(line.dxf.handle, tuple(line.dxf.start)[:2], tuple(line.dxf.end)[:2]) for line in lines]
+    segments = []
+    counts = {}
+    for key, kind in [('line_layers', 'LINE'), ('polyline_layers', 'LWPOLYLINE')]:
+        if key not in settings:
+            continue
+        layers = {name.casefold() for name in settings[key]}
+        selected = [e for e in entities.values() if e.dxftype() == kind and e.dxf.layer.casefold() in layers]
+        if {e.dxf.layer.casefold() for e in selected} != layers:
+            raise ProjectError(f'Every selected {key} layer needs a modelspace {kind}')
+        counts[kind] = len(selected)
+        for entity in selected:
+            if kind == 'LWPOLYLINE' and (len(entity) < 2 or entity.has_arc or entity.has_width):
+                raise ProjectError(f'Straight zero-width outline required for LWPOLYLINE {entity.dxf.handle}')
+            for part in ([entity] if kind == 'LINE' else entity.virtual_entities()):
+                segments.append((f'{kind} {entity.dxf.handle}', tuple(part.dxf.start)[:2],
+                                 tuple(part.dxf.end)[:2]))
     findings = []
     for handle in handles:
         entity = entities.get(handle.upper())
@@ -105,10 +117,13 @@ def check_text_line_clearance(doc, settings):
         bounds = text_box(entity)
         hits = [line_handle for line_handle, start, end in segments if enters(start, end, bounds)]
         if hits:
-            findings.append(f'TEXT {handle} ({entity.dxf.text}) crossed by LINE {", ".join(hits)}')
+            findings.append(f'TEXT {handle} ({entity.dxf.text}) crossed by {", ".join(dict.fromkeys(hits))}')
     if findings:
         raise ProjectError('Estimated text-line overlap: ' + '; '.join(findings))
-    return dict(text_count=len(handles), obstacle_line_count=len(lines))
+    result = dict(text_count=len(handles), obstacle_line_count=counts.get('LINE', 0))
+    if 'LWPOLYLINE' in counts:
+        result.update(obstacle_polyline_count=counts['LWPOLYLINE'], obstacle_segment_count=len(segments))
+    return result
 
 
 def plot(dwg,dxf,settings,output,exe):
