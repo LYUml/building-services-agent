@@ -179,7 +179,9 @@ The binding JSON has these fields:
 
 The check reads TEXT and MTEXT, including `600 L/s`,
 `500×300 mm / 600 L/s` and `600 L/s TOTAL`. A straight classic LEADER needs an
-arrowhead and a saved annotation link. A LINE used as a leader needs exactly one
+arrowhead and a saved annotation link. The check follows that link even when
+the binding omits the leader handle. Multiple linked leaders or an inconsistent
+explicit leader leave the callout pending. A LINE used as a leader needs exactly one
 endpoint at the text anchor. A local label must associate uniquely with its
 declared saved segment. A total must be placed at the supply root or uniquely
 associate with an inlet segment. Display rounding follows the shown decimals.

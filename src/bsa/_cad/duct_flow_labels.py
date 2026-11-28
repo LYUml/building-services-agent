@@ -174,6 +174,11 @@ def run(drawing, source, binding):
         if row["status"] != "pass":
             row["reason"] = "wrong_section_endpoints" if row["status"] == "fail" else "section_missing_or_unsupported"
 
+    linked_leaders = {}
+    for handle, entity in model.items():
+        if entity.dxftype() == "LEADER" and entity.dxf.annotation_handle:
+            annotation = entity.dxf.annotation_handle.upper()
+            linked_leaders.setdefault(annotation, []).append(handle)
     rows = []
     placed_lines = {name: ends for name, ends in lines.items() if ends}
     for entry in labels:
@@ -182,9 +187,18 @@ def run(drawing, source, binding):
         expected = total if name is None else flow["section_flow_L_s"][name]
         row = {**entry, "expected_L_s": expected}
         entity = model.get(entry["text_handle"])
-        if entity is not None and entity.dxf.layer.casefold() not in layers:
+        saved_leaders = linked_leaders.get(entry["text_handle"], [])
+        if len(saved_leaders) > 1 or (
+            saved_leaders and entry.get("leader_handle", saved_leaders[0]) != saved_leaders[0]
+        ):
+            row.update(status="pending", reason="conflicting_annotation_leaders",
+                       saved_leader_handles=saved_leaders)
+        elif entity is not None and entity.dxf.layer.casefold() not in layers:
             row.update(status="pending", reason="label_outside_declared_layers")
         else:
+            if saved_leaders:
+                entry["leader_handle"] = saved_leaders[0]
+                row["leader_handle"] = saved_leaders[0]
             row.update(inspect_label(model, entry, placed_lines, nodes[flow["root"]], scale,
                                      tolerance, label_tolerance))
         if "status" not in row:

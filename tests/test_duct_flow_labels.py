@@ -92,6 +92,29 @@ class DuctFlowLabelsTests(unittest.TestCase):
         self.assertEqual(self.replay(no_arrow=True)["status"], "pending")
         self.assertIn("unbound_flow_label", [r.get("reason") for r in self.replay(unbound=True)["labels"]])
 
+    def test_saved_leader_overrides_nearby_text_without_a_leader_binding(self):
+        self.replay(wrong_leader=True)
+        binding = json.loads(self.binding.read_text())
+        entry = binding["labels"][1]
+        del entry["leader_handle"]
+        doc = ezdxf.readfile(self.drawing)
+        label = doc.entitydb[entry["text_handle"]]
+        label.dxf.insert = (2000, 1000)
+        doc.saveas(self.drawing)
+        binding["drawing_sha256"] = digest(self.drawing)
+        self.binding.write_text(json.dumps(binding))
+        result = run(self.drawing, self.source, self.binding)
+        self.assertEqual(result["labels"][1].get("reason"), "label_attached_to_wrong_section")
+
+        doc.modelspace().add_leader([(2000, 1000), (1900, 1200)], dxfattribs={
+            "annotation_type": 0, "annotation_handle": label.dxf.handle,
+        })
+        doc.saveas(self.drawing)
+        binding["drawing_sha256"] = digest(self.drawing)
+        self.binding.write_text(json.dumps(binding))
+        result = run(self.drawing, self.source, self.binding)
+        self.assertEqual(result["labels"][1]["status"], "pending")
+
     def test_cli_and_changed_artifact(self):
         self.replay(wrong_flow=True)
         command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",
