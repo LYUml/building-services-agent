@@ -27,6 +27,13 @@ native membership/endpoints and inherited maximum/minimum flows; require actual
 DWG reopen and actual PDF inspection. Straight XY lengths remain lower bounds,
 not installed flex length or product/ADPI/regulatory acceptance.
 
+For a straight single-source supply tree, run
+`bsa delivery verify-duct-flow-labels SAVED.dxf SOURCE.json BINDING.json`
+using the final native readback, the adopted topology and the saved handles.
+See docs/cad/DUCT_SHEET.md for the input format. Review each failed or pending
+label before issuing the sheet; after a correction, reopen the new DWG and
+check its new export. Keep the earlier receipt with the earlier drawing.
+
 After a fresh HVAC execution, use docs/workflow/COURSEWORK_SCOPE.md to review the actual
 preliminary load and per-terminal turndown independently. Record examined
 subrequirements in a separate source-bound delivery review, identifying the host

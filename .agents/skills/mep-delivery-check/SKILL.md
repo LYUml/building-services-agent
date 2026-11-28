@@ -96,6 +96,13 @@ docs/cad/AIR_TERMINAL_DRAWING.md with a fresh output. Report the geometry result
 with its exact inputs and keep the historical workflow integrity finding open.
 Preserve the original manifest and receipts.
 
+For a straight single-source supply tree, run
+`bsa delivery verify-duct-flow-labels SAVED.dxf SOURCE.json BINDING.json`
+using the final native readback, the adopted topology and the saved handles.
+See docs/cad/DUCT_SHEET.md for the input format. Review each failed or pending
+label before issuing the sheet; after a correction, reopen the new DWG and
+check its new export. Keep the earlier receipt with the earlier drawing.
+
 For a configured HVAC package, enable the terminal review when that inherited
 scope applies. Inspect the saved package using `bsa delivery inspect-hvac-package`
 or MCP `bsa_inspect_hvac_project`. A `blocked` terminal review retains diagnostic
