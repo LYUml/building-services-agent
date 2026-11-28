@@ -75,6 +75,14 @@ class RevitRouteScheduleTests(unittest.TestCase):
         self.assertEqual(fitting["ports"][7]["peer_owner"], 30)
         self.assertIsNone(fitting["ports"][25]["peer_owner"])
 
+    def test_reopened_mark_must_stay_with_its_native_element(self):
+        for index in (0, 1):
+            with self.subTest(index=index):
+                self.saved = route()
+                self.saved["rows"][index]["parameters"]["Mark"]["raw"] = "Reassigned"
+                with self.assertRaisesRegex(ValueError, "Native mark changed across save/reopen"):
+                    self.model()
+
     def test_wrong_peer_with_unchanged_coordinates_fails(self):
         self.saved["rows"][0]["mep"]["connectors"][1]["connected_to"] = [40]
         with self.assertRaisesRegex(ValueError, "peer_owner changed"):

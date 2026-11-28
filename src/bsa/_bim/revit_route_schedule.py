@@ -89,6 +89,8 @@ def verify(before, reopened, tolerance):
         mark = parameter(row, "Mark", "String")
         if not isinstance(mark, str) or not mark.strip() or mark in marks:
             raise ValueError("Expected unique nonempty schedule marks")
+        if mark != parameter(old, "Mark", "String"):
+            raise ValueError(f"Native mark changed across save/reopen for {uid}")
         marks.add(mark)
         ports = observe(row)
         previous = observe(old)
