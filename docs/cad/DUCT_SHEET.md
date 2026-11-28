@@ -179,6 +179,13 @@ The binding JSON has these fields:
 | `sections` | Map each source section ID to its saved modelspace centreline LINE handle |
 | `labels` | List of objects with `text_handle`, `section`, and optional `leader_handle`. Use `section: null` for a supply total. A section can have zero or more labels. |
 
+If section handles are unavailable, use `centreline_layers` in place of
+`sections`. The verifier searches straight modelspace LINEs on those layers
+against both source endpoints in either drawing direction. It returns the
+candidate handles for each section. Missing and duplicate matches stay pending.
+Use explicit section handles to check whether a previously identified entity
+has moved. Both modes use the supplied label bindings.
+
 The check reads TEXT and MTEXT, including `600 L/s`,
 `500×300 mm / 600 L/s` and `600 L/s TOTAL`. Volumetric labels also accept m³/s and m³/h, including ASCII m3 and m^3.
 The check converts the value and its displayed rounding interval into L/s.

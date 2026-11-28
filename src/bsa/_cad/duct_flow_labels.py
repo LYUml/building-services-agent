@@ -107,6 +107,28 @@ def inspect_label(model, entry, lines, root, scale, endpoint_tolerance, label_to
             "rounding_L_s": 0.5 * 10 ** -decimals * factor}
 
 
+def layer_names(values):
+    if not isinstance(values, list) or not values or any(
+        not isinstance(layer, str) or not layer.strip() for layer in values
+    ):
+        raise ValueError("Expected a nonempty list of drawing layer names")
+    return {layer.casefold() for layer in values}
+
+
+def section_candidates(model, layers, topology, nodes, scale, tolerance):
+    lines = {}
+    for handle, entity in model.items():
+        if entity.dxftype() == "LINE" and entity.dxf.layer.casefold() in layers:
+            ends = line_points(model, handle, scale)
+            if ends is not None:
+                lines[handle] = ends
+    return {
+        name: [handle for handle, ends in lines.items()
+               if matches_line(ends, (nodes[edge["from"]], nodes[edge["to"]]), tolerance)]
+        for name, edge in topology.items()
+    }
+
+
 def run(drawing, source, binding):
     drawing, source, binding = (Path(p).resolve() for p in (drawing, source, binding))
     paths = (drawing, source, binding)
@@ -116,10 +138,12 @@ def run(drawing, source, binding):
     paths += methods
     hashes = {str(p): digest(p) for p in paths}
     basis, spec = (json.loads(p.read_text(encoding="utf-8-sig")) for p in (source, binding))
-    if set(basis) != {"tree", "terminals", "nodes_m"} or set(spec) != {
+    base_fields = {
         "drawing_sha256", "source_sha256", "endpoint_tolerance_m", "label_tolerance_m",
-        "label_layers", "sections", "labels"
-    }:
+        "label_layers", "labels"
+    }
+    schemas = (base_fields | {"sections"}, base_fields | {"centreline_layers"})
+    if set(basis) != {"tree", "terminals", "nodes_m"} or set(spec) not in schemas:
         raise ValueError("Expected exact source and drawing binding fields")
     if spec["drawing_sha256"] != hashes[str(drawing)] or spec["source_sha256"] != hashes[str(source)]:
         raise ValueError("Drawing or independent source hash differs")
@@ -128,11 +152,7 @@ def run(drawing, source, binding):
     if any(type(t) not in (int, float) or not math.isfinite(t) or t <= 0
            for t in (tolerance, label_tolerance)):
         raise ValueError("Expected positive finite endpoint and label tolerances in metres")
-    layers = spec["label_layers"]
-    if not isinstance(layers, list) or not layers or any(not isinstance(layer, str) or not layer.strip()
-                                                       for layer in layers):
-        raise ValueError("Declare the modelspace flow annotation layers")
-    layers = {layer.casefold() for layer in layers}
+    layers = layer_names(spec["label_layers"])
     flow = air_tree_flow.aggregate(basis["tree"], basis["terminals"])
     topology = {edge["id"]: edge for edge in flow["sections"]}
     nodes = {name: point(coords) for name, coords in basis["nodes_m"].items()}
@@ -140,7 +160,19 @@ def run(drawing, source, binding):
         raise ValueError("Expected coordinates for every source node")
     if any((a - b).magnitude <= 2 * tolerance for a, b in combinations(nodes.values(), 2)):
         raise ValueError("Source nodes overlap within endpoint tolerance")
-    sections = spec["sections"]
+    doc = ezdxf.readfile(drawing)
+    if doc.units not in cad_intake.METRES_PER_UNIT:
+        raise ValueError("Known DXF length units required")
+    scale = cad_intake.METRES_PER_UNIT[doc.units]
+    model = {entity.dxf.handle.upper(): entity for entity in doc.modelspace()}
+    candidates = {}
+    if "centreline_layers" in spec:
+        candidates = section_candidates(model, layer_names(spec["centreline_layers"]), topology,
+                                        nodes, scale, tolerance)
+        sections = {name: found[0] if len(found) == 1 else None
+                    for name, found in candidates.items()}
+    else:
+        sections = spec["sections"]
     if set(sections) != set(topology):
         raise ValueError("Expected binding coverage for every source section")
     labels = spec["labels"]
@@ -151,17 +183,14 @@ def run(drawing, source, binding):
             entry["section"] is not None and entry["section"] not in topology
         ):
             raise ValueError("Bind labels to a source section or use null for supply total")
-    handles = [*sections.values(), *(v for e in labels for k, v in e.items() if k.endswith("_handle"))]
+    selected_handles = [h for h in sections.values() if h is not None] if candidates else sections.values()
+    handles = [*selected_handles, *(v for e in labels for k, v in e.items() if k.endswith("_handle"))]
     if any(not isinstance(h, str) or not re.fullmatch(r"[0-9A-Fa-f]+", h) for h in handles):
         raise ValueError("Expected hexadecimal DXF handles")
     if len({h.upper() for h in handles}) != len(handles):
         raise ValueError("Each bound drawing handle must be unique")
-    doc = ezdxf.readfile(drawing)
-    if doc.units not in cad_intake.METRES_PER_UNIT:
-        raise ValueError("Known DXF length units required")
-    scale = cad_intake.METRES_PER_UNIT[doc.units]
-    model = {entity.dxf.handle.upper(): entity for entity in doc.modelspace()}
-    lines = {name: line_points(model, handle.upper(), scale) for name, handle in sections.items()}
+    lines = {name: line_points(model, handle.upper(), scale) if handle else None
+             for name, handle in sections.items()}
     verified = {name for name, edge in topology.items()
                 if lines[name] is not None and matches_line(
                     lines[name], (nodes[edge["from"]], nodes[edge["to"]]), tolerance)}
@@ -176,6 +205,11 @@ def run(drawing, source, binding):
                              "expected_L_s": flow["section_flow_L_s"][name],
                              "status": "pass" if name in verified else "fail" if saved_ends else "pending"})
     for row in section_rows:
+        if candidates:
+            row["candidate_line_handles"] = candidates[row["id"]]
+            if len(row["candidate_line_handles"]) > 1:
+                row["reason"] = "ambiguous_saved_centrelines"
+                continue
         if row["status"] != "pass":
             row["reason"] = "wrong_section_endpoints" if row["status"] == "fail" else "section_missing_or_unsupported"
 

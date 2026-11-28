@@ -140,6 +140,27 @@ class DuctFlowLabelsTests(unittest.TestCase):
         self.assertEqual(report["status"], "pending")
         self.assertEqual(report["labels"][-1]["reason"], "unbound_flow_label")
 
+    def test_section_matching_rejects_duplicate_centrelines(self):
+        self.replay(wrong_flow=True)
+        spec = json.loads(self.binding.read_text())
+        handles = spec.pop("sections")
+        spec["centreline_layers"] = ["0"]
+        self.binding.write_text(json.dumps(spec))
+        result = run(self.drawing, self.source, self.binding)
+        self.assertEqual(result["labels"][1]["reason"], "unit_total_on_local_section")
+        self.assertEqual({s["id"]: s["line_handle"] for s in result["sections"]}, handles)
+        doc = ezdxf.readfile(self.drawing)
+        line = doc.entitydb[handles["A"]]
+        duplicate = doc.modelspace().add_line(line.dxf.end, line.dxf.start)
+        doc.saveas(self.drawing)
+        spec["drawing_sha256"] = digest(self.drawing)
+        self.binding.write_text(json.dumps(spec))
+        result = run(self.drawing, self.source, self.binding)
+        ambiguous = next(s for s in result["sections"] if s["id"] == "A")
+        self.assertEqual(result["status"], "pending")
+        self.assertEqual(ambiguous["reason"], "ambiguous_saved_centrelines")
+        self.assertCountEqual(ambiguous["candidate_line_handles"], [line.dxf.handle, duplicate.dxf.handle])
+
     def test_cli_and_changed_artifact(self):
         self.replay(wrong_flow=True)
         command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",
