@@ -92,6 +92,25 @@ class DuctFlowLabelsTests(unittest.TestCase):
         self.assertEqual(self.replay(no_arrow=True)["status"], "pending")
         self.assertIn("unbound_flow_label", [r.get("reason") for r in self.replay(unbound=True)["labels"]])
 
+    def test_total_at_inlet_takeoff_requires_unique_placement(self):
+        self.replay()
+        binding = json.loads(self.binding.read_text())
+        drawing = ezdxf.readfile(self.drawing)
+        total = drawing.entitydb[binding["labels"][0]["text_handle"]]
+        for location, status, reason in (
+            ((2000, 0), "pending", "ambiguous_total_at_inlet"),
+            ((2000, 1000), "fail", "label_attached_to_wrong_section"),
+            ((1000, 0), "pass", None),
+        ):
+            with self.subTest(location=location):
+                total.set_placement(location)
+                drawing.saveas(self.drawing)
+                binding["drawing_sha256"] = digest(self.drawing)
+                self.binding.write_text(json.dumps(binding))
+                result = run(self.drawing, self.source, self.binding)
+                row = next(r for r in result["labels"] if r["text_handle"] == total.dxf.handle)
+                self.assertEqual((row["status"], row.get("reason")), (status, reason))
+
     def test_saved_leader_overrides_nearby_text_without_a_leader_binding(self):
         self.replay(wrong_leader=True)
         binding = json.loads(self.binding.read_text())

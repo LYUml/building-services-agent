@@ -276,6 +276,9 @@ def run(drawing, source, binding):
                 row.update(status="pending", reason="unverified_topology")
             elif name is not None and len(candidates) != 1:
                 row.update(status="pending", reason="ambiguous_or_unattached_label")
+            elif (name is None and not row["near_supply_root"] and len(candidates) > 1
+                  and any(section in inlet_sections for section in candidates)):
+                row.update(status="pending", reason="ambiguous_total_at_inlet")
             elif (name is not None and (candidates != [name] or row["is_total"])
                   or name is None and not (row["near_supply_root"] or
                                            len(candidates) == 1 and candidates[0] in inlet_sections)):

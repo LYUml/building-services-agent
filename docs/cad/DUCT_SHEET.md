@@ -206,7 +206,10 @@ the binding omits the leader handle. Multiple linked leaders or an inconsistent
 explicit leader leave the callout pending. A LINE used as a leader needs exactly one
 endpoint at the text anchor. A local label must associate uniquely with its
 declared saved segment. A total must be placed at the supply root or uniquely
-associate with an inlet segment. Display rounding follows the shown decimals.
+associate with an inlet segment. At a takeoff away from the root, a total
+within tolerance of both the inlet and a branch leaves its target pending.
+A total attached solely to a downstream section fails. Display rounding
+follows the shown decimals.
 A flow token on a declared layer without a binding remains pending. This
 coverage applies to modelspace text on the declared layers. Nested block text,
 paper-space callouts and multileaders require separate review. The receipt
