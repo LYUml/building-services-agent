@@ -482,6 +482,13 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
         if not re.fullmatch('[a-z0-9-]+',name):raise ValueError('Named repository skill required')
         return (workspace.ROOT/'.agents/skills'/name/'SKILL.md').read_text(encoding='utf-8')
 
+    @server.resource('bsa://skills/{name}/references/{topic}')
+    def skill_reference(name: str, topic: str) -> str:
+        if not all(re.fullmatch('[a-z0-9-]+', part) for part in (name, topic)):
+            raise ValueError('Named repository skill and reference required')
+        path = workspace.ROOT / '.agents/skills' / name / 'references' / (topic + '.md')
+        return path.read_text(encoding='utf-8')
+
     return server
 
 
