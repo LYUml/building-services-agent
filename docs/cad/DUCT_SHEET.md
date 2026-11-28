@@ -148,3 +148,48 @@ independently reopens718 generated native entities and passes the1:100 physical
 reference. Full-page framing and a central/right detail were visually inspected;
 all80 terminal correspondences were freshly rechecked. Complete label collision,
 finite fitting/installation and engineering acceptance remain separate.
+
+## Verify saved plan flow labels
+
+Run `bsa delivery verify-duct-flow-labels SAVED.dxf SOURCE.json BINDING.json`.
+For a native DWG, use the DXF exported from the actual reopened drawing. The
+command prints a JSON receipt. Exit 0 means the declared check passed. Exit 2
+means a finding, pending association, or invalid input. Use the actual plot to
+review readability and check the complete deliverable separately.
+
+The source JSON contains `tree` (the existing duct schedule outlet tree),
+`terminals` (the source allocation rows, with each `id` and
+`maximum_flow_L_s`), and `nodes_m` (node IDs to XYZ coordinates in metres).
+Use the commissioned or adopted supply-side topology and terminal demands as
+applicable. Record the independent source and scope in `tree.basis`. Obtain
+node positions from the adopted ports or source geometry in the drawing's
+coordinate frame. Use distinct node identities and coordinates. A directed
+tree represents one selected supply unit.
+
+The binding JSON has these fields:
+
+| Field | Value |
+| --- | --- |
+| `drawing_sha256`, `source_sha256` | SHA-256 of the two inputs |
+| `endpoint_tolerance_m` | Geometric tolerance for saved segment endpoints and direct line leader attachment |
+| `label_tolerance_m` | Independently declared association distance for displaced labels or arrow tips. Use a distance justified by the drawing scale and annotation convention. |
+| `label_layers` | Complete list of modelspace layers used for the selected flow labels. Exclude schedule tables and unit-only legends on separate layers. |
+| `sections` | Map each source section ID to its saved modelspace centreline LINE handle |
+| `labels` | List of objects with `text_handle`, `section`, and optional `leader_handle`. Use `section: null` for a supply total. A section can have zero or more labels. |
+
+The check reads TEXT and MTEXT, including `600 L/s`,
+`500×300 mm / 600 L/s` and `600 L/s TOTAL`. A straight classic LEADER needs an
+arrowhead and a saved annotation link. A LINE used as a leader needs exactly one
+endpoint at the text anchor. A local label must associate uniquely with its
+declared saved segment. A total must be placed at the supply root or uniquely
+associate with an inlet segment. Display rounding follows the shown decimals.
+A flow token on a declared layer without a binding remains pending. This
+coverage applies to modelspace text on the declared layers. Nested block text,
+paper-space callouts and multileaders require separate review. The receipt
+includes actual candidate sections, recomputed local flows and the independent
+supply total. A passing check leaves engineering acceptance pending.
+
+Run `python -m pytest -q tests/test_duct_flow_labels.py` to replay the corrected
+and incorrect saved DXF controls. The tests also swap saved branch endpoints
+without changing the unit total, redirect a leader, and exercise ambiguous and
+unbound labels.

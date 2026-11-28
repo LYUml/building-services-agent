@@ -1,0 +1,227 @@
+"""Check supplied flow labels against independently sourced directed duct sections."""
+from itertools import combinations
+import json
+import math
+from pathlib import Path
+import re
+
+import ezdxf
+from ezdxf.math import Vec3
+
+from . import air_tree_flow, cad_intake
+from .cli import digest
+from .workspace import allowed
+
+FLOW = re.compile(
+    r"(?:[0-9]+(?:\.[0-9]+)?\s*[x×]\s*[0-9]+(?:\.[0-9]+)?\s*mm\s*/\s*)?"
+    r"([0-9]+(?:\.[0-9]+)?)\s*L\s*/\s*s(?:\s+(TOTAL))?", re.IGNORECASE,
+)
+FLOW_UNIT = re.compile(r"(?<![a-z])L\s*/\s*s\b", re.IGNORECASE)
+
+
+def point(value):
+    if len(value) != 3 or any(type(v) not in (int, float) or not math.isfinite(v) for v in value):
+        raise ValueError("Expected three finite source coordinates in metres")
+    return Vec3(value)
+
+
+def line_points(model, handle, scale):
+    entity = model.get(handle)
+    if entity is None or entity.dxftype() != "LINE":
+        return None
+    start, end = entity.dxf.start * scale, entity.dxf.end * scale
+    if not all(math.isfinite(v) for v in (*start, *end)) or start == end:
+        return None
+    return start, end
+
+
+def point_segment_distance(anchor, points):
+    start, end = points
+    delta = end - start
+    fraction = max(0.0, min(1.0, (anchor - start).dot(delta) / delta.magnitude_square))
+    return (anchor - (start + fraction * delta)).magnitude
+
+
+def matches_line(actual, expected, tolerance):
+    return any(
+        all((a - b).magnitude <= tolerance for a, b in zip(actual, ends))
+        for ends in (expected, expected[::-1])
+    )
+
+
+def label_anchor(entity, scale):
+    if Vec3(entity.dxf.extrusion) != Vec3(0, 0, 1):
+        return None
+    if entity.dxftype() == "TEXT":
+        alignment, anchor, _ = entity.get_placement()
+        if alignment.name in ("FIT", "ALIGNED"):
+            return None
+    else:
+        anchor = entity.dxf.insert
+    return anchor * scale if all(math.isfinite(v) for v in anchor) else None
+
+
+def leader_target(model, handle, label, anchor, scale, tolerance):
+    entity = model.get(handle)
+    if entity is not None and entity.dxftype() == "LEADER":
+        if (entity.dxf.has_arrowhead != 1 or entity.dxf.path_type != 0
+                or (entity.dxf.annotation_handle or "").upper() != label.dxf.handle.upper()
+                or len(entity.vertices) < 2
+                or not all(math.isfinite(v) for vertex in entity.vertices for v in vertex)
+                or entity.vertices[0] == entity.vertices[-1]):
+            return None
+        return Vec3(entity.vertices[0]) * scale
+    leader = line_points(model, handle, scale)
+    if leader is None:
+        return None
+    targets = [other for end, other in (leader, leader[::-1])
+               if (anchor - end).magnitude <= tolerance]
+    return targets[0] if len(targets) == 1 else None
+
+
+def inspect_label(model, entry, lines, root, scale, endpoint_tolerance, label_tolerance):
+    label = model.get(entry["text_handle"])
+    if label is None or label.dxftype() not in ("TEXT", "MTEXT"):
+        return {"status": "pending", "reason": "label_missing_or_unsupported"}
+    raw = label.dxf.text if label.dxftype() == "TEXT" else label.plain_text()
+    value = FLOW.fullmatch(raw.strip())
+    anchor = label_anchor(label, scale)
+    if not value or anchor is None:
+        return {"status": "pending", "reason": "unsupported_label_text_or_position", "text": raw}
+    if entry.get("leader_handle"):
+        anchor = leader_target(model, entry["leader_handle"], label, anchor, scale, endpoint_tolerance)
+        if anchor is None:
+            return {"status": "pending", "reason": "leader_not_uniquely_attached_to_label", "text": raw}
+    displayed = float(value[1])
+    if not math.isfinite(displayed):
+        return {"status": "pending", "reason": "invalid_numeric_label", "text": raw}
+    candidates = sorted(section for section, ends in lines.items()
+                        if point_segment_distance(anchor, ends) <= label_tolerance)
+    return {"text": raw, "anchor_m": list(anchor), "candidates": candidates,
+            "shown_L_s": displayed, "is_total": bool(value[2]),
+            "near_supply_root": (anchor - root).magnitude <= label_tolerance, "decimals": len(value[1].partition(".")[2])}
+
+
+def run(drawing, source, binding):
+    drawing, source, binding = (Path(p).resolve() for p in (drawing, source, binding))
+    paths = (drawing, source, binding)
+    if drawing.suffix.lower() != ".dxf" or not all(allowed(p) for p in paths):
+        raise ValueError("Expected a saved DXF and source files in an allowed workspace")
+    methods = tuple(Path(p).resolve() for p in (__file__, air_tree_flow.__file__, cad_intake.__file__))
+    paths += methods
+    hashes = {str(p): digest(p) for p in paths}
+    basis, spec = (json.loads(p.read_text(encoding="utf-8-sig")) for p in (source, binding))
+    if set(basis) != {"tree", "terminals", "nodes_m"} or set(spec) != {
+        "drawing_sha256", "source_sha256", "endpoint_tolerance_m", "label_tolerance_m",
+        "label_layers", "sections", "labels"
+    }:
+        raise ValueError("Expected exact source and drawing binding fields")
+    if spec["drawing_sha256"] != hashes[str(drawing)] or spec["source_sha256"] != hashes[str(source)]:
+        raise ValueError("Drawing or independent source hash differs")
+    tolerance = spec["endpoint_tolerance_m"]
+    label_tolerance = spec["label_tolerance_m"]
+    if any(type(t) not in (int, float) or not math.isfinite(t) or t <= 0
+           for t in (tolerance, label_tolerance)):
+        raise ValueError("Expected positive finite endpoint and label tolerances in metres")
+    layers = spec["label_layers"]
+    if not isinstance(layers, list) or not layers or any(not isinstance(layer, str) or not layer.strip()
+                                                       for layer in layers):
+        raise ValueError("Declare the modelspace flow annotation layers")
+    layers = {layer.casefold() for layer in layers}
+    flow = air_tree_flow.aggregate(basis["tree"], basis["terminals"])
+    topology = {edge["id"]: edge for edge in flow["sections"]}
+    nodes = {name: point(coords) for name, coords in basis["nodes_m"].items()}
+    if set(nodes) != {edge[key] for edge in topology.values() for key in ("from", "to")}:
+        raise ValueError("Expected coordinates for every source node")
+    if any((a - b).magnitude <= 2 * tolerance for a, b in combinations(nodes.values(), 2)):
+        raise ValueError("Source nodes overlap within endpoint tolerance")
+    sections = spec["sections"]
+    if set(sections) != set(topology):
+        raise ValueError("Expected binding coverage for every source section")
+    labels = spec["labels"]
+    if not isinstance(labels, list):
+        raise ValueError("Expected a list of label bindings")
+    for entry in labels:
+        if set(entry) - {"leader_handle"} != {"text_handle", "section"} or (
+            entry["section"] is not None and entry["section"] not in topology
+        ):
+            raise ValueError("Bind labels to a source section or use null for supply total")
+    handles = [*sections.values(), *(v for e in labels for k, v in e.items() if k.endswith("_handle"))]
+    if any(not isinstance(h, str) or not re.fullmatch(r"[0-9A-Fa-f]+", h) for h in handles):
+        raise ValueError("Expected hexadecimal DXF handles")
+    if len({h.upper() for h in handles}) != len(handles):
+        raise ValueError("Each bound drawing handle must be unique")
+    doc = ezdxf.readfile(drawing)
+    if doc.units not in cad_intake.METRES_PER_UNIT:
+        raise ValueError("Known DXF length units required")
+    scale = cad_intake.METRES_PER_UNIT[doc.units]
+    model = {entity.dxf.handle.upper(): entity for entity in doc.modelspace()}
+    lines = {name: line_points(model, handle.upper(), scale) for name, handle in sections.items()}
+    verified = {name for name, edge in topology.items()
+                if lines[name] is not None and matches_line(
+                    lines[name], (nodes[edge["from"]], nodes[edge["to"]]), tolerance)}
+    total = flow["total_flow_L_s"]
+    inlet_sections = {name for name, edge in topology.items() if edge["from"] == flow["root"]}
+    section_rows = []
+    for name, edge in topology.items():
+        expected_ends = [list(nodes[edge["from"]]), list(nodes[edge["to"]])]
+        saved_ends = [list(p) for p in lines[name]] if lines[name] else None
+        section_rows.append({**edge, "line_handle": sections[name],
+                             "expected_endpoints_m": expected_ends, "saved_endpoints_m": saved_ends,
+                             "expected_L_s": flow["section_flow_L_s"][name],
+                             "status": "pass" if name in verified else "fail" if saved_ends else "pending"})
+    for row in section_rows:
+        if row["status"] != "pass":
+            row["reason"] = "wrong_section_endpoints" if row["status"] == "fail" else "section_missing_or_unsupported"
+
+    rows = []
+    placed_lines = {name: ends for name, ends in lines.items() if ends}
+    for entry in labels:
+        entry = {key: value.upper() if key.endswith("_handle") else value for key, value in entry.items()}
+        name = entry["section"]
+        expected = total if name is None else flow["section_flow_L_s"][name]
+        row = {**entry, "expected_L_s": expected}
+        entity = model.get(entry["text_handle"])
+        if entity is not None and entity.dxf.layer.casefold() not in layers:
+            row.update(status="pending", reason="label_outside_declared_layers")
+        else:
+            row.update(inspect_label(model, entry, placed_lines, nodes[flow["root"]], scale,
+                                     tolerance, label_tolerance))
+        if "status" not in row:
+            candidates = row["candidates"]
+            displayed = row["shown_L_s"]
+            rounding = 0.5 * 10 ** -row["decimals"]
+            if name is None and not row["is_total"]:
+                row.update(status="pending", reason="total_marker_missing")
+            elif len(verified) != len(topology):
+                row.update(status="pending", reason="unverified_topology")
+            elif name is not None and len(candidates) != 1:
+                row.update(status="pending", reason="ambiguous_or_unattached_label")
+            elif (name is not None and (candidates != [name] or row["is_total"])
+                  or name is None and not (row["near_supply_root"] or
+                                           len(candidates) == 1 and candidates[0] in inlet_sections)):
+                row.update(status="fail", reason="label_attached_to_wrong_section")
+            elif abs(displayed - expected) > rounding + math.ulp(expected):
+                is_unit_total = abs(displayed - total) <= rounding + math.ulp(total)
+                row.update(status="fail", reason="unit_total_on_local_section" if is_unit_total
+                           else "section_flow_mismatch")
+            else:
+                row.update(status="pass")
+        rows.append(row)
+    bound = {entry["text_handle"].upper() for entry in labels}
+    for handle, entity in model.items():
+        if handle in bound or entity.dxftype() not in ("TEXT", "MTEXT") or entity.dxf.layer.casefold() not in layers:
+            continue
+        raw = entity.dxf.text if entity.dxftype() == "TEXT" else entity.plain_text()
+        if FLOW_UNIT.search(raw):
+            rows.append(dict(text_handle=handle, text=raw, status="pending", reason="unbound_flow_label"))
+    if not rows:
+        rows.append(dict(status="pending", reason="no_flow_labels_in_scope"))
+    if any(digest(p) != hashes[str(p)] for p in paths):
+        raise ValueError("An audit input changed during inspection")
+    statuses = {row["status"] for row in rows + section_rows}
+    status = "fail" if "fail" in statuses else "pending" if "pending" in statuses else "pass"
+    return {"status": status, "sections": section_rows, "labels": rows,
+            "unit_total_L_s": total, "inputs": hashes, "source_basis": flow["basis"],
+            "drawing_insunits": doc.units, "endpoint_tolerance_m": tolerance,
+            "label_tolerance_m": label_tolerance, "design_accepted": False}

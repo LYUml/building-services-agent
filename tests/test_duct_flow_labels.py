@@ -1,0 +1,107 @@
+"""Red/green saved drawing replay with independent source-side flow and endpoints."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import ezdxf
+
+from bsa.cli import digest
+from bsa.duct_flow_labels import run
+from bsa.workspace import ROOT
+
+
+class DuctFlowLabelsTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(dir=ROOT / "runs")
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.drawing = self.root / "supply.dxf"
+        self.source = self.root / "basis.json"
+        self.binding = self.root / "binding.json"
+        self.nodes = {"unit": [0, 0, 0], "split": [2, 0, 0],
+                      "left": [2, 2, 0], "right": [4, 0, 0]}
+        self.edges = [dict(id="main", **{"from": "unit", "to": "split"}),
+                      dict(id="A", **{"from": "split", "to": "left"}),
+                      dict(id="B", **{"from": "split", "to": "right"})]
+        self.source.write_text(json.dumps({
+            "tree": {"root": "unit", "sections": self.edges,
+                     "leaf_terminals": {"left": ["T1"], "right": ["T2"]},
+                     "basis": "Independent specified inlet, branch ports and terminal demands"},
+            "nodes_m": self.nodes,
+            "terminals": [{"id": "T1", "maximum_flow_L_s": 123.456},
+                          {"id": "T2", "maximum_flow_L_s": 276.544}],
+        }))
+
+    def replay(self, *, wrong_flow=False, wrong_peer=False, wrong_leader=False,
+               ambiguous=False, no_arrow=False, classic=True, unbound=False):
+        doc = ezdxf.new()
+        doc.units = 4
+        model = doc.modelspace()
+        sections = {}
+        labels = []
+        for edge, (text, anchor) in zip(
+            self.edges, (("400 L/s TOTAL", (0, 150)),
+                         ("500×300 mm  /  400 L/s" if wrong_flow else "500×300 mm  /  123.5 L/s", (900, 1200)),
+                         ("276.5 L/s", (2000 if ambiguous else 3000, 0)))
+        ):
+            sid = edge["id"]
+            start, end = edge["from"], edge["to"]
+            if wrong_peer and sid in ("A", "B"):
+                end = "right" if sid == "A" else "left"
+            line = model.add_line(*(tuple(1000 * v for v in self.nodes[key]) for key in (end, start)))
+            label = model.add_text(text, dxfattribs={"insert": anchor, "layer": "FLOW"})
+            entry = dict(section=None if sid == "main" else sid, text_handle=label.dxf.handle)
+            if sid == "A":
+                target = (3000, 0) if wrong_leader else (2000, 1000)
+                if classic:
+                    leader = model.add_leader([target, anchor], dxfattribs={
+                        "annotation_type": 0, "annotation_handle": label.dxf.handle,
+                        "has_arrowhead": int(not no_arrow),
+                    })
+                else:
+                    leader = model.add_line(anchor, target)
+                entry["leader_handle"] = leader.dxf.handle
+            sections[sid] = line.dxf.handle
+            if sid != "A" or not unbound:
+                labels.append(entry)
+        doc.saveas(self.drawing)
+        self.binding.write_text(json.dumps(dict(
+            drawing_sha256=digest(self.drawing), source_sha256=digest(self.source),
+            endpoint_tolerance_m=0.002, label_tolerance_m=0.2,
+            label_layers=["FLOW"], sections=sections, labels=labels)), encoding="utf-8")
+        return run(self.drawing, self.source, self.binding)
+
+    def test_corrected_and_unit_total_replays(self):
+        self.assertEqual(self.replay()["status"], "pass")
+        report = self.replay(wrong_flow=True)
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(report["labels"][1]["reason"], "unit_total_on_local_section")
+        self.assertEqual(self.replay(classic=False)["status"], "pass")
+
+    def test_swapped_saved_endpoints_with_same_counts_and_total(self):
+        report = self.replay(wrong_peer=True)
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual([r["reason"] for r in report["sections"][1:]], ["wrong_section_endpoints"] * 2)
+
+    def test_wrong_leader_and_ambiguous_placement(self):
+        self.assertEqual(self.replay(wrong_leader=True)["labels"][1]["reason"], "label_attached_to_wrong_section")
+        self.assertEqual(self.replay(ambiguous=True)["status"], "pending")
+        self.assertEqual(self.replay(no_arrow=True)["status"], "pending")
+        self.assertIn("unbound_flow_label", [r.get("reason") for r in self.replay(unbound=True)["labels"]])
+
+    def test_cli_and_changed_artifact(self):
+        self.replay(wrong_flow=True)
+        command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",
+                   self.drawing, self.source, self.binding]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(result.stdout)["status"], "fail")
+        self.replay()
+        result = subprocess.run(command, capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(result.stdout)["status"], "pass")
+        self.drawing.write_bytes(self.drawing.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "hash differs"):
+            run(self.drawing, self.source, self.binding)

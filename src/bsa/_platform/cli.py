@@ -194,6 +194,9 @@ def main():
     archive.add_argument('manifest',type=Path)
     air_terminal_review.add_arguments(commands.add_parser(
         'verify-terminal-connections', help='Check saved terminal connections from a verified native workflow'))
+    flow_labels = commands.add_parser('verify-duct-flow-labels', help='Check saved supply duct flow labels')
+    for argument in ('drawing', 'source', 'binding'):
+        flow_labels.add_argument(argument, type=Path)
     hvac_package = commands.add_parser('inspect-hvac-package', help='Inspect a saved HVAC project package')
     hvac_package.add_argument('configuration', type=Path)
     hvac_package.add_argument('package', type=Path)
@@ -217,6 +220,11 @@ def main():
     s.add_argument('--moosas-deps',type=Path)
     a=parser.parse_args()
     try:
+        if a.command=='delivery' and a.delivery_command=='verify-duct-flow-labels':
+            from .duct_flow_labels import run as verify_duct_flow_labels
+            result = verify_duct_flow_labels(a.drawing, a.source, a.binding)
+            print(json.dumps(result, indent=2))
+            return 0 if result['status'] == 'pass' else 2
         if a.command=='delivery' and a.delivery_command=='verify-archive':
             from .delivery_archive import verify_archive
             print(json.dumps(verify_archive(a.archive,a.manifest),indent=2));return 0
