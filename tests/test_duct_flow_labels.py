@@ -115,6 +115,31 @@ class DuctFlowLabelsTests(unittest.TestCase):
         result = run(self.drawing, self.source, self.binding)
         self.assertEqual(result["labels"][1]["status"], "pending")
 
+    def test_saved_mixed_units_and_unbound_hourly_label(self):
+        self.replay()
+        spec = json.loads(self.binding.read_text())
+        doc = ezdxf.readfile(self.drawing)
+        model = doc.modelspace()
+        inlet, branch, other = [doc.entitydb[row["text_handle"]] for row in spec["labels"]]
+        inlet.dxf.text = "0.400 m³/s TOTAL"
+        branch.dxf.text = "500×300 mm / 444.4 m3/h"
+        other.dxf.text = "0.2765 m^3/s"
+
+        def verify_saved():
+            doc.saveas(self.drawing)
+            spec["drawing_sha256"] = digest(self.drawing)
+            self.binding.write_text(json.dumps(spec))
+            return run(self.drawing, self.source, self.binding)
+
+        self.assertEqual(verify_saved()["status"], "pass")
+        branch.dxf.text = "500×300 mm / 1440 m³/h"
+        self.assertEqual(verify_saved()["labels"][1]["reason"], "unit_total_on_local_section")
+        branch.dxf.text = "444.4 m3/h"
+        model.add_text("990 m³/h", dxfattribs={"layer": "FLOW"})
+        report = verify_saved()
+        self.assertEqual(report["status"], "pending")
+        self.assertEqual(report["labels"][-1]["reason"], "unbound_flow_label")
+
     def test_cli_and_changed_artifact(self):
         self.replay(wrong_flow=True)
         command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",

@@ -12,11 +12,12 @@ from . import air_tree_flow, cad_intake
 from .cli import digest
 from .workspace import allowed
 
+VOLUME_RATE_UNIT = r"(?:L\s*/\s*s|m(?:³|\^?3)\s*/\s*[sh])"
 FLOW = re.compile(
     r"(?:[0-9]+(?:\.[0-9]+)?\s*[x×]\s*[0-9]+(?:\.[0-9]+)?\s*mm\s*/\s*)?"
-    r"([0-9]+(?:\.[0-9]+)?)\s*L\s*/\s*s(?:\s+(TOTAL))?", re.IGNORECASE,
+    rf"([0-9]+(?:\.[0-9]+)?)\s*({VOLUME_RATE_UNIT})(?:\s+(TOTAL))?", re.IGNORECASE,
 )
-FLOW_UNIT = re.compile(r"(?<![a-z])L\s*/\s*s\b", re.IGNORECASE)
+FLOW_UNIT = re.compile(rf"(?<![a-z]){VOLUME_RATE_UNIT}\b", re.IGNORECASE)
 
 
 def point(value):
@@ -92,14 +93,18 @@ def inspect_label(model, entry, lines, root, scale, endpoint_tolerance, label_to
         anchor = leader_target(model, entry["leader_handle"], label, anchor, scale, endpoint_tolerance)
         if anchor is None:
             return {"status": "pending", "reason": "leader_not_uniquely_attached_to_label", "text": raw}
-    displayed = float(value[1])
+    unit = re.sub(r"\s+", "", value[2]).casefold().replace("³", "3").replace("^", "")
+    factor = {"l/s": 1.0, "m3/s": 1000.0, "m3/h": 1000.0 / 3600.0}[unit]
+    displayed = float(value[1]) * factor
+    decimals = len(value[1].partition(".")[2])
     if not math.isfinite(displayed):
         return {"status": "pending", "reason": "invalid_numeric_label", "text": raw}
     candidates = sorted(section for section, ends in lines.items()
                         if point_segment_distance(anchor, ends) <= label_tolerance)
     return {"text": raw, "anchor_m": list(anchor), "candidates": candidates,
-            "shown_L_s": displayed, "is_total": bool(value[2]),
-            "near_supply_root": (anchor - root).magnitude <= label_tolerance, "decimals": len(value[1].partition(".")[2])}
+            "shown_L_s": displayed, "is_total": bool(value[3]), "display_unit": value[2],
+            "near_supply_root": (anchor - root).magnitude <= label_tolerance, "decimals": decimals,
+            "rounding_L_s": 0.5 * 10 ** -decimals * factor}
 
 
 def run(drawing, source, binding):
@@ -204,7 +209,7 @@ def run(drawing, source, binding):
         if "status" not in row:
             candidates = row["candidates"]
             displayed = row["shown_L_s"]
-            rounding = 0.5 * 10 ** -row["decimals"]
+            rounding = row["rounding_L_s"]
             if name is None and not row["is_total"]:
                 row.update(status="pending", reason="total_marker_missing")
             elif len(verified) != len(topology):

@@ -180,7 +180,9 @@ The binding JSON has these fields:
 | `labels` | List of objects with `text_handle`, `section`, and optional `leader_handle`. Use `section: null` for a supply total. A section can have zero or more labels. |
 
 The check reads TEXT and MTEXT, including `600 L/s`,
-`500×300 mm / 600 L/s` and `600 L/s TOTAL`. A straight classic LEADER needs an
+`500×300 mm / 600 L/s` and `600 L/s TOTAL`. Volumetric labels also accept m³/s and m³/h, including ASCII m3 and m^3.
+The check converts the value and its displayed rounding interval into L/s.
+A straight classic LEADER needs an
 arrowhead and a saved annotation link. The check follows that link even when
 the binding omits the leader handle. Multiple linked leaders or an inconsistent
 explicit leader leave the callout pending. A LINE used as a leader needs exactly one
