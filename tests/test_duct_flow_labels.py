@@ -218,6 +218,20 @@ class DuctFlowLabelsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source section"):
             check(["unlisted"])
 
+    def test_inline_discovery_returns_a_replayable_input_binding(self):
+        self.replay(wrong_flow=True)
+        selection = dict(centreline_layers=["0"], label_layers=["FLOW"],
+                         endpoint_tolerance_m=0.002, label_tolerance_m=0.2)
+        inline = run(self.drawing, self.source, selection)
+        self.assertEqual(inline["status"], "fail")
+        self.binding.write_text(json.dumps(inline["replay_binding"]))
+        replay = run(self.drawing, self.source, self.binding)
+        self.assertEqual(replay["labels"], inline["labels"])
+        self.assertEqual(replay["sections"], inline["sections"])
+        self.source.write_text(self.source.read_text() + "\n")
+        with self.assertRaisesRegex(ValueError, "hash differs"):
+            run(self.drawing, self.source, self.binding)
+
     def test_cli_and_changed_artifact(self):
         self.replay(wrong_flow=True)
         command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",

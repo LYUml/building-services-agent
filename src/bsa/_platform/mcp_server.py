@@ -18,7 +18,7 @@ SDK_VERSION='1.30.0'
 def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_release=None):
     from mcp.server.fastmcp import FastMCP
     from mcp.types import ToolAnnotations,CallToolResult,ImageContent,TextContent
-    from pydantic import Field
+    from pydantic import BaseModel, ConfigDict, Field
     if importlib.metadata.version('mcp')!=SDK_VERSION:raise ValueError('Pinned mcp=='+SDK_VERSION+' required')
     options=dict(execute_options or {})
     if set(options)-OPTIONS:raise ValueError('Supported explicit host runtime options required')
@@ -69,10 +69,18 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
         """Verify exact ZIP member paths and SHA-256 hashes without extracting files."""
         return invoke('bsa.delivery_archive.verify_archive',local(archive),local(manifest))
 
+    class DuctLabelLayers(BaseModel):
+        model_config = ConfigDict(extra='forbid', strict=True)
+        centreline_layers: list[str]
+        label_layers: list[str]
+        endpoint_tolerance_m: float
+        label_tolerance_m: float
+
     @server.tool(annotations=read)
-    def bsa_verify_duct_flow_labels(drawing:str,source:str,binding:str)->dict[str,Any]:
-        """Check saved duct airflow callouts against source terminal duties and directed sections. Use a reopened DXF for DWG review. Inspect status and per-label findings."""
-        return invoke('bsa.duct_flow_labels.run',local(drawing),local(source),local(binding))
+    def bsa_verify_duct_flow_labels(drawing:str,source:str,binding:str | DuctLabelLayers)->dict[str,Any]:
+        """Check saved duct airflow callouts against source terminal duties and directed sections. Use a reopened DXF for DWG review. Supply a binding file or inline layer names and justified metre tolerances. Inline discovery returns a hash-bound replay binding."""
+        selection = local(binding) if isinstance(binding, str) else binding.model_dump()
+        return invoke('bsa.duct_flow_labels.run',local(drawing),local(source),selection)
 
     @server.tool(annotations=read)
     def bsa_verify_three_phase_contacts(project:str,study:str,drawing:str)->dict[str,Any]:

@@ -179,6 +179,13 @@ The binding JSON has these fields:
 | `sections` | Map each source section ID to its saved modelspace centreline LINE handle |
 | `labels` | List of objects with `text_handle`, `section`, and optional `leader_handle`. Use `section: null` for a supply total. A section can have zero or more labels. |
 
+In MCP, `binding` can also be an object containing `centreline_layers`,
+`label_layers`, `endpoint_tolerance_m` and `label_tolerance_m`. This runs
+layer discovery on the specified saved drawing and independent source. Save
+the returned `replay_binding` as JSON to repeat the check on those exact
+input revisions through the CLI. A binding file supplied before execution
+also checks that the current files match its previously recorded hashes.
+
 If section handles are unavailable, use `centreline_layers` in place of
 `sections`. The verifier searches straight modelspace LINEs on those layers
 against both source endpoints in either drawing direction. It returns the

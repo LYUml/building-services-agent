@@ -130,14 +130,25 @@ def section_candidates(model, layers, topology, nodes, scale, tolerance):
 
 
 def run(drawing, source, binding):
-    drawing, source, binding = (Path(p).resolve() for p in (drawing, source, binding))
-    paths = (drawing, source, binding)
+    drawing, source = (Path(p).resolve() for p in (drawing, source))
+    inline = isinstance(binding, dict)
+    paths = (drawing, source)
+    if not inline:
+        binding = Path(binding).resolve()
+        paths += (binding,)
     if drawing.suffix.lower() != ".dxf" or not all(allowed(p) for p in paths):
         raise ValueError("Expected a saved DXF and source files in an allowed workspace")
     methods = tuple(Path(p).resolve() for p in (__file__, air_tree_flow.__file__, cad_intake.__file__))
     paths += methods
     hashes = {str(p): digest(p) for p in paths}
-    basis, spec = (json.loads(p.read_text(encoding="utf-8-sig")) for p in (source, binding))
+    basis = json.loads(source.read_text(encoding="utf-8-sig"))
+    if inline:
+        if set(binding) != {"centreline_layers", "label_layers", "endpoint_tolerance_m", "label_tolerance_m"}:
+            raise ValueError("Inline discovery requires centreline and label layers and both metre tolerances")
+        spec = dict(binding, labels="text_or_linked_leader", drawing_sha256=hashes[str(drawing)],
+                    source_sha256=hashes[str(source)])
+    else:
+        spec = json.loads(binding.read_text(encoding="utf-8-sig"))
     base_fields = {
         "drawing_sha256", "source_sha256", "endpoint_tolerance_m", "label_tolerance_m",
         "label_layers", "labels"
@@ -308,7 +319,10 @@ def run(drawing, source, binding):
         raise ValueError("An audit input changed during inspection")
     statuses = {row["status"] for row in rows + section_rows + coverage}
     status = "fail" if "fail" in statuses else "pending" if "pending" in statuses else "pass"
-    return {"status": status, "sections": section_rows, "labels": rows, "label_coverage": coverage,
+    result = {"status": status, "sections": section_rows, "labels": rows, "label_coverage": coverage,
             "unit_total_L_s": total, "inputs": hashes, "source_basis": flow["basis"],
             "drawing_insunits": doc.units, "endpoint_tolerance_m": tolerance,
             "label_tolerance_m": label_tolerance, "design_accepted": False}
+    if inline:
+        result["replay_binding"] = spec
+    return result
