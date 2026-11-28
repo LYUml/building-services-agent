@@ -52,7 +52,11 @@ acceptance is asserted. Full regression records1949cases, zero failures/errors
 and258retained skip outcomes. Actual HVAC and lighting workflows are checked;
 scope and original evidence are in the [acceptance audit](docs/workflow/ARCHITECTURE_ACCEPTANCE.md).
 
-Arbitrary automatic design, complete pressure/CFD, Revit native creation and
+On a Revit 2027.3 test host with the signed Horizun 4.0.1 bridge, two new
+native pipes and an elbow retained their connections after saving and reopening
+the RVT. See the [fixture, commands and readback scope](adapters/revit/README.md#create-and-reopen-a-native-two-pipe-elbow-route).
+
+Arbitrary automatic design, complete pressure/CFD, general Revit authoring and
 whole-project statutory certification remain outside this acceptance claim.
 See the [roadmap](docs/ROADMAP.md). Upstream pins/licenses remain in
 [THIRD_PARTY.md](THIRD_PARTY.md) and the [reuse survey](docs/REUSE_SURVEY.md).

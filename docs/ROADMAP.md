@@ -57,7 +57,7 @@ Completion requires source-linked editable artifacts, native reopening and visua
 | --- | --- |
 | Shared data | Broaden air/electrical/lighting projections while preserving other typed domain contracts; refine conservative dependency consumers |
 | Knowledge | Curate more applicable primary sources with edition/page/conditions; retrieval alone does not establish applicability |
-| CAD/BIM | Extend layouts/annotations and source geometry; retain GIS/site, room-program and shading gaps, native Revit creation and installation/product verification |
+| CAD/BIM | Extend layouts/annotations and source geometry; retain GIS/site, room-program and shading gaps, broader native Revit networks and delivery beyond the [verified two-pipe elbow](../adapters/revit/README.md#create-and-reopen-a-native-two-pipe-elbow-route), and installation/product verification |
 | HVAC | Complete source-backed full pressure, fitting/equipment losses, physical joints, manufacturer applicability and fan/motor/operating constraints |
 | Water/electrical | Extend supported networks, real equipment, protection/coordination and model-driven handoff within explicit source/rule boundaries |
 | Lighting/energy | Retain optical/geometry/weather applicability; sparse photometric coordinates and new simulations require their separate checks |

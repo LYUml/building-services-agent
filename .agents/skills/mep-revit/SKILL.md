@@ -1,6 +1,6 @@
 ---
 name: mep-revit
-description: Develop and validate native Revit MEP adapters, inspect saved pipe and fitting inventories, and diagnose model revisions. Use for RVT metadata, saved connector changes through the signed bridge, and host trials of new pipe and fitting creation.
+description: Develop and validate native Revit MEP adapters, inspect saved pipe and fitting inventories, and diagnose model revisions. Use for RVT metadata, saved connector changes through the signed bridge, and the verified native two-pipe elbow route on Revit 2027.3.
 ---
 
 # Revit MEP integration
@@ -92,6 +92,14 @@ without a declared position receive the connectivity checks only.
 Workflow kind `revit_inventory_check` takes `inventory`, `model` and `tolerance_m`. Put its ID in downstream `requires_pass`. Its status is fail or pending until broader acceptance exists; exit code 2 is expected for unresolved checks. Use `bsa.workflow_status` to diagnose dependencies, not to overwrite outcomes. Preserving unresolved requirements is essential, but do not make every future Revit task depend on this deliberately incomplete prototype when a different verified adapter can meet the requirement.
 
 ## Author and revise
+
+For a new two-pipe run with an elbow on the verified Revit 2027.3 host, follow
+the [signed-bridge creation trial](../../../adapters/revit/README.md#create-and-reopen-a-native-two-pipe-elbow-route).
+Select pipe type, system and level from the actual model. Rehearse the proposed
+route on a standalone copy and verify the rollback before committing. After
+saving and reopening, read both Pipe elements and the Pipe Fitting, their
+connector references and the intended open ends. The tested 101.6 mm diameter
+and sample coordinates belong to the fixture.
 
 `NativePipes.Create` currently creates one straight native pipe in a valid Revit API context using explicitly supplied type, system-type, level, coordinates, diameter and source declaration. It rejects active-document mismatches and pre-existing edits, verifies readback and rolls back failures. It does not connect fittings, save the model or create sheets. Do not invoke against the completed coursework.
 
