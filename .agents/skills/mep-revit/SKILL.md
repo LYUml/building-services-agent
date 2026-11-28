@@ -1,6 +1,6 @@
 ---
 name: mep-revit
-description: Develop and validate native Revit MEP adapters, inspect saved pipe and fitting inventories, and diagnose model revisions. Use for RVT-specific workflows; native creation and saved reopening are still awaiting host verification.
+description: Develop and validate native Revit MEP adapters, inspect saved pipe and fitting inventories, and diagnose model revisions. Use for RVT metadata, saved connector changes through the signed bridge, and host trials of new pipe and fitting creation.
 ---
 
 # Revit MEP integration
@@ -19,7 +19,15 @@ The C# adapter is compiled against the installed Revit 2027 API. Revit has disco
 
 For a saved inventory, use the offline diagnostic directly. For native execution, establish an authorized host entry point and saved test-model identity first. Use the CLI and MCP for preparation and evidence verification. Automated host options are the pinned Revit.TestRunner console and authorized Autodesk Automation. Never close unsaved models or restart the user's application to make an integration load. A timeout after a write requires reading actual state before retrying.
 
-For a signed third-party bridge trial, see the [Horizun release evidence](../../../docs/REUSE_SURVEY.md#signed-horizun-revit-bridge-trial-candidate). The upstream installer registers add-ins for each detected supported Revit year and scans both user and machine manifest locations. Use a dedicated test host for installation and verify the loaded version and exact fixture path with `horizun_health` before any write. Preserve the planned peer pairs and positions independently of the bridge reply. Check coincident unjoined pipes, a wrong peer, and displaced endpoints alongside the positive case. Capture native connector identities and positions again after reopening the saved fixture. Upstream probe results and a valid installer signature establish candidate eligibility only.
+For an existing piping connection, the signed Horizun 4.0.1 bridge has been
+tested on a standalone plumbing model in Revit 2027.3. Follow the
+[saved connection trial](../../../adapters/revit/README.md#signed-bridge-connection-persistence-trial).
+Check the active document and selected connector IDs, rehearse the change,
+then save and reopen the test copy and capture the two connectors again.
+Compare owner IDs, local port IDs, peer owner references and positions across
+the connected, disconnected and restored states. The capture reports the peer
+owner; use a separate port-resolving observation when two ports on that owner
+are plausible. For new installations consult the [bridge reuse record](../../../docs/REUSE_SURVEY.md#signed-horizun-revit-bridge-trial-candidate).
 
 For a host regression, follow the [Revit.TestRunner instructions](../../../adapters/revit/README.md#desktop-smoke-test-with-revittestrunner). The single-pipe fixture checks expected open ends, tests rollback, then saves and reopens the authored copy. A separate elbow fixture checks both reciprocal physical port pairs after reopening and supplies its pre-save pair list for offline diagnosis. Retain the test transcript and saved model hashes as evidence. A successful fixture build establishes API compatibility. Native validation still requires the runner to execute inside an authorized Revit host.
 
