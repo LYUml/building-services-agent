@@ -45,6 +45,11 @@ def inventory(path):
         elif kind=='LWPOLYLINE':
             row.update(vertices=[vector(p) for p in entity.vertices_in_wcs()],closed=entity.closed,
                        bulges=[p[4] for p in entity],has_width=entity.has_width)
+        elif kind == 'LEADER':
+            annotation = entity.dxf.get('annotation_handle')
+            row.update(vertices=[vector(point) for point in entity.vertices],
+                       has_arrowhead=bool(entity.dxf.has_arrowhead),
+                       annotation_handle=annotation if annotation and annotation != '0' else None)
         elif kind in ('CIRCLE','ARC'):
             row.update(centre=vector(entity.ocs().to_wcs(entity.dxf.center)),radius=entity.dxf.radius,
                        extrusion=vector(entity.dxf.extrusion))

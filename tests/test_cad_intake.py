@@ -31,6 +31,24 @@ def fixture(root):
 
 
 class CADIntakeTests(unittest.TestCase):
+    def test_leader_keeps_arrow_end_and_explicit_annotation_reference(self):
+        with tempfile.TemporaryDirectory() as folder:
+            drawing = ezdxf.new('R2018')
+            model = drawing.modelspace()
+            note = model.add_mtext('Supply total', dxfattribs={'insert': (3, 6, 2)})
+            vertices = [(1, 2, 2), (3, 5, 2), (3, 6, 2)]
+            model.add_leader(vertices, dxfattribs={'annotation_handle': note.dxf.handle,
+                                                   'annotation_type': 0})
+            model.add_leader(vertices[::-1], dxfattribs={'has_arrowhead': 0})
+            path = Path(folder) / 'leaders.dxf'
+            drawing.saveas(path)
+            leaders = [row for row in inventory(path)['entities'] if row['type'] == 'LEADER']
+            self.assertEqual(leaders[0]['vertices'], [list(point) for point in vertices])
+            self.assertTrue(leaders[0]['has_arrowhead'])
+            self.assertEqual(leaders[0]['annotation_handle'], note.dxf.handle)
+            self.assertFalse(leaders[1]['has_arrowhead'])
+            self.assertIsNone(leaders[1]['annotation_handle'])
+
     def test_mm_l_shaped_area_inventory_and_source_hash(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'runs') as folder:
             root=Path(folder);path,selection=fixture(root);before=digest(path)
