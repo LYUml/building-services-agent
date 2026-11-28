@@ -8,7 +8,7 @@ the original unsigned-adapter policy block; no adapter was retried. See
 
 See [signing investigation](../../docs/bim/REVIT_SIGNING.md) for provider eligibility, current gaps and required post-signing native verification. Build metadata evidence is [revit-signing-metadata-build.json](../../docs/evidence/moosas-review/revit-signing-metadata-build.json); this newer unsigned DLL does not replace the historical hash from the blocked host attempt.
 
-Current live status: Revit discovered and registered the inventory command in-session, and the user-authorized Load Once action was accepted. Actual invocation then triggered Windows Application Control: Code Integrity events 3077/3033 identify Bsa.Revit.dll as failing Enterprise signing requirements. Authenticode reports NotSigned. No inventory was produced. Evidence: ../../docs/evidence/moosas-review/revit-native-policy-block.json. Compilation, manifest parsing and button registration must not be reported as executable native integration. Do not retry via another loader, move the DLL to evade policy, or change security settings. A supported signing/deployment route requires the applicable policy's approved trust basis; adding a self-signed certificate alone does not establish it.
+Original BSA adapter: Revit discovered and registered the inventory command in-session, and the user-authorized Load Once action was accepted. Actual invocation then triggered Windows Application Control: Code Integrity events 3077/3033 identify Bsa.Revit.dll as failing Enterprise signing requirements. Authenticode reports NotSigned. No inventory was produced. Evidence: ../../docs/evidence/moosas-review/revit-native-policy-block.json. Compilation, manifest parsing and button registration must not be reported as executable native integration. Do not retry via another loader, move the DLL to evade policy, or change security settings. A supported signing/deployment route requires the applicable policy's approved trust basis; adding a self-signed certificate alone does not establish it.
 
 Original source; uses Autodesk's installed proprietary RevitAPI/RevitAPIUI references without redistributing them. API usage follows the official [Pipe.Create reference](https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API-MainReference/files/html/9550265f-5760-3c28-d023-d0373285855b.htm); compilation checks against local 2027 binaries. Upstream bridge and plumbing-project research attribution is in ../../docs/bim/REVIT_MOOSAS_DIRECTION.md; no upstream implementation copied.
 
@@ -277,3 +277,48 @@ actual bundle preparation and archive readback. Authenticode still reports NotSi
 Existing-output and outside-runs controls reject. The bundle is retained locally
 under ignored runs, not published as a release. Owner license selection, an approved
 trust/deployment basis and the full native validation sequence remain pending.
+
+## Signed bridge connection persistence trial
+
+Revit 2027.3 (build 27.3.0.28) loaded the signed Horizun 4.0.1 add-in
+(commit `f0384484ea994c93e16dddf9e023dc18b76cbc67`). On a byte-checked
+standalone copy of Autodesk's Snowdon Towers 2.0 plumbing sample, a native
+disconnect rehearsal rolled back and both original peer references were
+re-read. A committed disconnect was then saved with Revit's native Save,
+closed and reopened. Both selected connectors reopened with no peer.
+A committed reconnect, separate save and separate reopen restored the
+reciprocal owner references. Connector IDs and XYZ origins were unchanged
+across all captures. The origin separation was 0.082 mm, within the declared
+1 mm review tolerance. The source test fixture retained its original bytes.
+
+The host `safe_write` profile permitted the typed connector transaction and
+declined `horizun_save_document`. Use the Revit UI's normal Save and Open
+commands on the standalone test copy. Keep the host profile and trust settings.
+Check the full active document path with `horizun_health` before each
+transaction, and use `horizun_query_model` with the selected element IDs,
+`include_mep=true`, `include_links=false`, `cache_mode=bypass` and
+`coordinate_units=mm` for the three readbacks. Supply both connector IDs in
+each `horizun_connect_mep` dry-run, then use its scoped confirmation token
+and a fresh idempotency key for the deliberate edit.
+
+The read-only replay command below verifies the two selected host owners and
+connector IDs, their millimetre origins, and the expected reciprocal owner
+references before, after reopening the disconnected model, and after reopening
+the reconnected model. Horizun reports peer owner IDs in these captures.
+The test covers one existing pair and its saved state. Pipe/fitting creation,
+physical joint geometry and network-wide acceptance each require other evidence.
+
+```powershell
+python scripts/verify_revit_connector_replay.py BEFORE.json REOPENED-DISCONNECTED.json REOPENED-RECONNECTED.json --a 1373212 1 --b 1380064 0 --tolerance-mm 1
+```
+
+The local run retains the captures, transaction replies and both saved states
+under `runs/revit-connected-replay-696d2809`. Substituting the reconnected
+capture for the disconnected input failed with two unexpected peer findings.
+Saved RVT SHA-256 checksums were:
+
+| State | SHA-256 |
+| --- | --- |
+| Source fixture | `4f304c76b19fb6182249d0dd9e51794369d16aee54015de115cf4b77ccabf357` |
+| Disconnected | `99a5a271df6e084451a60f8bf15566d02d94d724b8c7af37adf3cbcc5cc6d983` |
+| Reconnected | `99f6ac5245b1e1071432041d3efa78f906f9c12837cee264d3d4f0238106cd58` |
