@@ -331,3 +331,48 @@ Saved RVT SHA-256 checksums were:
 | Source fixture | `4f304c76b19fb6182249d0dd9e51794369d16aee54015de115cf4b77ccabf357` |
 | Disconnected | `99a5a271df6e084451a60f8bf15566d02d94d724b8c7af37adf3cbcc5cc6d983` |
 | Reconnected | `99f6ac5245b1e1071432041d3efa78f906f9c12837cee264d3d4f0238106cd58` |
+
+### Create and reopen a native two-pipe elbow route
+
+The same signed bridge and Revit build created two native Pipe elements and
+one Pipe Fitting in a fresh standalone copy of the plumbing sample. The
+synthetic route was inside a declared test box that a prior host Pipes and
+Pipe Fittings query found empty. This scope covers those two categories.
+
+1. Read the fixture's PVC - DWV pipe type (150702), Sanitary system type
+   (712047) and L1 - Block 37 level (1362693). Set the trial nominal diameter
+   to 101.6 mm. Guard the exact active RVT path with `horizun_health`.
+2. Call `horizun_plan_mep` with `operation=route_run`, `kind=pipe`,
+   `units=mm`, those three IDs, and points
+   `[[100000,100000,1000],[102000,100000,1000],[102000,102000,1000]]`.
+   Set `diameter=101.6` in the two pipe rows of the returned typed
+   `horizun_create_elements` request. Keep the elbow's two batch references.
+3. Rehearse the batch. An uncached box query after the rehearsal again found
+   zero pipes or fittings. Reconfirm the active RVT path and apply the planned
+   batch using its scoped token. The host committed and verified all
+   three elements together.
+4. Use Revit's built-in Save, Close and Open on the test copy. Start a fresh
+   bridge session. Check the active RVT path again and query the three new
+   host elements by ID in millimetres, with MEP connectors and cache bypass.
+
+The reopened model returned Pipe IDs 1750213 and 1750216 and Pipe Fitting
+1750219 (Bend - PVC - Sch 40 - DWV). All three UniqueIds matched the post-commit
+readback. The pipes had the requested reference level and system type and their
+open endpoints matched the two planned outer points. The two internal joints
+had reciprocal pipe-to-elbow owner references, explicit connector IDs and zero
+origin separation at the query's 0.001 mm resolution. The two intentionally
+open outer connectors stayed open. A control retained the saved positions and
+object counts but replaced a pipe's elbow peer with the other pipe. The
+independent replay rejected the changed peer.
+
+The local trial keeps the plan, rollback query, transaction receipt, reopened
+readback, and saved RVT under `runs/revit-native-route-50476d5b`. Run
+`python runs/revit-native-route-50476d5b/check_native_route.py` to replay the
+independent position, size, level, category and topology comparison. This script
+consumes the saved host captures and hashes the RVT bytes. The host captured
+the actual creation, save and reopen. The reopened capture SHA-256 is
+`62369465b0ca9304612958b5c8ab9771105273afddb48367328b3fd35bcd2171`.
+The untouched source fixture has the checksum above. The saved native route
+SHA-256 is `225a7d7478547c2f19c2b00c874653cd0ab551e5994a671e4083f47a9a1f10a5`.
+Slope, hydraulics, clearance across other categories and installation remain
+outside this test.
