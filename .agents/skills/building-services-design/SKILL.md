@@ -5,6 +5,15 @@ description: Orchestrate building services assignments from a brief and source d
 
 # building-services-design
 
+For a supply-duct plan or revision, trace flow from the source to each specified
+outlet before placing airflow labels. Split the run at each takeoff. For a
+single-source tree with specified terminal duties and no other flow paths,
+the section flow is the sum of the downstream duties. Put the source total
+at the equipment outlet or identify it explicitly in the schedule. Attach a
+section label to the intended run with a clear leader or unambiguous placement.
+When duties or topology change, recompute the affected sections. Preserve
+missing flow inputs and review the saved drawing using mep-delivery-check.
+
 For a verified four-corner VAV single-line layout, bsa.vav_recenter run/verify
 per docs/air/VAV_RECENTER.md can relocate groups/taps without moving terminals or
 adding bends, then restrict lengthened-section friction through the inherited

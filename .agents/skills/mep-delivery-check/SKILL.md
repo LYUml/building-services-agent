@@ -5,6 +5,14 @@ description: Audit building services models, drawings, calculations, CFD evidenc
 
 # mep-delivery-check
 
+For supply-air plan labels, trace the flow direction and branch takeoffs in the
+reopened drawing. Compare the value on each labelled section against the
+terminal duties it serves. Check the actual leader tip or text location on the
+plot: moving a label to avoid a clash can move it across a takeoff. A correct
+equipment total can then read as an incorrect local flow. Record the section,
+expected and displayed values, units, and the saved drawing entity or sheet
+location. Mark a leader or branch assignment that cannot be resolved as pending.
+
 When reusing a report or drawing from another assignment as a style reference,
 check the current brief independently for deliverables and acceptance criteria.
 Carry over layout, typography and section structure where applicable. Bind
