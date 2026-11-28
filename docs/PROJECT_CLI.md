@@ -37,7 +37,7 @@ not automatic semantic interpretation or a physically integrated installation.
 Electrical `run`, workflow intake/execution and delivery review outputs enforce
 the shared host workspace selection. An unselected `--review` is rejected before
 project execution. Known read-only history remains excluded even under a broad
-parent workspace. See [isolation checks](WORKSPACE_ISOLATION.md).
+parent workspace. See [isolation checks](PROJECT_WORKSPACE.md).
 
 The installed entry also offers `bsa doctor --extra drawing --extra mcp` and
 `bsa drawing run/inspect`. These reuse the existing dependency declarations and

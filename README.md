@@ -56,4 +56,19 @@ Arbitrary automatic design, complete pressure/CFD, Revit native creation and
 whole-project statutory certification remain outside this acceptance claim.
 See the [roadmap](docs/ROADMAP.md). Upstream pins/licenses remain in
 [THIRD_PARTY.md](THIRD_PARTY.md) and the [reuse survey](docs/REUSE_SURVEY.md).
-Development and historical references are separated in [development notes](docs/DEVELOPMENT.md).
+
+## Development
+
+Consult the [module interfaces](docs/MODULES.md), [architecture](docs/MODULAR_ARCHITECTURE.md), [distribution guide](docs/SOURCE_CANDIDATE.md) and [resource measurements](docs/NATIVE_IFC_RESOURCES.md).
+
+### Workspace layout
+
+Directory ownership and local exceptions are declared in the `[tool.bsa.workspace]` table of [pyproject.toml](pyproject.toml). Runtime code lives in `src/` and engine bridges in `adapters/`. Contracts and jurisdiction packs are independent inputs. Examples, benchmarks and tests exercise those interfaces. Use `docs/` for reusable guidance and `docs/evidence/` for retained verification artifacts. Append to the relevant guide when a capability evolves.
+
+Run `python scripts/check_workspace.py --level source` with Python 3.11 or later in a Git checkout. The checker reports paths and returns a nonzero exit code on a layout violation. These levels concern file placement; use `git status` to review modified content.
+
+| Level | Required layout |
+| --- | --- |
+| `source` | Every Git index entry belongs to a declared source root or root file. Declared local state and caches are excluded from version control. |
+| `workspace` | Also requires all new source files to be staged and local residue to match the declared local or cache paths. |
+| `minimal` | Also rejects declared build and test caches outside private host directories. Local environments, tools and retained runs remain opaque. |

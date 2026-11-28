@@ -6,7 +6,7 @@ The ordered architecture stage is complete for scoped user review: module
 boundaries, common source-linked data, knowledge retrieval, change impact and
 real HVAC/lighting verification. User acceptance is pending. The first source-layout
 prerelease adds isolated one-click setup; it does not expand engineering claims.
-See [current status](AGENT_STATUS.md) and [acceptance evidence](ARCHITECTURE_ACCEPTANCE.md).
+See the [acceptance evidence](ARCHITECTURE_ACCEPTANCE.md) for version-specific results.
 
 ## Full goal
 
@@ -21,6 +21,35 @@ Preserve an end-to-end building-services workflow:
 
 Measured values, assumptions and targets stay separate. Reuse pinned verified
 upstream engines and preserve their attribution; do not replace them gratuitously.
+
+## Required architecture and reuse
+
+
+1. Prioritize MOOSAS for architectural geometry transformation,space recognition/
+   zoning,analysis-model exchange and energy/daylight/radiation/airflow workflows.
+   Prefer direct calls or licence-compatible code reuse of mature modules over
+   rewriting their engines. Pin versions,retain author/licence/NOTICE/modification
+   records and execute compatibility tests. Latest upstream documentation is not
+   evidence of an installed or executed capability.
+2. Keep public data contracts and task orchestration independent of application,
+   engine,jurisdiction and course. Version units,coordinate frames,IDs,source and
+   assumption records,diagnostics and execution/acceptance states explicitly.
+3. Keep AutoCAD,Revit and IFC as replaceable authoring/read/write adapters.
+   Native MEP objects,connectors and DWG/RVT delivery belong to the corresponding
+   adapter. MOOSAS space modelling is not native MEP installation modelling.
+4. Use independent,replaceable performance adapters around MOOSAS or other
+   verified upstream engines. Test,disable and replace modules independently.
+   Host paths/environments belong in configuration;core code must not depend
+   on private coursework paths or execute commands selected by a brief.
+5. Keep Hong Kong as the first independent replaceable jurisdiction pack.
+   Editions,applicability and official sources remain separate from modelling
+   and calculation. MOOSAS templates are neither HK regulations nor measured
+   project facts.
+6. Separate intake,professional design,analysis,checking/iteration and delivery.
+   Different assignments reuse project configuration and their own sources.
+   Avoid accumulating course-specific helpers as the primary architecture.
+
+Completion requires source-linked editable artifacts, native reopening and visual review where applicable, cross-project reuse and a demonstrated component substitution.
 
 ## Remaining engineering work
 
@@ -45,7 +74,7 @@ local study does not clear an entire real network or certify installation.
 Work from existing project results. Keep coursework in the selected project. Preserve
 source originals, failed baselines, engineering limits and upstream notices.
 Use [START_USING.md](START_USING.md) for operations and
-[DEVELOPMENT.md](DEVELOPMENT.md) for implementation references.
+[the developer references](../README.md#development) for implementation references.
 
 Previous detailed progress narrative is retained in
 [the immutable pre-cleanup roadmap](https://github.com/LYUml/building-services-agent/blob/19e29fb41a7c3dd80e59813d28c6a79310075a24/docs/ROADMAP.md).

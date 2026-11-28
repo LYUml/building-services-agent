@@ -1,6 +1,6 @@
 # Change impact and verified numerical reuse
 
-[Knowledge input ownership](KNOWLEDGE_OWNERSHIP.md) now records exact task
+[Knowledge input ownership](KNOWLEDGE.md) now records exact task
 source sets in verified workflows/checkpoints and localizes supported knowledge
 changes. Legacy/unknown tasks keep conservative fallback; cache eligibility
 and manual engineering review are unchanged.

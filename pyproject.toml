@@ -45,3 +45,30 @@ bsa-mcp = "bsa.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.bsa.workspace]
+# Root-level ownership. A directory belongs to exactly one group.
+runtime = ["src", "adapters"]
+interfaces = ["contracts", "regulations"]
+verification = ["tests", "benchmarks", "examples"]
+references = ["docs", "sources", "third_party", "locks"]
+automation = ["scripts", ".agents", ".github"]
+root-files = [".gitattributes", ".gitignore", "AGENTS.md", "README.md", "THIRD_PARTY.md", "Setup.cmd", "pyproject.toml", "conftest.py"]
+# Private host state may remain even in a minimal working directory.
+local-dirs = [".codex", ".venv", ".bsa", "tools", "runs"]
+local-files = [".env", ".bsa-release.json"]
+# Reproducible workspace residue, permitted only at the workspace level.
+cache-roots = ["build", "dist", "adapters/revit/bin", "adapters/revit/obj"]
+cache-names = ["__pycache__", ".pytest_cache", "*.egg-info"]
+
+[tool.bsa.workspace.levels.source]
+inspect-local = false
+allow-local = []
+
+[tool.bsa.workspace.levels.workspace]
+inspect-local = true
+allow-local = ["local", "cache"]
+
+[tool.bsa.workspace.levels.minimal]
+inspect-local = true
+allow-local = ["local"]

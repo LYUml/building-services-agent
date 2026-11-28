@@ -139,7 +139,7 @@ Inspect the actual final revised run even when fan selection fails.
 The controller does not invent candidates or repair arbitrary tasks.
 
 For recorded PDF output, use bsa_render_artifact_page after bsa_artifact_index
-per docs/MCP_ARTIFACT_PAGES.md. Actually inspect every required page, retain
+per docs/MCP_ARTIFACTS.md. Actually inspect every required page, retain
 workflow/PDF/image hashes and separate scoped observations. A rendered image
 does not establish native reopening, print scale or full design acceptance.
 
@@ -288,7 +288,7 @@ analysis/design consumers remain pending.
 Shared extraction is not independent geometry validation;spatial exchange does not complete
 the modular multi-discipline goal or establish simulation readiness.
 
-Read docs/GOAL.md,docs/MODULAR_ARCHITECTURE.md and docs/MOOSAS_MODULE_MAP.md for
+Read docs/ROADMAP.md,docs/MODULAR_ARCHITECTURE.md and docs/MOOSAS_MODULE_MAP.md for
 the user-authorized modular priority. Keep public contracts/orchestration separate
 from application,performance and jurisdiction providers. Prefer direct pinned
 MOOSAS geometry/space/exchange/analysis reuse where compatible;preserve existing

@@ -79,7 +79,7 @@ lists from the original evaluator on verification. Historical outputs without
 these required fields reject the current contract;rerun instead of patching old
 assessment bytes. Full regulatory conformity remains not_established.
 
-This is the execution plan for [the active goal](GOAL.md). The first request/result
+This is the execution plan for [the active goal](ROADMAP.md). The first request/result
 and box-space contracts plus MOOSAS provider now execute as described in
 [MODULES.md](MODULES.md). Remaining boundaries/registry coverage below are planned,
 not implemented capability claims.

@@ -43,7 +43,7 @@ Fresh-source setup now initializes its owned default `runs` directory and report
 `data_root_created`. Default MCP startup can initialize the same directory;
 external projects must already exist, and protected resolved data paths reject.
 An actual independent source copy/new environment executes native CLI and MCP
-checks; see [clean-source evidence](WORKSPACE_ISOLATION.md).
+checks; see [clean-source evidence](PROJECT_WORKSPACE.md).
 
 The installer now accepts every existing server path flag, using the same
 lightweight host-only registry as the MCP launcher. In addition to AutoCAD and

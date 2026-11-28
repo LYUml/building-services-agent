@@ -80,7 +80,7 @@ coherently rewritten source/audit/result bundles are authentic. Current evidence
 does not establish simulation readiness or complete architectural recognition.
 
 Priority foundation authorized by the user;module boundaries follow
-[GOAL.md](GOAL.md) and [MODULAR_ARCHITECTURE.md](MODULAR_ARCHITECTURE.md).
+[ROADMAP.md](ROADMAP.md) and [MODULAR_ARCHITECTURE.md](MODULAR_ARCHITECTURE.md).
 
 The local clean checkout was rechecked at commit
 dbf4eb6ed955a1ba9d5052ed0e1d4a9f3411a66c. Root licence is Apache-2.0.

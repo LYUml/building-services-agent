@@ -296,7 +296,7 @@ unique pairs and unresolved source-node actions; linked contacts and source
 adjacency never automatically waive raw failures or prove installation fit.
 
 For recorded PDF output, use bsa_render_artifact_page after bsa_artifact_index
-per docs/MCP_ARTIFACT_PAGES.md. Actually inspect every required page, retain
+per docs/MCP_ARTIFACTS.md. Actually inspect every required page, retain
 workflow/PDF/image hashes and separate scoped observations. A rendered image
 does not establish native reopening, print scale or full design acceptance.
 
