@@ -143,7 +143,7 @@ def run(drawing, source, binding):
         "label_layers", "labels"
     }
     schemas = (base_fields | {"sections"}, base_fields | {"centreline_layers"})
-    if set(basis) != {"tree", "terminals", "nodes_m"} or set(spec) not in schemas:
+    if not isinstance(basis, dict) or set(basis) - {"required_section_labels"} != {"tree", "terminals", "nodes_m"} or set(spec) not in schemas:
         raise ValueError("Expected exact source and drawing binding fields")
     if spec["drawing_sha256"] != hashes[str(drawing)] or spec["source_sha256"] != hashes[str(source)]:
         raise ValueError("Drawing or independent source hash differs")
@@ -155,6 +155,10 @@ def run(drawing, source, binding):
     layers = layer_names(spec["label_layers"])
     flow = air_tree_flow.aggregate(basis["tree"], basis["terminals"])
     topology = {edge["id"]: edge for edge in flow["sections"]}
+    required = basis.get("required_section_labels", [])
+    if (not isinstance(required, list) or any(not isinstance(k, str) or k not in topology for k in required)
+            or len(set(required)) != len(required)):
+        raise ValueError("Expected a list of distinct source section IDs requiring local labels")
     nodes = {name: point(coords) for name, coords in basis["nodes_m"].items()}
     if set(nodes) != {edge[key] for edge in topology.values() for key in ("from", "to")}:
         raise ValueError("Expected coordinates for every source node")
@@ -284,13 +288,24 @@ def run(drawing, source, binding):
                 row.update(status="pass")
         rows.append(row)
     rows.extend(unbound_rows)
+    coverage = []
+    for section in required:
+        found = [row["text_handle"] for row in rows
+                 if row.get("candidates") == [section] and row.get("is_total") is False
+                 and row.get("section") == section]
+        if found:
+            coverage.append(dict(section=section, status="pass", text_handles=found))
+        elif len(verified) != len(topology) or any(row["status"] == "pending" for row in rows):
+            coverage.append(dict(section=section, status="pending", reason="required_local_label_unconfirmed"))
+        else:
+            coverage.append(dict(section=section, status="fail", reason="required_local_label_missing"))
     if not rows:
         rows.append(dict(status="pending", reason="no_flow_labels_in_scope"))
     if any(digest(p) != hashes[str(p)] for p in paths):
         raise ValueError("An audit input changed during inspection")
-    statuses = {row["status"] for row in rows + section_rows}
+    statuses = {row["status"] for row in rows + section_rows + coverage}
     status = "fail" if "fail" in statuses else "pending" if "pending" in statuses else "pass"
-    return {"status": status, "sections": section_rows, "labels": rows,
+    return {"status": status, "sections": section_rows, "labels": rows, "label_coverage": coverage,
             "unit_total_L_s": total, "inputs": hashes, "source_basis": flow["basis"],
             "drawing_insunits": doc.units, "endpoint_tolerance_m": tolerance,
             "label_tolerance_m": label_tolerance, "design_accepted": False}

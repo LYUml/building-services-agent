@@ -179,6 +179,26 @@ class DuctFlowLabelsTests(unittest.TestCase):
                     self.assertEqual(misplaced["section"], "B")
                     self.assertEqual(misplaced["reason"], "section_flow_mismatch")
 
+    def test_required_section_label_coverage_comes_from_the_source(self):
+        self.replay()
+        basis = json.loads(self.source.read_text())
+        spec = json.loads(self.binding.read_text())
+        spec["labels"] = "text_or_linked_leader"
+
+        def check(required):
+            basis["required_section_labels"] = required
+            self.source.write_text(json.dumps(basis))
+            spec["source_sha256"] = digest(self.source)
+            self.binding.write_text(json.dumps(spec))
+            return run(self.drawing, self.source, self.binding)
+
+        self.assertEqual(check(["A", "B"])["status"], "pass")
+        missing = check(["main", "A", "B"])
+        self.assertEqual(missing["status"], "fail")
+        self.assertEqual(missing["label_coverage"][0]["reason"], "required_local_label_missing")
+        with self.assertRaisesRegex(ValueError, "source section"):
+            check(["unlisted"])
+
     def test_cli_and_changed_artifact(self):
         self.replay(wrong_flow=True)
         command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",

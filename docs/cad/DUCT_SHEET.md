@@ -190,8 +190,12 @@ check identifies the section from the arrow tip or text anchor before comparing
 the number. Multiple candidates stay pending. This mode checks the value at the
 drawn location. To check independent label intent (including a swap between
 equal-flow sections), supply the label list. Use explicit bindings for callouts
-with separate LINE leaders. Unlabelled sections still require a separate
-coverage review when the brief requires a label on every section.
+with separate LINE leaders. When the brief requires local flow callouts on specific runs, add
+`required_section_labels` to the independent source JSON with those section
+IDs. The receipt reports presence under `label_coverage` and checks the displayed
+value separately. An equipment total does not cover a required local callout.
+Coverage applies to the declared layers and supported entity types. Omit the
+field for a brief that only requires checking the labels already shown.
 
 The check reads TEXT and MTEXT, including `600 L/s`,
 `500×300 mm / 600 L/s` and `600 L/s TOTAL`. Volumetric labels also accept m³/s and m³/h, including ASCII m3 and m^3.
