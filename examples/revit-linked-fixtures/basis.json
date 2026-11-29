@@ -1,0 +1,28 @@
+{
+  "schema": "bsa-revit-fixture-basis/1",
+  "accessory_tolerance_mm": 50,
+  "source_sha256": "5e81aeb9936eba0b641cd284cd064081b02c30de2d322a1b937fdf71d016fbfd",
+  "method": "Synthetic fixture study",
+  "project_coefficient_l_s": 0.3,
+  "types": [
+    {
+      "document_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "type_unique_id": "basin",
+      "role": "fixture",
+      "tipo_peca": "lavatorio",
+      "desc": "Fixture study lavatory",
+      "source_ref": "source.txt:2",
+      "vazao_ls": 0.15,
+      "peso": 0.3,
+      "pressao_min_kpa": 10,
+      "esgoto_uhc": 1
+    },
+    {
+      "document_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "type_unique_id": "tap-accessory",
+      "role": "accessory",
+      "parent_type_unique_id": "basin",
+      "source_ref": "source.txt:3"
+    }
+  ]
+}
