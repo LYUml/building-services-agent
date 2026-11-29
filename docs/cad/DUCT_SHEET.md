@@ -151,6 +151,15 @@ finite fitting/installation and engineering acceptance remain separate.
 
 ## Verify saved plan flow labels
 
+For a native supply sheet with local flow callouts, include `flow_labels`
+in the native sheet settings. Its `source` object contains the independent
+tree, terminals and coordinates described below. Its `binding` object contains
+the four layer-discovery fields below. Publication then inspects AutoCAD's
+newly reopened DXF before plotting. A failed or unresolved review writes
+`airflow-review.json` with the affected labels and stops publication.
+Use a fresh output directory for a revised drawing. Successful publication
+records both the review hash and final DWG hash in `native-sheet.json`.
+
 Run `bsa delivery verify-duct-flow-labels SAVED.dxf SOURCE.json BINDING.json`.
 From MCP call `bsa_verify_duct_flow_labels` with the same three project-relative
 paths as `drawing`, `source` and `binding`. Read the returned engineering status.

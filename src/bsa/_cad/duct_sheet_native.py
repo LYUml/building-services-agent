@@ -7,6 +7,7 @@ import ezdxf
 from .cli import digest
 from .native_cad import execute,lisp_string
 from .cad_intake import export_dwg
+from . import duct_flow_labels, workspace
 from .cad_sheet import check_text_line_clearance,check_window_entities,plot
 
 
@@ -50,8 +51,14 @@ def run(source,settings,output,exe,*,inherited_source_sha256=None):
         if 'source_sha256' in spec:raise ValueError('Inherited drawing hash cannot be overridden')
         if pins[str(source)]!=inherited_source_sha256:raise ValueError('Inherited drawing producer changed')
         spec['source_sha256']=inherited_source_sha256
-    if set(spec)!={'source_sha256','layers','sheet'} or spec['source_sha256']!=pins[str(source)]:
+    if set(spec) - {'flow_labels'} != {'source_sha256','layers','sheet'} or spec['source_sha256']!=pins[str(source)]:
         raise ValueError('Exact source hash, layers and sheet settings required')
+    if 'flow_labels' in spec:
+        check = spec['flow_labels']
+        if (not isinstance(check, dict) or set(check) != {'source', 'binding'}
+                or not isinstance(check['source'], dict) or not isinstance(check['binding'], dict)
+                or not workspace.intake_output(output)):
+            raise ValueError('Expected independent flow source, inline layer binding and project output')
     sheet = spec['sheet']
     scoped_plot_checks = isinstance(sheet, dict) and bool(
         {'required_window_handles', 'text_line_clearance'} & sheet.keys())
@@ -70,6 +77,17 @@ def run(source,settings,output,exe,*,inherited_source_sha256=None):
     if not dwg.is_file():raise ValueError('Native DWG missing')
     exported=export_dwg(dwg,output/'reopened',exe)
     checked=compare(copied,exported,spec['layers'])
+    flow_report = None
+    if 'flow_labels' in spec:
+        basis = output / 'airflow-source.json'
+        basis.write_text(json.dumps(check['source'], indent=2), encoding='utf-8')
+        flow_report = duct_flow_labels.run(exported, basis, check['binding'])
+        receipt = output / 'airflow-review.json'
+        receipt.write_text(json.dumps(flow_report, indent=2), encoding='utf-8')
+        if flow_report['status'] != 'pass':
+            issues = [row for group in ('sections', 'labels', 'label_coverage') for row in flow_report[group]
+                      if row['status'] != 'pass']
+            raise ValueError(f"Reopened duct airflow review {flow_report['status']}: {issues}; see {receipt}")
     plot_reference = exported if scoped_plot_checks else copied
     plotted=plot(dwg,plot_reference,sheet,output/'Supply Air Distribution.pdf',exe)
     if any(digest(Path(p))!=sha for p,sha in pins.items()) or digest(copied)!=pins[str(source)]:
@@ -77,6 +95,8 @@ def run(source,settings,output,exe,*,inherited_source_sha256=None):
     result=dict(inputs=pins,native_reopen_pass=True,generated_geometry=checked,plot=plotted,
                 scope='Explicit generated-layer native correspondence and physical plot reference; base-building semantic fidelity, routing and engineering acceptance separate',
                 plot_visual_review='pending',design_accepted=False)
+    if flow_report is not None:
+        result['airflow_review'] = dict(status='pass', receipt_sha256=digest(receipt), dwg_sha256=digest(dwg))
     (output/'native-sheet.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     return result
 

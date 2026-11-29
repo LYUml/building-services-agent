@@ -232,6 +232,41 @@ class DuctFlowLabelsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hash differs"):
             run(self.drawing, self.source, self.binding)
 
+    def test_native_publisher_inspects_reopened_drawing_before_plot(self):
+        from unittest.mock import patch
+        import shutil
+        from bsa import duct_sheet_native
+
+        self.replay()
+        basis = json.loads(self.source.read_bytes())
+        config = dict(source_sha256=digest(self.drawing), layers=["0", "FLOW"], sheet={},
+                      flow_labels=dict(source=basis, binding=dict(centreline_layers=["0"],
+                           label_layers=["FLOW"], endpoint_tolerance_m=0.002, label_tolerance_m=0.2)))
+        settings = self.root / "settings.json"
+        settings.write_text(json.dumps(config))
+        out = self.root / "publication"
+        def save(exe, drawing, script, log, timeout):
+            (out / "Supply Air Distribution.dwg").touch()
+
+        def reopen(dwg, folder, exe):
+            folder.mkdir()
+            path = folder / "saved.dxf"
+            shutil.copyfile(self.drawing, path)
+            return path
+
+        # The fixture uses classic leaders outside the native comparator's generated subset.
+        config["layers"] = ["FLOW"]
+        basis["terminals"][0]["maximum_flow_L_s"] += 10
+        settings.write_text(json.dumps(config))
+        with patch.object(duct_sheet_native, "execute", save), patch.object(duct_sheet_native, "export_dwg", reopen), \
+                patch.object(duct_sheet_native, "plot") as plotter:
+            with self.assertRaisesRegex(ValueError, "Reopened duct airflow review fail"):
+                duct_sheet_native.run(self.drawing, settings, out, Path(sys.executable))
+            plotter.assert_not_called()
+        receipt = json.loads((out / "airflow-review.json").read_bytes())
+        self.assertIn(str(out / "reopened/saved.dxf"), receipt["inputs"])
+        self.assertFalse((out / "native-sheet.json").exists())
+
     def test_cli_and_changed_artifact(self):
         self.replay(wrong_flow=True)
         command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",

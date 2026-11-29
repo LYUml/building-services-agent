@@ -658,10 +658,12 @@ def validate_plan(path):
             if parent not in ids or next(x for x in tasks if x['id']==parent)['kind']!='duct_sheet':
                 raise ProjectError('native duct sheet requires an earlier prepared duct sheet')
             settings=local_path(root,t.get('settings'))
-            if set(read_json(settings))!={'layers','sheet'}:
+            if set(read_json(settings)) - {'flow_labels'} != {'layers','sheet'}:
                 raise ProjectError('inherited native settings exclude drawing hash override')
             inputs.add(settings)
             inputs.update(Path(m.__file__).resolve() for m in (duct_sheet_native,cad_sheet,cad_intake,native_cad))
+            if 'flow_labels' in read_json(settings):
+                inputs.update(module_source(name) for name in ('duct_flow_labels.py', 'air_tree_flow.py'))
         if kind=='duct_sheet':
             from . import duct_sheet,cad_intake
             if set(t)-{'id','kind','depends_on','drawing','binding','writer','requires_pass','description'}:
