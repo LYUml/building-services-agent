@@ -461,3 +461,38 @@ The local replay files are in `runs/revit-schedule-revision-009b3191`.
 The signed bridge and Revit host versions match the original schedule
 trial. The saved revised RVT SHA-256 is
 `644fa188f8aecba9faec757e6e7108ef2361f7256b08f5346b6951413482da40`.
+
+### Reopened route sheet and print comparison
+
+A fresh copy of the revised route received the editable sheet `BSA-P901`.
+The floor plan is at 1:20 on the existing Autodesk Snowdon Towers sample
+titleblock `E1 30 x 42 Horizontal_Snowdon` (1066.8 × 762 mm). The first batch
+rolled back when the inherited Mechanical Plan template controlled scale.
+Removing that template from the new view allowed the declared scale, plan
+range and crop to be set. The original template was retained.
+
+After Revit Save, Close and Open, a view-scoped query found the revised pipe,
+the unchanged pipe and the elbow. Their IDs, parameters and connector records
+matched the pre-save captures. The viewport and the native pipe schedule are
+inside the E1 sheet extent with separate placement bounds. The reopened native
+schedule has one row per marked pipe, showing 2357.1 and 1857.1 mm with
+101.6 mm nominal diameter for each. The sample titleblock also carries its
+own revision schedule.
+
+The first print used Revit Print with Microsoft Print to PDF, Architecture E1
+landscape, 100% and vector processing. The PDF has one 3024 × 2160 pt page.
+Rendered route extents measured approximately 125.9 × 100.5 mm at 45 dpi.
+The plan expects about 125 × 100 mm from its 2500 × 2000 mm route envelope
+at 1:20. The title, both schedule lengths and diameters, and the route were
+visible. The two Mark values wrapped, so this PDF is retained as the
+pre-correction print. Column widths of 52, 36 and 40 mm were then saved and
+verified by reopening the RVT. A print of that exact revision remains pending
+because the desktop control session did not expose the open Revit window.
+
+The local RVT, first PDF, readbacks, render and `sheet-evidence-review.json`
+are in `runs/revit-revised-route-sheet-3af44cbd`. The reopened RVT SHA-256 is
+`f2708d688dc33c1cb473672175509ac8e332d371797099d7f84e167f799f8e68`.
+The first PDF SHA-256 is
+`04652d20fa3f8b4b02a205737ee2c3ed9aabde2a216ce91677b28031a32d760b`.
+The trial covers one editable sample sheet. Construction annotation,
+coordination and engineering delivery acceptance remain separate.
