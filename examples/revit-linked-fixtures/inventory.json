@@ -1,0 +1,126 @@
+{
+  "schema": "bsa-revit-linked-fixtures/1",
+  "units": "mm",
+  "host": {
+    "title": "Test Host",
+    "path": "fixture-host.rvt",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "links": [
+    {
+      "unique_id": "link",
+      "document": {
+        "path": "linked.rvt",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "transform": {
+        "origin_mm": [
+          100,
+          200,
+          1000
+        ],
+        "axes": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "rooms": [
+        {
+          "unique_id": "lower",
+          "name": "Banho",
+          "number": "A",
+          "area_m2": 10.0,
+          "level_name": "L1",
+          "level_unique_id": "L1"
+        },
+        {
+          "unique_id": "upper",
+          "name": "Banho",
+          "number": "B",
+          "area_m2": 10.0,
+          "level_name": "L2",
+          "level_unique_id": "L2"
+        }
+      ],
+      "fixtures": [
+        {
+          "unique_id": "a",
+          "type_unique_id": "basin",
+          "family_name": "basin",
+          "type_name": "basin",
+          "level_unique_id": "L1",
+          "local_point_mm": [
+            10,
+            0,
+            0
+          ],
+          "parent_unique_id": null,
+          "room_candidates": [
+            "lower"
+          ]
+        },
+        {
+          "unique_id": "b",
+          "type_unique_id": "basin",
+          "family_name": "basin",
+          "type_name": "basin",
+          "level_unique_id": "L1",
+          "local_point_mm": [
+            600,
+            0,
+            0
+          ],
+          "parent_unique_id": null,
+          "room_candidates": [
+            "lower"
+          ]
+        },
+        {
+          "unique_id": "c",
+          "type_unique_id": "basin",
+          "family_name": "basin",
+          "type_name": "basin",
+          "level_unique_id": "L2",
+          "local_point_mm": [
+            10,
+            0,
+            3000
+          ],
+          "parent_unique_id": null,
+          "room_candidates": [
+            "upper"
+          ]
+        },
+        {
+          "unique_id": "handle",
+          "type_unique_id": "tap-accessory",
+          "family_name": "tap-accessory",
+          "type_name": "tap-accessory",
+          "level_unique_id": "L1",
+          "local_point_mm": [
+            11,
+            0,
+            0
+          ],
+          "parent_unique_id": "a",
+          "room_candidates": [
+            "lower"
+          ]
+        }
+      ]
+    }
+  ]
+}

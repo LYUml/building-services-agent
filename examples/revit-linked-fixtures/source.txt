@@ -1,0 +1,4 @@
+Synthetic fixture study, for software validation only.
+Assumed lavatory: 0.15 L/s, weight 0.3, 10 kPa, 1 UHC.
+Tap accessory belongs to its declared parent basin at no more than 50 mm.
+Test coefficient: 0.30 L/s per square root of the total weight.
