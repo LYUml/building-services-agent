@@ -14,7 +14,14 @@ ROOT=Path(__file__).resolve().parents[1]
 class AutoCADScheduleTests(unittest.TestCase):
     def setUp(self):
         temp=tempfile.TemporaryDirectory(dir=ROOT/'runs');self.addCleanup(temp.cleanup);self.root=Path(temp.name)
-        env=patch.dict(os.environ,{'BSA_PROJECT_ROOT':str(self.root)});env.start();self.addCleanup(env.stop)
+        # Restore only the project selection; rewriting the entire environment
+        # on Windows can remove inherited empty Git configuration values.
+        variable = 'BSA_PROJECT_ROOT'
+        if variable in os.environ:
+            self.addCleanup(os.environ.__setitem__, variable, os.environ[variable])
+        else:
+            self.addCleanup(os.environ.pop, variable, None)
+        os.environ[variable] = str(self.root)
         doc=ezdxf.new('R2018');doc.units=6;doc.layers.new('SCHEDULE')
         m=doc.modelspace();line=m.add_line((0,0),(2,0));self.base=m.add_circle((4,4),1).dxf.handle
         block=doc.blocks.new('SOURCE_BLOCK');block.add_line((0,0),(1,1));m.add_blockref('SOURCE_BLOCK',(5,5))

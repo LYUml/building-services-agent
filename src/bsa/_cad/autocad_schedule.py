@@ -130,6 +130,7 @@ def verify(out):
     if record['native_settings']:
         native=json.loads((out/'native/native-sheet.json').read_text())
         if not native['native_reopen_pass'] or not native['plot']['pdf_reference_pass'] or not record['native_reopen_pass']:raise ValueError('Native reopen or plot proof missing')
+        duct_sheet_native.verify_airflow_review(out/'native', json.loads(Path(record['native_settings']).read_bytes()), native)
         wanted={str(out/'Supply Air Distribution.dxf'):digest(out/'Supply Air Distribution.dxf'),record['native_settings']:digest(Path(record['native_settings'])),record['autocad']:digest(Path(record['autocad']))}
         if native['inputs']!=wanted or record.get('native_plot')!=native['plot']:raise ValueError('Native producer source identity differs')
         if duct_sheet_native.compare(out/'Supply Air Distribution.dxf',out/'native/reopened/source-export.dxf',record['layers'])!=native['generated_geometry']:raise ValueError('Native reopened geometry differs')

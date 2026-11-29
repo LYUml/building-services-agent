@@ -40,6 +40,26 @@ def compare(source, reopened, layers):
         generated_native_correspondence=True)
 
 
+def verify_airflow_review(output, settings, native):
+    """Replay the configured check against the saved native export and pin its DWG."""
+    if 'flow_labels' not in settings:
+        if 'airflow_review' in native:
+            raise ValueError('Unexpected native airflow review')
+        return
+    check = settings['flow_labels']
+    basis = output / 'airflow-source.json'
+    if json.loads(basis.read_bytes()) != check['source']:
+        raise ValueError('Saved airflow design basis differs from publication settings')
+    receipt = output / 'airflow-review.json'
+    expected = dict(status='pass', receipt_sha256=digest(receipt),
+                    dwg_sha256=digest(output / 'Supply Air Distribution.dwg'))
+    if native.get('airflow_review') != expected:
+        raise ValueError('Native airflow review or DWG identity differs')
+    replay = duct_flow_labels.run(output / 'reopened/source-export.dxf', basis, check['binding'])
+    if replay['status'] != 'pass' or replay != json.loads(receipt.read_bytes()):
+        raise ValueError('Native airflow review differs from independent replay')
+
+
 def run(source,settings,output,exe,*,inherited_source_sha256=None):
     source,settings,output,exe=map(lambda p:Path(p).resolve(),(source,settings,output,exe))
     if output.exists() or any(output==p or output in p.parents for p in (source,settings,exe)):
