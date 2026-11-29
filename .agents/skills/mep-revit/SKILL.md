@@ -1,9 +1,13 @@
 ---
 name: mep-revit
-description: Develop and validate native Revit MEP adapters, inspect saved pipe and fitting inventories, and diagnose model revisions. Use for RVT metadata, saved connector changes through the signed bridge, and the verified native two-pipe elbow route on Revit 2027.3.
+description: Develop and validate native Revit MEP adapters, inspect saved pipe and fitting inventories, and diagnose model revisions. Review HVAC placement plans and linked plumbing fixture inventories. Use for RVT metadata, saved connector changes through the signed bridge, and the verified native two-pipe elbow route on Revit 2027.3.
 ---
 
 # Revit MEP integration
+
+For existing HVAC floor and placement-plan JSON, run `python -m bsa.cli revit-prepare-hvac-placement --help` using the BSA Python. Check proposed VAV and terminal roles, units and floor outlines before preparing native requests. See adapters/revit/README.md under HVAC placement interchange.
+
+For reviewed plumbing fixtures in direct Revit links, use `python -m bsa.revit_linked_fixtures --help` and docs/bim/REVIT_LINKED_FIXTURES.md. The exported points and their classification basis feed the residential cold-water estimator.
 
 See docs/bim/REVIT_BUILTIN_INTERCHANGE.md for the actual built-in test-copy opening.
 Preserve the39warnings and four missing links; export menu navigation did not

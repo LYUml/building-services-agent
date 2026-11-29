@@ -1,6 +1,6 @@
 """Run the pinned Hydro residential cold-water estimate on reviewed project data."""
 from collections import Counter, defaultdict
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 from hashlib import sha256
 from io import StringIO
 import json
@@ -8,11 +8,31 @@ import math
 from pathlib import Path
 import re
 import runpy
-from tempfile import TemporaryDirectory
+from uuid import uuid4
 
-from .workspace import allowed
+from .workspace import ROOT, allowed, project_root
 
 VENDOR = Path(__file__).resolve().with_name("hydro_vendor")
+
+
+@contextmanager
+def calculation_stage():
+    # The Windows workspace sandbox supports inherited ACLs in the selected
+    # workspace. tempfile's mode 0700 asks Windows to install a separate ACL.
+    base = project_root() or ROOT / "runs"
+    base.mkdir(exist_ok=True)
+    stage = base / (".bsa-hydro-" + uuid4().hex)
+    stage.mkdir()
+    data = stage / "data"
+    try:
+        data.mkdir()
+        yield data
+    finally:
+        if data.exists():
+            for name in ("pontos_consumo", "config_projeto", "pecas_br", "dimensionamento"):
+                (data / (name + ".json")).unlink(missing_ok=True)
+            data.rmdir()
+        stage.rmdir()
 
 
 def positive(value, field):
@@ -38,7 +58,7 @@ def inputs(inventory, config, types):
     ids = set()
     for point in fixtures:
         identity = point["id"]
-        if identity is None or identity == "" or identity in ids:
+        if type(identity) not in (int, str) or not str(identity).strip() or identity in ids:
             raise ValueError("Missing or duplicate fixture identity")
         ids.add(identity)
         kind, room = point["tipo_peca"], point["ambiente"]
@@ -69,6 +89,8 @@ def inputs(inventory, config, types):
     for meter in config["hidrometro"]["modelos"]:
         positive(meter["dn_mm"], "meter bore")
     positive(oc["consumo_per_capita_l_dia"], "daily consumption")
+    if all(oc.get(k) is None for k in ("habitantes", "moradores_override", "pessoas_por_dormitorio")):
+        raise ValueError("Provide project occupancy or the project persons-per-bedroom rule")
     for key in ("habitantes", "moradores_override", "pessoas_por_dormitorio"):
         if oc.get(key) is not None and (type(oc[key]) is not int or oc[key] < 1):
             raise ValueError(f"Invalid occupancy: {key}")
@@ -105,6 +127,23 @@ def verify(result, expected, af):
             raise ValueError("No available pipe diameter meets minimum size and velocity")
 
 
+def linked_catalogue(basis, digest, inventory, config):
+    evidence = inventory.get("bsa_evidence", {})
+    if evidence.get("status") != "ready_for_handoff" or evidence.get("basis_sha256") != digest:
+        raise ValueError("Linked fixture inventory requires its original reviewed classification basis")
+    if config["agua_fria"]["coef_C"] != basis["project_coefficient_l_s"]:
+        raise ValueError("Design coefficient differs from the linked fixture basis")
+    types = {}
+    for row in basis["types"]:
+        if row["role"] == "fixture":
+            kind = row["tipo_peca"]
+            entry = {key: row[key] for key in ("desc", "peso", "pressao_min_kpa", "vazao_ls", "esgoto_uhc")}
+            prior = types.setdefault(kind, entry)
+            if any(prior[key] != entry[key] for key in entry if key != "desc"):
+                raise ValueError(f"Conflicting hydraulic properties for linked fixture type {kind}")
+    return {"tipos": types}
+
+
 def estimate(inventory_path, config_path, catalogue_path, basis):
     if not basis.strip():
         raise ValueError("Identify the project basis for the weights and selection criteria")
@@ -118,16 +157,18 @@ def estimate(inventory_path, config_path, catalogue_path, basis):
         catalogue_path = VENDOR / "pecas_br.json"
     catalogue, catalogue_hash = load(catalogue_path)
     try:
+        if catalogue.get("schema") == "bsa-revit-fixture-basis/1":
+            catalogue = linked_catalogue(catalogue, catalogue_hash, inventory, config)
+        elif "bsa_evidence" in inventory:
+            raise ValueError("Use the original classification basis as the linked inventory catalogue")
         expected = inputs(inventory, config, catalogue["tipos"])
-        with TemporaryDirectory() as temp:
-            data = Path(temp) / "data"
-            data.mkdir()
+        with calculation_stage() as data:
             for name, obj in (("pontos_consumo", inventory), ("pecas_br", catalogue),
                               ("config_projeto", config)):
                 (data / f"{name}.json").write_text(json.dumps(obj, allow_nan=False), encoding="utf-8")
             with redirect_stdout(StringIO()):
                 runpy.run_path(str(VENDOR / "m2_dimensionamento.py"),
-                               init_globals={"RAIZ": temp, "unicode": str})
+                               init_globals={"RAIZ": str(data.parent), "unicode": str})
             result = json.loads((data / "dimensionamento.json").read_text(encoding="utf-8"))
         verify(result, expected, config["agua_fria"])
     except (ArithmeticError, AttributeError, KeyError, IndexError, TypeError, re.error) as exc:

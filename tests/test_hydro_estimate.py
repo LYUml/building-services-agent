@@ -66,6 +66,29 @@ class HydroEstimateTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, error):
                     self.calculate()
 
+    def test_linked_project_handoff(self):
+        from bsa.revit_linked_fixtures import main as export
+        sample = Path(__file__).resolve().parents[1] / "examples/revit-linked-fixtures"
+        self.write_inputs()
+        self.inventory.unlink()
+        basis = sample / "basis.json"
+        self.assertEqual(export(["--inventory", str(sample / "inventory.json"), "--basis", str(basis),
+                                 "--source", str(sample / "source.txt"), "--out", str(self.inventory)]), 0)
+        self.settings["ocupacao"]["habitantes"] = 2
+        self.config.write_text(json.dumps(self.settings))
+        result = estimate(self.inventory, self.config, basis, "Synthetic linked model")["estimate"]
+        self.assertEqual(result["agua_fria"]["n_pontos"], 3)
+        self.assertEqual(result["agua_fria"]["vazao_projeto_ls"], 0.285)
+        self.assertEqual(len(result["sub_ramais"]), 2)
+        changed = self.inventory.with_name("changed-basis.json")
+        changed.write_bytes(basis.read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "original reviewed"):
+            estimate(self.inventory, self.config, changed, "Synthetic linked model")
+        self.settings["agua_fria"]["coef_C"] = 0.4
+        self.config.write_text(json.dumps(self.settings))
+        with self.assertRaisesRegex(ValueError, "coefficient"):
+            estimate(self.inventory, self.config, basis, "Synthetic linked model")
+
     def test_cross_room_complement(self):
         self.settings["pecas_complementares"] = [{"tipo": "pia", "ambiente": "New kitchen"}]
         with self.assertRaisesRegex(ValueError, "room-level"):
