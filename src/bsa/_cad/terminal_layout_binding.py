@@ -88,7 +88,7 @@ def table_cells(texts, sections, table, table_objects):
     return results
 
 
-def prepare(drawing, old_allocation, duct_project, interpretation, output):
+def prepare(drawing, old_allocation, duct_project, interpretation, output, *, current_schedule=None):
     paths = [Path(path).resolve() for path in (drawing, old_allocation, duct_project, interpretation)]
     drawing, old_allocation, duct_project, interpretation = paths
     output = Path(output).resolve()
@@ -155,6 +155,13 @@ def prepare(drawing, old_allocation, duct_project, interpretation, output):
                 row['reason'] = 'terminal_id_text_unsupported_or_outside_tolerance'
         labels[tid] = row
     cells = table_cells(texts, topology, spec.get('schedule'), table_objects)
+    if current_schedule is not None:
+        for sid, row in cells.items():
+            for role, expected in zip(CELL_ROLES, current_schedule[sid], strict=True):
+                cell = row[role]
+                if 'handle' in cell and cell['candidates'][0]['text'] != expected:
+                    cell.pop('handle')
+                    cell.update(reason='saved_cell_differs_from_current_calculation', expected_current_text=expected)
     slots = [*lines.values(), *labels.values(), *(slot for row in cells.values() for slot in row.values())]
     counts = Counter(slot['handle'] for slot in slots if 'handle' in slot)
     for slot in slots:

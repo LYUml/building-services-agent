@@ -208,12 +208,19 @@ def main():
     binding_mode.add_argument('--prepare-bindings', type=Path, metavar='INTERPRETATION',
                               help='Read only and prefill bindings using declared node, label and schedule evidence')
     binding_mode.add_argument('--binding', type=Path, help='Confirmed source DXF and schedule cell binding')
+    revision.add_argument('--resume-from', type=Path, metavar='APPROVAL',
+                          help='Recover accepted drafting conventions and independently reopen the current DWG')
     for flag, description in (
             ('new-allocation', 'Revised calculated terminal allocation'),
             ('settings', 'Terminal layers, ID labels and revision basis'),
             ('native-settings', 'Native review layers, plot settings and optional independent flow labels'),
             ('autocad', 'AutoCAD Core Console executable')):
         revision.add_argument('--' + flag, type=Path, help=description)
+    approval = commands.add_parser('approve-terminal-handoff', help='Record a completed visual plot review for later drafting reuse')
+    approval.add_argument('delivery', type=Path, help='Successful terminal-delivery.json')
+    for flag in ('preparation', 'interpretation', 'out'):
+        approval.add_argument('--' + flag, type=Path, required=True)
+    approval.add_argument('--reviewer', required=True, help='Name of the reviewer who inspected the exact delivery PDF')
     flow_labels = commands.add_parser('verify-duct-flow-labels', help='Check saved supply duct flow labels')
     for argument in ('drawing', 'source', 'binding'):
         flow_labels.add_argument(argument, type=Path)
@@ -240,8 +247,21 @@ def main():
     s.add_argument('--moosas-deps',type=Path)
     a=parser.parse_args()
     try:
+        if a.command == 'delivery' and a.delivery_command == 'approve-terminal-handoff':
+            from .terminal_layout_handoff import record_approval
+            print(json.dumps(record_approval(a.delivery, a.preparation, a.interpretation, a.reviewer, a.out), indent=2))
+            return 0
         if a.command == 'delivery' and a.delivery_command == 'revise-terminal-layout':
             native_flags = ('new_allocation', 'settings', 'native_settings', 'autocad')
+            if a.resume_from is not None:
+                if (a.prepare_bindings is None or a.autocad is None
+                        or any(getattr(a, name) is not None for name in native_flags[:-1])):
+                    revision.error('--resume-from uses --prepare-bindings CURRENT_BASIS and --autocad')
+                from .terminal_layout_handoff import resume
+                result = resume(a.drawing, a.old_allocation, a.duct_project, a.prepare_bindings,
+                                a.resume_from, a.out, a.autocad)
+                print(json.dumps(result, indent=2))
+                return 0 if result['status'] == 'ready' else 2
             if a.prepare_bindings is not None:
                 if any(getattr(a, name) is not None for name in native_flags):
                     revision.error('--prepare-bindings uses only the drawing, --old-allocation, --duct-project and --out')

@@ -69,6 +69,64 @@ a new directory. If any decision is unresolved, it exits 2 and writes
 `binding-review.json` with the candidates and reasons. Existing bindings are
 preserved. Confirm unresolved items against the source before trying again.
 
+## Resume the next revision in the same project
+
+With the project selected by the host through `BSA_PROJECT_ROOT`, keep the
+prior delivery, preparation output and interpretation. After inspecting the
+exact delivered PDF, record the visual review for drafting reuse.
+
+```powershell
+bsa delivery approve-terminal-handoff previous/delivery/terminal-delivery.json `
+  --preparation previous/bindings/binding-review.json `
+  --interpretation previous/preparation.json --reviewer 'Plot reviewer' --out previous/accepted.json
+```
+
+The approval binds the existing native delivery, reviewed PDF, matched
+binding files and source interpretation by SHA-256. It records the named
+reviewer's visual review and the scope of drafting reuse. Engineering
+acceptance for the next revision remains separate.
+
+Supply the new DWG, its current allocation and current duct project. For
+this mode, `current-basis.json` contains exactly a new `basis` and independently
+confirmed `nodes_m` for the current tree. The new allocation, native settings
+and any optional airflow source are still supplied at delivery time.
+
+```powershell
+bsa delivery revise-terminal-layout current/source.dwg `
+  --old-allocation current/old-allocation.json --duct-project current/ducts.json `
+  --prepare-bindings current/current-basis.json --resume-from previous/accepted.json `
+  --out current/handoff --autocad 'C:/Program Files/Autodesk/AutoCAD 2027/accoreconsole.exe'
+```
+
+The handoff independently exports the saved current DWG
+with Core Console and rediscovers every handle. It restores the approved
+geometry layers, label layer and tolerance, and schedule grid. It recomputes
+the current schedule from the supplied allocation and duct project and
+compares those formatted values with the cells found on the current DWG.
+This check applies to the five-column BSA schedule format. Changed tables or
+unresolved matches retain diagnostics. A new interpretation and review can
+establish a different grid.
+
+On success use `current/handoff/readback/source-export.dxf`,
+`current/handoff/bindings/binding.json` and
+`current/handoff/bindings/revision-settings.json` in the normal delivery
+command. Retain `current/handoff/interpretation.json` for the next approval.
+The general `bsa changes checkpoint` path remains for supported numerical
+module results. Terminal handoff uses the same workspace reference mechanism
+and the existing native and binding checks.
+
+In two consecutive development revisions, each independently reopened DWG
+had 14 newly assigned binding handles. Cold preparation entered the layer,
+label and grid settings again. Handoff recovered 16 individual drafting
+values each time. Cold export plus matching took about 2.3 and 2.4 seconds.
+Handoff took about 2.6 seconds each time and also recalculated and checked the
+current schedule. These are process times, excluding manual review and input
+entry. The two native deliveries took about 6.9 seconds each. Both outlet
+moves and the 114/86 and 112/88 L/s final callouts passed saved checks and
+visual review. In the second source the B port changed by 0.15 m, with matching
+drift controls covering stale coordinates, swapped schedule cells, stale
+demands and the wrong interpretation or altered accepted plot.
+
 ## Delivery inputs
 
 The first revision run takes seven input paths, plus the new output directory
