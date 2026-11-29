@@ -267,6 +267,28 @@ class DuctFlowLabelsTests(unittest.TestCase):
         self.assertIn(str(out / "reopened/saved.dxf"), receipt["inputs"])
         self.assertFalse((out / "native-sheet.json").exists())
 
+    def test_source_prefix_checks_both_identity_and_flow_at_the_drawn_location(self):
+        self.replay()
+        binding = json.loads(self.binding.read_bytes())
+        handle = binding["labels"][1]["text_handle"]
+        binding["labels"] = "text_or_linked_leader"
+        drawing = ezdxf.readfile(self.drawing)
+        label = drawing.entitydb[handle]
+        for value, status, reason in (
+            ("A 123.5 L/s", "pass", None),
+            ("B 123.5 L/s", "fail", "source_id_prefix_conflicts_with_target"),
+            ("A 400 L/s", "fail", "unit_total_on_local_section"),
+            ("UNKNOWN 123.5 L/s", "pending", "unsupported_label_text_or_position"),
+        ):
+            with self.subTest(value=value):
+                label.dxf.text = value
+                drawing.saveas(self.drawing)
+                binding["drawing_sha256"] = digest(self.drawing)
+                self.binding.write_text(json.dumps(binding))
+                result = run(self.drawing, self.source, self.binding)
+                row = next(r for r in result["labels"] if r["text_handle"] == handle)
+                self.assertEqual((row["status"], row.get("reason")), (status, reason))
+
     def test_cli_and_changed_artifact(self):
         self.replay(wrong_flow=True)
         command = [sys.executable, "-m", "bsa.cli", "delivery", "verify-duct-flow-labels",

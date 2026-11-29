@@ -216,6 +216,10 @@ field for a brief that only requires checking the labels already shown.
 The check reads TEXT and MTEXT, including `600 L/s`,
 `500×300 mm / 600 L/s` and `600 L/s TOTAL`. Volumetric labels also accept m³/s and m³/h, including ASCII m3 and m^3.
 The check converts the value and its displayed rounding interval into L/s.
+An optional whitespace-separated prefix may be an exact section ID or the
+supply root ID from the independent source. Its identity must agree with the
+drawn location and the local/total role. Unknown prefixes or ambiguous
+locations require review; a printed ID alone cannot resolve the target.
 A straight classic LEADER needs an
 arrowhead and a saved annotation link. The check follows that link even when
 the binding omits the leader handle. Multiple linked leaders or an inconsistent

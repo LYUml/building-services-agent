@@ -80,12 +80,19 @@ def leader_target(model, handle, label, anchor, scale, tolerance):
     return targets[0] if len(targets) == 1 else None
 
 
-def inspect_label(model, entry, lines, root, scale, endpoint_tolerance, label_tolerance):
+def inspect_label(model, entry, lines, root, scale, endpoint_tolerance, label_tolerance, source_ids):
     label = model.get(entry["text_handle"])
     if label is None or label.dxftype() not in ("TEXT", "MTEXT"):
         return {"status": "pending", "reason": "label_missing_or_unsupported"}
     raw = label.dxf.text if label.dxftype() == "TEXT" else label.plain_text()
-    value = FLOW.fullmatch(raw.strip())
+    text = raw.strip()
+    value = FLOW.fullmatch(text)
+    prefix = None
+    if value is None:
+        parts = text.split(maxsplit=1)
+        if len(parts) == 2 and parts[0] in source_ids:
+            prefix, body = parts
+            value = FLOW.fullmatch(body)
     anchor = label_anchor(label, scale)
     if not value or anchor is None:
         return {"status": "pending", "reason": "unsupported_label_text_or_position", "text": raw}
@@ -101,7 +108,8 @@ def inspect_label(model, entry, lines, root, scale, endpoint_tolerance, label_to
         return {"status": "pending", "reason": "invalid_numeric_label", "text": raw}
     candidates = sorted(section for section, ends in lines.items()
                         if point_segment_distance(anchor, ends) <= label_tolerance)
-    return {"text": raw, "anchor_m": list(anchor), "candidates": candidates,
+    return {"text": raw, **({"source_id_prefix": prefix} if prefix else {}),
+            "anchor_m": list(anchor), "candidates": candidates,
             "shown_L_s": displayed, "is_total": bool(value[3]), "display_unit": value[2],
             "near_supply_root": (anchor - root).magnitude <= label_tolerance, "decimals": decimals,
             "rounding_L_s": 0.5 * 10 ** -decimals * factor}
@@ -248,6 +256,7 @@ def run(drawing, source, binding):
             labels.append({"text_handle": handle})
         else:
             unbound_rows.append(dict(text_handle=handle, text=raw, status="pending", reason="unbound_flow_label"))
+    source_ids = set(topology) | {flow["root"]}
     for entry in labels:
         entry = {key: value.upper() if key.endswith("_handle") else value for key, value in entry.items()}
         name = entry.get("section")
@@ -268,7 +277,7 @@ def run(drawing, source, binding):
                 entry["leader_handle"] = saved_leaders[0]
                 row["leader_handle"] = saved_leaders[0]
             row.update(inspect_label(model, entry, placed_lines, nodes[flow["root"]], scale,
-                                     tolerance, label_tolerance))
+                                     tolerance, label_tolerance, source_ids))
         if "status" not in row:
             candidates = row["candidates"]
             if discover_labels:
@@ -294,6 +303,9 @@ def run(drawing, source, binding):
                   or name is None and not (row["near_supply_root"] or
                                            len(candidates) == 1 and candidates[0] in inlet_sections)):
                 row.update(status="fail", reason="label_attached_to_wrong_section")
+            elif ("source_id_prefix" in row and
+                  row["source_id_prefix"] != (flow["root"] if name is None else name)):
+                row.update(status="fail", reason="source_id_prefix_conflicts_with_target")
             elif abs(displayed - expected) > rounding + math.ulp(expected):
                 is_unit_total = abs(displayed - total) <= rounding + math.ulp(total)
                 row.update(status="fail", reason="unit_total_on_local_section" if is_unit_total
