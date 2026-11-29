@@ -224,7 +224,7 @@ failed capacity;missing sign brackets must not extrapolate. Air power cannot
 populate motor electrical input or HK fan-power evidence. Synthetic curves do
 not select actual equipment;mechanical/stable/installation/product review remains.
 
-For an explicit planar layout change,use bsa.terminal_layout_revision only when
+For an explicit planar layout change, use `bsa delivery revise-terminal-layout` when
 the original drawing matches the full allocation/tree and ID-label bindings.
 Read docs/air/TERMINAL_LAYOUT_REVISION.md. Preserve rigid/VAV geometry and unrelated
 entities,then rerun actual allocation,lookup,section sizing,sheet/native plotting

@@ -14,6 +14,14 @@ section label to the intended run with a clear leader or unambiguous placement.
 When duties or topology change, recompute the affected sections. Preserve
 missing flow inputs and review the saved drawing using mep-delivery-check.
 
+When moving an outlet on a bound planar single-line supply drawing, use
+`bsa delivery revise-terminal-layout` if the original and revised allocations,
+duct project, entity bindings and native sheet settings are available.
+It carries the edit through schedule recalculation, DWG reopening and scaled
+plotting. For a legacy drawing, first check whether its symbols, connections
+and schedule cells match the supported representation in
+docs/air/TERMINAL_LAYOUT_REVISION.md. Keep unconfirmed bindings explicit.
+
 For a verified four-corner VAV single-line layout, bsa.vav_recenter run/verify
 per docs/air/VAV_RECENTER.md can relocate groups/taps without moving terminals or
 adding bends, then restrict lengthened-section friction through the inherited
