@@ -2954,3 +2954,7 @@ Upstream installation, build, AI calls, moves and duct writes were unexecuted.
 The independent adapter reuses pinned Shapely 2.2.0 (BSD-3-Clause), the existing
 Revit saved-file metadata reader and the signed Horizun point-family request
 contract. See the [scope matrix and actual trial](../adapters/revit/README.md#hvac-placement-interchange).
+
+### Agent selection in two synthetic project tasks
+
+Fresh Sol sessions received project inputs and requested outputs without tool names. In Windows workspace-write mode one ran the cold-water CLI and selected a 2,000 L tank against a 1,500 L requirement at 0.342 L/s. The other ran the HVAC placement CLI and flagged the return terminal 1.524 m beyond the outline, while accepting the supply terminal and VAV positions. The failed placement check returned exit 2 and produced its review as designed. The earlier cold-water run needed a temporary-directory workaround. After the staging fix a new session used the normal CLI successfully. The [independent output checks](evidence/hydro-hvac-tool-adoption.json) cover input preservation and the two expected results. These trials did not measure comparative drafting performance.

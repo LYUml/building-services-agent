@@ -1,0 +1,34 @@
+{
+  "type": "synthetic tool adoption checks",
+  "model": "gpt-6.2-sol",
+  "native_codex_comparison": false,
+  "native_revit_creation": false,
+  "water": {
+    "source_hashes_match": true,
+    "design_flow_l_s": 0.342,
+    "tank_required_l": 1500,
+    "tank_selected_l": 2000,
+    "normal_cli_exit": 0
+  },
+  "placement": {
+    "source_hashes_match": true,
+    "normal_cli_exit": 2,
+    "items": [
+      [
+        "SupplyDiffuser",
+        "pass",
+        null
+      ],
+      [
+        "ReturnDiffuser",
+        "fail",
+        "outside_floor_outline"
+      ],
+      [
+        "VAV",
+        "pass",
+        null
+      ]
+    ]
+  }
+}
