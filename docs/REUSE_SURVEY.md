@@ -2915,3 +2915,24 @@ permission profile. Only the child process environment was varied.
   include DWG-to-PDF and DWG-to-SVG export. This is a candidate for a separate
   rendering comparison with explicit font substitutions and a licensed host.
   Local execution and native plot equivalence remain unverified.
+
+### Learning from engineering runs
+
+For a repeated revision of one project, retain reviewed layer meanings, schedule
+column meanings and their evidence alongside the accepted issue. Re-match the
+new drawing and check geometry, identity and current design inputs before reuse.
+Measure second-issue time, cumulative cost and errors in the delivered native
+drawing. See [terminal layout revision](air/TERMINAL_LAYOUT_REVISION.md).
+
+For cross-project improvement, [Voyager](https://github.com/MineDojo/Voyager)
+provides a research precedent for storing and retrieving executable skills
+after environment feedback. Its evaluated domain is Minecraft. For BSA, a
+candidate drafting procedure would need a supported drawing representation,
+a native reopen check, a plot review and fresh validation on a separate
+project. [GEPA](https://github.com/gepa-ai/gepa) proposes changes to textual
+parameters using execution traces and evaluator feedback. A potential BSA
+trial is to optimize tool descriptions on released development traces, then
+compare tool choice, native deliverables and total cost on untouched cases.
+Keep blinded grading material out of candidate generation. Both projects were
+reviewed as design candidates; neither is an installed BSA dependency or an
+executed CAD integration.
