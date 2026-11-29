@@ -16,7 +16,12 @@ class AutoCADSourceTests(unittest.TestCase):
     def setUp(self):
         import ezdxf
         temp=tempfile.TemporaryDirectory(dir=ROOT/'runs');self.addCleanup(temp.cleanup);self.root=Path(temp.name)
-        self.env=patch.dict(os.environ,{'BSA_PROJECT_ROOT':str(self.root)});self.env.start();self.addCleanup(self.env.stop)
+        variable = 'BSA_PROJECT_ROOT'
+        if variable in os.environ:
+            self.addCleanup(os.environ.__setitem__, variable, os.environ[variable])
+        else:
+            self.addCleanup(os.environ.pop, variable, None)
+        os.environ[variable] = str(self.root)
         self.source=self.root/'source.dxf';self.out=self.root/'inspection'
         doc=ezdxf.new('R2018');doc.units=6;doc.layers.new('SOURCE')
         block=doc.blocks.new('DECLARED_BLOCK');block.add_line((0,0),(1,0))
