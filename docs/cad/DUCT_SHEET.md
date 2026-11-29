@@ -76,7 +76,7 @@ copies the prepared source into a new directory, guards active paths before writ
 saves DWG, independently reopens through cad_intake, compares explicitly named layers,
 and plots through cad_sheet. Settings contain exactly `source_sha256`, `layers` and
 `sheet`. The sheet uses the existing sourced window/scale/reference-handle/tolerance
-contract plus optional `paper` (`A4` default or `A1`). Runtime/source/settings hashes
+contract plus optional `paper` (`A4` default, `A3` or `A1`). Runtime/source/settings hashes
 and unchanged copied DXF are checked. It never attaches to the user's GUI session.
 
 Supported reviewed entities are LINE/TEXT/CIRCLE/LWPOLYLINE. Comparison uses ordered

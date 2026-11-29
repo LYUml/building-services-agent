@@ -1,4 +1,4 @@
-"""Explicit-scale A4/A1 model-window plotting with independent PDF line measurement."""
+"""Explicit-scale A4/A3/A1 model-window plotting with independent PDF line measurement."""
 import json
 import math
 from pathlib import Path
@@ -135,8 +135,9 @@ def plot(dwg,dxf,settings,output,exe):
     if not isinstance(settings['source'],str) or not settings['source'].strip():raise ProjectError('sheet source required')
     paper_name=settings.get('paper','A4')
     papers={'A4':(297,210,'ISO full bleed A4 (297.00 x 210.00 MM)'),
+            'A3':(420,297,'ISO full bleed A3 (420.00 x 297.00 MM)'),
             'A1':(841,594,'ISO full bleed A1 (841.00 x 594.00 MM)')}
-    if not isinstance(paper_name,str) or paper_name not in papers:raise ProjectError('Supported A4 or A1 paper required')
+    if not isinstance(paper_name,str) or paper_name not in papers:raise ProjectError('Supported A4, A3 or A1 paper required')
     paper_width,paper_height,media=papers[paper_name]
     window=settings['window_drawing_units'];den=settings['scale_denominator'];tol=settings['pdf_tolerance_mm']
     if not isinstance(window,list) or len(window)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in window+[den,tol]):
