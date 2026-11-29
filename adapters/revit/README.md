@@ -496,3 +496,59 @@ The first PDF SHA-256 is
 `04652d20fa3f8b4b02a205737ee2c3ed9aabde2a216ce91677b28031a32d760b`.
 The trial covers one editable sample sheet. Construction annotation,
 coordination and engineering delivery acceptance remain separate.
+## HVAC placement interchange
+
+Use `bsa revit-prepare-hvac-placement` to review the pair of JSON exports
+from [HVAC-AI-Autoconnec at its audited commit](https://github.com/SurajCCtech/HVAC-AI-Autoconnec/commit/7ece1f83fb8e3de0dde3bfb565f825edca978a3f).
+BSA provides its own reader and uses the existing `spatial` extra for polygon
+checks. The review runs locally using the supplied files.
+
+```powershell
+bsa revit-prepare-hvac-placement runs/project/Model_FloorData.json `
+  runs/project/Model_HVACPlacement.json --tolerance-m 0.001 --out runs/project/placement-review.json
+```
+
+The report matches exact project and level names, checks the level elevation
+on each proposal, and converts Revit feet to metres. It keeps the supplied
+XYZ and the Z offset from the declared level separate. Each point is tested
+against the projected XY outlines from its own level. An edge, overlapping
+rings and invalid or missing outlines need review. Rings in this format carry
+no explicit solid/opening role. The report preserves boundary candidates and
+unplanned floors. Exit 2 means the supplied scope has a failing or pending
+check. Choose the tolerance from the current review needs. The example uses
+1 mm for the development fixture.
+
+| Upstream capability | BSA coverage |
+| --- | --- |
+| Floor export | Read the published JSON shape, including level identity, elevation and ordered outline vertices. |
+| VAV, supply and return plan | Read and validate the three groups, position, level evidence and role. Duplicate points, role mismatches and outside points fail. |
+| AI generation and interactive Z editing | Existing JSON is the interchange boundary. Placement positions come from the file and remain proposals. |
+| Native placement | Prepare a typed `horizun_create_elements` rehearsal from an independently sourced, model-bound mapping. Scope is standalone Revit 2027 copies and `OneLevelBased` families. |
+| Duct routing and connections | Separate BSA MEP workflow. The placement files carry no terminal-to-VAV assignments, physical connector pairs, duct sizing or routing acceptance. |
+
+### Optional native handoff
+
+Add `--model` with the saved project copy and `--mapping` with these fields:
+
+- `model_sha256`, `basis` and `coordinate_frame` (`revit_internal_origin`).
+- `levels`, an array of host `id`, exact `name` and `elevation_m` rows in the
+  stated frame. Source floor IDs remain provenance.
+- `types`, keyed by proposed role (`VAV`, `SupplyDiffuser`, `ReturnDiffuser`).
+  Each value has an observed Revit `id`, `family`, `type`, `category` and
+  `placement_type`. Use `OST_MechanicalEquipment` for VAV and
+  `OST_DuctTerminal` for either terminal. Supply/return mappings also require
+  observed `connector_classifications` of `["SupplyAir"]` or `["ReturnAir"]`.
+
+Capture these facts from the selected model and record the source in `basis`.
+A complete review emits a dry-run request addressed to the exact model path.
+The host still must resolve and validate the types and levels. Check the active
+path and rehearse with the installed bridge before any write. Native creation,
+connector readback and saved reopening require separate host evidence.
+
+The development replay checked three synthetic placements, a wrong-role and
+off-outline control, and nested-outline ambiguity. It independently identified
+the installed Snowdon Towers HVAC sample copy as standalone Revit 2027.
+Horizun 4.0.1 on Revit 2027.3 refused to open the sample under `safe_write` and
+refused a dry run targeted at the inactive sample. The sample copy retained
+SHA-256 `3368fdbbe667c7a69255ccd7e5b638a98111857fc2ae600ff14649036d34e304`.
+Native HVAC placement and saved reopening remain pending in this trial.

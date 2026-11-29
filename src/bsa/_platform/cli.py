@@ -126,6 +126,13 @@ def main():
     revit_metadata = sub.add_parser('revit-file-metadata', help='Read selected metadata from a saved RVT offline')
     revit_metadata.add_argument('source', type=Path)
     revit_metadata.add_argument('--engine-release', type=int)
+    placement = sub.add_parser('revit-prepare-hvac-placement', help='Review floor and HVAC placement JSON before native Revit authoring')
+    for name in ('floor_export', 'placement'):
+        placement.add_argument(name, type=Path)
+    placement.add_argument('--tolerance-m', type=float, required=True)
+    placement.add_argument('--out', type=Path, required=True)
+    placement.add_argument('--model', type=Path)
+    placement.add_argument('--mapping', type=Path)
     dwg_readback = sub.add_parser('dwg-readback', help='Read a saved DWG with the optional independent reader')
     dwg_readback.add_argument('source', type=Path)
     dwg_readback.add_argument('--out', type=Path, required=True)
@@ -352,6 +359,12 @@ def main():
         if a.command=='revit-file-metadata':
             from .revit_file_metadata import inspect
             print(json.dumps(inspect(a.source, a.engine_release),indent=2));return 0
+        if a.command == 'revit-prepare-hvac-placement':
+            from .revit_hvac_placement import run as review_placement
+            result = review_placement(a.floor_export, a.placement, a.out, a.tolerance_m,
+                                      model=a.model, mapping=a.mapping)
+            print(json.dumps(result, indent=2))
+            return 0 if result['status'] == 'pass' else 2
         if a.command=='dwg-readback':
             from .dwg_readback import run as read_dwg
             result = read_dwg(a.source, a.out, a.reference_dxf)
@@ -501,7 +514,7 @@ def main():
     except (KeyError,TypeError) as e:
         if a.command in ('openfoam-history-review','openfoam-history-verify'):
             parser.exit(2,'Invalid OpenFOAM history evidence structure: '+str(e)+'\n')
-        if a.command=='revit-verify-automation-reopen':
+        if a.command in ('revit-verify-automation-reopen', 'revit-prepare-hvac-placement'):
             parser.exit(2,'Invalid saved Revit evidence structure: '+str(e)+'\n')
         if a.command not in ('workflow-verify','workflow-status','delivery'):raise
         parser.exit(2,'Invalid saved workflow/review structure: '+str(e)+'\n')

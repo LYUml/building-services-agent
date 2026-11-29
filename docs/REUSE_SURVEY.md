@@ -2940,3 +2940,17 @@ executed CAD integration.
 ### Revit Hydro Designer residential cold-water estimator
 
 BSA executes the unmodified MIT M2/M3/M4 calculation in a temporary project and checks its selections against project inputs. The fixed version, original license and exact blob fingerprints ship with the adapter in `src/bsa/_water/hydro_vendor`. The two-room control exercises the public CLI. Separate controls reproduce and reject undersized tanks, water meters, pipes and room mismatches. See [operating scope and inputs](water/HYDRO_COLD_WATER.md).
+
+### HVAC-AI-Autoconnec placement interchange
+
+Reviewed the [fixed public source tree](https://github.com/SurajCCtech/HVAC-AI-Autoconnec/tree/7ece1f83fb8e3de0dde3bfb565f825edca978a3f)
+for the floor, placement, and connection contracts. The tree contains the
+export, AI, placement and connection services, WPF windows and a manifest.
+No license file, registered `AutoConnectCommand` implementation or matching
+DLL was found in the pinned tree. The Windows project references Revit 2026
+and a build step copies the add-in into the Revit 2026 profile. BSA uses
+interoperability with the published data fields and ships its own reader.
+Upstream installation, build, AI calls, moves and duct writes were unexecuted.
+The independent adapter reuses pinned Shapely 2.2.0 (BSD-3-Clause), the existing
+Revit saved-file metadata reader and the signed Horizun point-family request
+contract. See the [scope matrix and actual trial](../adapters/revit/README.md#hvac-placement-interchange).
