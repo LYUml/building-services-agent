@@ -20,7 +20,10 @@ duct project, entity bindings and native sheet settings are available.
 It carries the edit through schedule recalculation, DWG reopening and scaled
 plotting. For a legacy drawing, first check whether its symbols, connections
 and schedule cells match the supported representation in
-docs/air/TERMINAL_LAYOUT_REVISION.md. Keep unconfirmed bindings explicit.
+docs/air/TERMINAL_LAYOUT_REVISION.md. When handles are missing but the
+independent endpoints, layers and table semantics are known, use the same
+command's `--prepare-bindings` mode. Inspect ambiguous candidates before
+using its generated bindings.
 
 For a verified four-corner VAV single-line layout, bsa.vav_recenter run/verify
 per docs/air/VAV_RECENTER.md can relocate groups/taps without moving terminals or
