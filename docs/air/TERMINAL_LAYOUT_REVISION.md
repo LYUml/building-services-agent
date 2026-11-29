@@ -19,6 +19,58 @@ with `--autocad` to independently export the drawing. The intake's saved
 `upstream-input.dxf` can be used as the binding source. A legacy drawing with
 other representations or missing entity bindings needs further preparation.
 
+## Prefill bindings from a supported saved drawing
+
+Run the same CLI in read-only preparation mode with the original allocation,
+duct project and independently confirmed drawing interpretation.
+
+```powershell
+bsa delivery revise-terminal-layout runs/project/source.dxf `
+  --old-allocation runs/project/old-allocation.json --duct-project runs/project/ducts.json `
+  --prepare-bindings runs/project/preparation.json --out runs/project/prepared-bindings
+```
+
+For the two-branch development fixture, `preparation.json` has the following
+shape. Use the actual project's layers, node locations and schedule grid.
+
+```json
+{
+  "basis": "Confirmed duct ports and schedule layout from the issued drawing package",
+  "layers": {"supply": "duct", "vav": "vav", "terminal": "terminal", "flex": "flex"},
+  "nodes_m": {"R": [0, 0, 0], "VA": [1, 1, 0], "VB": [1, -1, 0]},
+  "label_layer": "0",
+  "label_tolerance_m": 0.3,
+  "schedule": {
+    "layer": "DUCT-TABLE",
+    "column_bounds_m": [3.2, 4, 4.8, 5.65, 6.5, 7],
+    "y_bounds_m": [0.3, 0.8],
+    "row_tolerance_m": 0.04
+  }
+}
+```
+
+Confirm the schedule's five left-to-right column meanings (section ID, flow,
+dimensions, velocity and friction) on the source before supplying its six
+world-X boundaries. Rows are anchored by exact section IDs in the first
+column. Each cell needs a unique horizontal TEXT anchor within the declared
+row tolerance and Y range. The existing cell strings are copied as readback
+preconditions. The duct sizing stage still calculates the updated values.
+Omit `schedule` if the grid is unconfirmed. Exact section-ID text is retained
+as candidate evidence, with the grid left pending. AutoCAD `ACAD_TABLE`
+objects require explicit conversion to the supported TEXT representation.
+
+The tool accepts a centreline only when both source endpoints correspond and
+the match is unique. For terminal labels it checks exact ID text on the
+declared layer and proximity to the original terminal centre. It independently
+checks the saved rigid and flex connectivity before emitting the two existing
+input files. Pass the generated `binding.json` and `revision-settings.json`
+as `--binding` and `--settings` in the delivery command above. Preparation uses
+a new directory. If any decision is unresolved, it exits 2 and writes
+`binding-review.json` with the candidates and reasons. Existing bindings are
+preserved. Confirm unresolved items against the source before trying again.
+
+## Delivery inputs
+
 The first revision run takes seven input paths, plus the new output directory
 and the host's Core Console path.
 
@@ -73,6 +125,22 @@ Modelspace comparison found 14 identical entities, the three intended terminal
 entity changes and six updated schedule cells. The local record binds both
 DWGs, both reopened exports and the exact output PDF and render by SHA-256.
 The PDF parser reported a duplicate `/PageMode` key.
+
+Replaying preparation against the saved native source export filled all 14
+handles in 0.54 seconds, and delivery using those two generated files took
+7.0 seconds. It used three independently known node points, four geometry
+layers, one label layer and tolerance, and the shared schedule layer and
+grid. Original and revised terminal allocations, the sizing project and
+native plot settings still need to come from the project. The duplicate ID
+left 13 prefilled handles. Without a declared grid, only four were prefilled.
+The crossed-flex control found 14 candidate handles but emitted no bindings
+because the saved flex connection failed. These three controls took roughly
+0.5 seconds each. The native-source replay exposed an optional zero-width DXF
+tag that ezdxf omits on save. The writer-aware readback comparison still
+checks the saved modelspace tags and the in-memory check preserves the
+original unbound entities. Comparing the two native reopen exports found the
+same nine intended edits and fourteen equivalent entities at the native
+comparison tolerance. The new PDF page render matched the reviewed render.
 
 For geometry-only callers, the lower-level DXF operation remains available.
 

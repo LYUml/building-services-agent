@@ -17,10 +17,16 @@ def cell_values(row):
             f"{c['actual_velocity_m_s']:.2f}",f"{c['friction_Pa_m']:.3f}"]
 
 
-def snapshot(doc):
-    # Include all modelspace DXF tags, including polyline vertices and entity styles.
+def snapshot(doc, *, for_write=False):
+    # Keep explicit defaults for in-memory checks. For saved readback, mirror
+    # ezdxf's writer, which omits optional defaults such as zero constant width.
     from ezdxf.lldxf.tagwriter import TagCollector
-    return {e.dxf.handle:repr(TagCollector.dxftags(e)) for e in doc.modelspace()}
+    result = {}
+    for entity in doc.modelspace():
+        collector = TagCollector(dxfversion=doc.dxfversion, optional=False) if for_write else TagCollector()
+        entity.export_dxf(collector)
+        result[entity.dxf.handle] = repr(collector.tags)
+    return result
 
 
 def add_flow_arrows(doc, spec, topology, scale, result):
@@ -142,9 +148,10 @@ def run(source, schedule, binding, output, *, inherited_schedule_sha256=None):
         raise ValueError('Unbound modelspace entity changed')
     if any(digest(p)!=pins[str(p)] for p in paths):raise ValueError('Inputs changed during drawing update')
     output.mkdir(parents=True)
+    serialized=snapshot(doc, for_write=True)
     target=output/'Supply Air Distribution.dxf';doc.saveas(target)
     reopened=ezdxf.readfile(target)
-    if snapshot(reopened)!=expected:raise ValueError('Saved DXF entity correspondence failed')
+    if snapshot(reopened)!=serialized:raise ValueError('Saved DXF entity correspondence failed')
     evidence=dict(inputs=pins,dxf_sha256=digest(target),updated_sections=len(rows),bound_text_cells=len(edits),
         flow_arrows=arrows,flow_arrow_count=len(arrows),
         unchanged_unbound_modelspace=True,saved_dxf_correspondence=True,basis=spec['basis'],

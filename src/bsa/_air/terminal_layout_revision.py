@@ -69,10 +69,11 @@ def run(drawing,old_allocation,new_allocation,duct_project,binding,settings,outp
         stage = Path(temporary) / 'revision'
         stage.mkdir()
         target = stage / 'Supply Air Distribution.dxf'
+        serialized = snapshot(doc, for_write=True)
         doc.saveas(target)
         drawing_hash = digest(target)
         reopened = ezdxf.readfile(target)
-        if snapshot(reopened)!=after:raise ValueError('Saved terminal revision differs from expected entities')
+        if snapshot(reopened)!=serialized:raise ValueError('Saved terminal revision differs from expected entities')
         saved=inspect(reopened,new,project['tree'],spec,config['layers'])
         if saved!=revised:raise ValueError('Saved terminal/group/route correspondence differs')
         result=dict(inputs=pins,dxf_sha256=drawing_hash,changes=changes,changed_entity_count=len(allowed),unchanged_unbound_modelspace=True,

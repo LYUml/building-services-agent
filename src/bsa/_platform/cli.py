@@ -198,17 +198,22 @@ def main():
         'verify-terminal-connections', help='Check saved terminal connections from a verified native workflow'))
     revision = commands.add_parser(
         'revise-terminal-layout', help='Revise terminal positions and deliver a reopened DWG, duct schedule and scaled PDF')
-    revision.add_argument('drawing', type=Path, help='Bound source DXF')
+    revision.add_argument('drawing', type=Path, help='Saved planar single-line source DXF')
     for flag, description in (
             ('old-allocation', 'Original calculated terminal allocation'),
-            ('new-allocation', 'Revised calculated terminal allocation'),
             ('duct-project', 'Duct sizing inputs and original connected tree'),
-            ('binding', 'Original DXF and schedule cell binding'),
+            ('out', 'New project output directory')):
+        revision.add_argument('--' + flag, type=Path, required=True, help=description)
+    binding_mode = revision.add_mutually_exclusive_group(required=True)
+    binding_mode.add_argument('--prepare-bindings', type=Path, metavar='INTERPRETATION',
+                              help='Read only and prefill bindings using declared node, label and schedule evidence')
+    binding_mode.add_argument('--binding', type=Path, help='Confirmed source DXF and schedule cell binding')
+    for flag, description in (
+            ('new-allocation', 'Revised calculated terminal allocation'),
             ('settings', 'Terminal layers, ID labels and revision basis'),
             ('native-settings', 'Native review layers, plot settings and optional independent flow labels'),
-            ('out', 'New project output directory'),
             ('autocad', 'AutoCAD Core Console executable')):
-        revision.add_argument('--' + flag, type=Path, required=True, help=description)
+        revision.add_argument('--' + flag, type=Path, help=description)
     flow_labels = commands.add_parser('verify-duct-flow-labels', help='Check saved supply duct flow labels')
     for argument in ('drawing', 'source', 'binding'):
         flow_labels.add_argument(argument, type=Path)
@@ -236,6 +241,17 @@ def main():
     a=parser.parse_args()
     try:
         if a.command == 'delivery' and a.delivery_command == 'revise-terminal-layout':
+            native_flags = ('new_allocation', 'settings', 'native_settings', 'autocad')
+            if a.prepare_bindings is not None:
+                if any(getattr(a, name) is not None for name in native_flags):
+                    revision.error('--prepare-bindings uses only the drawing, --old-allocation, --duct-project and --out')
+                from .terminal_layout_binding import prepare
+                result = prepare(a.drawing, a.old_allocation, a.duct_project, a.prepare_bindings, a.out)
+                print(json.dumps(result, indent=2))
+                return 0 if result['status'] == 'ready' else 2
+            missing = ['--' + name.replace('_', '-') for name in native_flags if getattr(a, name) is None]
+            if missing:
+                revision.error('with --binding, required arguments: ' + ', '.join(missing))
             from .terminal_layout_revision import publish
             result = publish(a.drawing, a.old_allocation, a.new_allocation, a.duct_project,
                              a.binding, a.settings, a.native_settings, a.out, a.autocad)

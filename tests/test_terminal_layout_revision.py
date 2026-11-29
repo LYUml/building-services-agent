@@ -2,6 +2,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -84,14 +85,110 @@ class TerminalLayoutRevisionTests(unittest.TestCase):
         (self.root / 'native.json').write_text(json.dumps(native), encoding='utf-8')
         return binding
 
-    def invoke_delivery(self, autocad=DEFAULT_EXE):
+    def preparation_input(self, *, grid=True):
+        # These shared layer and grid dimensions come from the fixture's design,
+        # independently of the saved handles and values read by preparation.
+        spec = dict(basis='Synthetic issued node, label and table layout', layers=self.layers,
+                    nodes_m={'R': [0, 0, 0], 'VA': [1, 1, 0], 'VB': [1, -1, 0]},
+                    label_layer='0', label_tolerance_m=.3)
+        if grid:
+            spec['schedule'] = dict(layer='DUCT-TABLE', column_bounds_m=[3.2, 4, 4.8, 5.65, 6.5, 7],
+                                    y_bounds_m=[.3, .8], row_tolerance_m=.04)
+        (self.root / 'preparation.json').write_text(json.dumps(spec), encoding='utf-8')
+
+    def invoke_preparation(self, *, grid=True):
+        self.preparation_input(grid=grid)
         command = [sys.executable, '-m', 'bsa.cli', 'delivery', 'revise-terminal-layout', str(self.root / 'source.dxf')]
+        for flag, file in (('old-allocation', 'old.json'), ('duct-project', 'ducts.json'),
+                           ('prepare-bindings', 'preparation.json'), ('out', 'prepared-bindings')):
+            command.extend(['--' + flag, str(self.root / file)])
+        return subprocess.run(command, capture_output=True, text=True,
+                              env={**os.environ, 'BSA_PROJECT_ROOT': str(self.root)}, timeout=30)
+
+    def invoke_delivery(self, autocad=DEFAULT_EXE, *, prepared=False):
+        command = [sys.executable, '-m', 'bsa.cli', 'delivery', 'revise-terminal-layout', str(self.root / 'source.dxf')]
+        binding, settings = ('prepared-bindings/binding.json', 'prepared-bindings/revision-settings.json') if prepared else (
+            'binding.json', 'settings.json')
         for flag, file in (('old-allocation', 'old.json'), ('new-allocation', 'new.json'), ('duct-project', 'ducts.json'),
-                           ('binding', 'binding.json'), ('settings', 'settings.json'), ('native-settings', 'native.json'),
+                           ('binding', binding), ('settings', settings), ('native-settings', 'native.json'),
                            ('out', 'delivery')):
             command.extend(['--' + flag, str(self.root / file)])
         return subprocess.run([*command, '--autocad', str(autocad)], capture_output=True, text=True,
                               env={**os.environ, 'BSA_PROJECT_ROOT': str(self.root)}, timeout=180)
+
+    def test_preparation_fills_all_handles_and_preserves_existing_bindings(self):
+        expected_binding = self.delivery_fixture()
+        sources = [self.root / name for name in ('source.dxf', 'binding.json', 'settings.json')]
+        hashes = [digest(path) for path in sources]
+        proc = self.invoke_preparation()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads(proc.stdout)
+        output = self.root / 'prepared-bindings'
+        binding = json.loads((output / result['binding']).read_bytes())
+        settings = json.loads((output / result['settings']).read_bytes())
+        self.assertEqual(binding['sections'], expected_binding['sections'])
+        self.assertEqual(binding['source_sha256'], hashes[0])
+        self.assertEqual(settings['labels'], self.settings['labels'])
+        self.assertEqual((result['prefilled_handle_count'], result['required_handle_count']), (14, 14))
+        saved_hash = digest(output / result['binding'])
+        self.assertEqual(self.invoke_preparation().returncode, 2)
+        self.assertEqual(digest(output / result['binding']), saved_hash)
+        self.assertEqual([digest(path) for path in sources], hashes)
+
+    def test_preparation_reports_names_and_table_ambiguity_without_emitting_bindings(self):
+        self.delivery_fixture()
+        source = self.root / 'source.dxf'
+        doc = ezdxf.readfile(source)
+        model = doc.modelspace()
+        duplicate = model.add_text('TA', dxfattribs=dict(insert=(2.2, 1.1), height=.1)).dxf.handle
+        other_cell = model.add_text('107.0', dxfattribs=dict(insert=(4.2, .66), layer='DUCT-TABLE')).dxf.handle
+        doc.saveas(source)
+        proc = self.invoke_preparation()
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        result = json.loads(proc.stdout)
+        label, cell = result['terminal_labels']['TA'], result['schedule_cells']['A']['flow']
+        self.assertEqual(label['reason'], 'terminal_id_repeated')
+        self.assertIn(duplicate, [candidate['handle'] for candidate in label['candidates']])
+        self.assertEqual(cell['reason'], 'multiple_matching_entities')
+        self.assertIn(other_cell, [candidate['handle'] for candidate in cell['candidates']])
+        self.assertEqual(list((self.root / 'prepared-bindings').iterdir()),
+                         [self.root / 'prepared-bindings' / 'binding-review.json'])
+
+    def test_preparation_keeps_schedule_pending_without_row_and_column_evidence(self):
+        self.delivery_fixture()
+        proc = self.invoke_preparation(grid=False)
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertEqual(result['prefilled_handle_count'], 4)
+        self.assertEqual(result['schedule_cells']['A']['dimensions']['reason'], 'schedule_grid_requires_source_evidence')
+        self.assertEqual([row['text'] for row in result['schedule_cells']['A']['section']['candidates']], ['A'])
+
+    def test_preparation_rejects_an_exactly_overlaid_centreline(self):
+        self.delivery_fixture()
+        source = self.root / 'source.dxf'
+        doc = ezdxf.readfile(source)
+        duplicate = doc.modelspace().add_line((1, 1), (0, 0), dxfattribs=dict(layer='duct')).dxf.handle
+        doc.saveas(source)
+        proc = self.invoke_preparation()
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        result = json.loads(proc.stdout)
+        line = result['centrelines']['A']
+        self.assertEqual(line['reason'], 'multiple_matching_entities')
+        self.assertEqual(len(line['candidates']), 2)
+        self.assertIn(duplicate, [candidate['handle'] for candidate in line['candidates']])
+        self.assertNotIn('binding', result)
+
+    def test_preparation_records_source_line_order_for_the_existing_sheet_writer(self):
+        self.delivery_fixture()
+        source = self.root / 'source.dxf'
+        doc = ezdxf.readfile(source)
+        line = doc.modelspace().query('LINE[layer=="duct"]')[0]
+        line.dxf.start, line.dxf.end = line.dxf.end, line.dxf.start
+        doc.saveas(source)
+        proc = self.invoke_preparation()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        binding = json.loads((self.root / 'prepared-bindings' / 'binding.json').read_bytes())
+        self.assertEqual((binding['sections']['A']['from_node'], binding['sections']['A']['to_node']), ('VA', 'R'))
 
     def test_delivery_cli_rejects_stale_airflow_basis_before_native_execution(self):
         self.delivery_fixture()
@@ -113,6 +210,11 @@ class TerminalLayoutRevisionTests(unittest.TestCase):
         doc.saveas(source)
         binding['source_sha256'] = digest(source)
         (self.root / 'binding.json').write_text(json.dumps(binding), encoding='utf-8')
+        prep = self.invoke_preparation()
+        self.assertEqual(prep.returncode, 2, prep.stderr)
+        diagnostics = json.loads(prep.stdout)
+        self.assertIn('unmatched lines at VAV VA', diagnostics['geometry_issue'])
+        self.assertNotIn('binding', diagnostics)
         proc = self.invoke_delivery(sys.executable)
         self.assertEqual(proc.returncode, 2, proc.stderr)
         self.assertIn('flex', proc.stderr)
@@ -121,12 +223,26 @@ class TerminalLayoutRevisionTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('BSA_TEST_AUTOCAD') == '1' and DEFAULT_EXE.is_file(),
                          'requires explicit AutoCAD host')
     def test_delivery_cli_reopens_moved_and_untouched_routes_with_updated_schedule(self):
+        from bsa.duct_sheet_native import run as publish_native
+
         binding = self.delivery_fixture()
         (self.root / 'new.json').write_text(json.dumps(self.new), encoding='utf-8-sig')
         original = self.root / 'source.dxf'
+        baseline_spec = json.loads((self.root / 'native.json').read_bytes())
+        baseline_spec.pop('flow_labels')
+        baseline_spec['source_sha256'] = digest(original)
+        baseline_settings = self.root / 'baseline-settings.json'
+        baseline_settings.write_text(json.dumps(baseline_spec), encoding='utf-8')
+        baseline = self.root / 'baseline'
+        publish_native(original, baseline_settings, baseline, DEFAULT_EXE)
+        shutil.copyfile(baseline / 'reopened' / 'source-export.dxf', original)
         original_sha = digest(original)
-        before = snapshot(ezdxf.readfile(original))
-        proc = self.invoke_delivery()
+        original_doc = ezdxf.readfile(original)
+        self.assertTrue(all(panel.dxf.hasattr('const_width') for panel in original_doc.modelspace().query('LWPOLYLINE')))
+        before = snapshot(original_doc, for_write=True)
+        prep = self.invoke_preparation()
+        self.assertEqual(prep.returncode, 0, prep.stderr)
+        proc = self.invoke_delivery(prepared=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         output = self.root / 'delivery'
         result = json.loads(proc.stdout)
