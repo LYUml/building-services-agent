@@ -2,6 +2,8 @@ import copy
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -33,6 +35,139 @@ class TerminalLayoutRevisionTests(unittest.TestCase):
             (self.root/name).write_text(json.dumps(data))
 
     def execute(self):return run(*(self.root/name for name in ('source.dxf','old.json','new.json','ducts.json','binding.json','settings.json','output')))
+
+    def delivery_fixture(self, *, wrong_flow=False, verify_flow=True):
+        source = self.root / 'source.dxf'
+        doc = ezdxf.readfile(source)
+        model = doc.modelspace()
+        binding_path = self.root / 'binding.json'
+        binding = json.loads(binding_path.read_bytes())
+        project_path = self.root / 'ducts.json'
+        project = json.loads(project_path.read_bytes())
+        chart_layers = ['FLOW', 'DUCT-TABLE']
+        for layer in chart_layers:
+            doc.layers.new(layer)
+        node_positions = {'R': [0, 0, 0]}
+        for index, (sid, entry) in enumerate(binding['sections'].items()):
+            x, y, _ = entry['to_m']
+            node_positions[entry['to_node']] = entry['to_m']
+            line = next(entity for entity in model.query('LINE[layer=="duct"]') if tuple(entity.dxf.end) == (x, y, 0))
+            entry['line_handle'] = line.dxf.handle
+            flow = (200 if wrong_flow else 110) if sid == 'A' else 90
+            model.add_text(f'{flow} L/s', dxfattribs=dict(insert=(.72, y * .52), height=.09, layer='FLOW'))
+            entry['cells'] = []
+            for column, value in enumerate([sid, '100.0', '400 x 300', '0.83', '0.040']):
+                cell = model.add_text(value, dxfattribs=dict(insert=(3.35 + .83 * column, .65 - .23 * index),
+                                                           height=.09, layer='DUCT-TABLE'))
+                entry['cells'].append(dict(handle=cell.dxf.handle, expected_text=value))
+        doc.saveas(source)
+        binding.update(source_sha256=digest(source), basis='Synthetic original duct table and centreline bindings')
+        binding_path.write_text(json.dumps(binding), encoding='utf-8')
+        project.update(basis='Synthetic sizing parameters for development replay',
+                       air=dict(density_kg_m3=1.2, viscosity_Pa_s=1.81e-5, roughness_m=.00009),
+                       sections=[dict(id=sid, width_m=.4, height_m=.3,
+                                      limits=dict(actual_velocity_m_s=4, friction_Pa_m=2, aspect_ratio=3))
+                                 for sid in binding['sections']])
+        project_path.write_text(json.dumps(project), encoding='utf-8')
+        sheet = dict(source='Synthetic terminal delivery fixture', window_drawing_units=[-1, -2, 7, 5],
+                     scale_denominator=50, reference_handle=binding['sections']['A']['line_handle'],
+                     pdf_tolerance_mm=.2, required_window_handles=[self.unrelated],
+                     text_line_clearance=dict(text_handles=[item['handle'] for item in self.settings['labels'].values()],
+                                              line_layers=[self.layers['flex']]))
+        native = dict(layers=[*self.layers.values(), '0', *chart_layers], sheet=sheet)
+        if verify_flow:
+            native['flow_labels'] = dict(
+                source=dict(tree=project['tree'], nodes_m=node_positions, required_section_labels=['A', 'B'],
+                            terminals=[dict(id='TA', maximum_flow_L_s=110), dict(id='TB', maximum_flow_L_s=90)]),
+                binding=dict(centreline_layers=['duct'], label_layers=['FLOW'],
+                             endpoint_tolerance_m=.002, label_tolerance_m=.25))
+        (self.root / 'native.json').write_text(json.dumps(native), encoding='utf-8')
+        return binding
+
+    def invoke_delivery(self, autocad=DEFAULT_EXE):
+        command = [sys.executable, '-m', 'bsa.cli', 'delivery', 'revise-terminal-layout', str(self.root / 'source.dxf')]
+        for flag, file in (('old-allocation', 'old.json'), ('new-allocation', 'new.json'), ('duct-project', 'ducts.json'),
+                           ('binding', 'binding.json'), ('settings', 'settings.json'), ('native-settings', 'native.json'),
+                           ('out', 'delivery')):
+            command.extend(['--' + flag, str(self.root / file)])
+        return subprocess.run([*command, '--autocad', str(autocad)], capture_output=True, text=True,
+                              env={**os.environ, 'BSA_PROJECT_ROOT': str(self.root)}, timeout=180)
+
+    def test_delivery_cli_rejects_stale_airflow_basis_before_native_execution(self):
+        self.delivery_fixture()
+        native_path = self.root / 'native.json'
+        native = json.loads(native_path.read_bytes())
+        for row in native['flow_labels']['source']['terminals']:
+            row['maximum_flow_L_s'] = 100
+        native_path.write_text(json.dumps(native), encoding='utf-8')
+        proc = self.invoke_delivery(sys.executable)
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn('match the revised terminal demands', proc.stderr)
+        self.assertFalse((self.root / 'delivery').exists())
+
+    def test_delivery_cli_rejects_misconnected_flex_before_native_execution(self):
+        binding = self.delivery_fixture(verify_flow=False)
+        source = self.root / 'source.dxf'
+        doc = ezdxf.readfile(source)
+        doc.modelspace().query('LINE[layer=="flex"]')[0].dxf.end = (2, -1)
+        doc.saveas(source)
+        binding['source_sha256'] = digest(source)
+        (self.root / 'binding.json').write_text(json.dumps(binding), encoding='utf-8')
+        proc = self.invoke_delivery(sys.executable)
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn('flex', proc.stderr)
+        self.assertFalse((self.root / 'delivery').exists())
+
+    @unittest.skipUnless(os.environ.get('BSA_TEST_AUTOCAD') == '1' and DEFAULT_EXE.is_file(),
+                         'requires explicit AutoCAD host')
+    def test_delivery_cli_reopens_moved_and_untouched_routes_with_updated_schedule(self):
+        binding = self.delivery_fixture()
+        (self.root / 'new.json').write_text(json.dumps(self.new), encoding='utf-8-sig')
+        original = self.root / 'source.dxf'
+        original_sha = digest(original)
+        before = snapshot(ezdxf.readfile(original))
+        proc = self.invoke_delivery()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        output = self.root / 'delivery'
+        result = json.loads(proc.stdout)
+        self.assertEqual(result, json.loads((output / 'terminal-delivery.json').read_bytes()))
+        self.assertTrue(result['native_reopen_pass'])
+        self.assertEqual(result['airflow_review']['status'], 'pass')
+        self.assertEqual(result['plot_visual_review'], 'pending')
+        self.assertEqual(result['changed_terminal_entity_count'], 3)
+        for artifact in result['artifacts'].values():
+            self.assertEqual(digest(output / artifact['path']), artifact['sha256'])
+        checked = json.loads((output / result['artifacts']['terminal_connections']['path']).read_bytes())
+        changed, unchanged = (group['routes'][0] for group in checked['groups'])
+        self.assertEqual(changed['saved_terminal_endpoint_m'], [3, 1, 0])
+        self.assertEqual(changed['saved_vav_endpoint_m'], [1, 1, 0])
+        self.assertEqual(changed['terminal_endpoint_gap_m'], 0)
+        self.assertEqual(unchanged['saved_terminal_endpoint_m'], [2, -1, 0])
+        self.assertEqual(unchanged['saved_vav_endpoint_m'], [1, -1, 0])
+        revised = snapshot(ezdxf.readfile(output / 'sheet' / 'Supply Air Distribution.dxf'))
+        revision = json.loads((output / 'revision' / 'revision.json').read_bytes())
+        changed_handles = set(revision['changes'][0]['handles'])
+        changed_handles.update(cell['handle'] for section in binding['sections'].values() for cell in section['cells'])
+        self.assertEqual(set(before), set(revised))
+        self.assertTrue(all(before[handle] == revised[handle] for handle in before.keys() - changed_handles))
+        self.assertEqual(digest(original), original_sha)
+        reopened = ezdxf.readfile(output / result['artifacts']['reopened_dxf']['path'])
+        self.assertEqual([entry.dxf.text for entry in reopened.modelspace().query('TEXT[layer=="DUCT-TABLE"]')][1::5],
+                         ['110.0', '90.0'])
+
+    @unittest.skipUnless(os.environ.get('BSA_TEST_AUTOCAD') == '1' and DEFAULT_EXE.is_file(),
+                         'requires explicit AutoCAD host')
+    def test_delivery_cli_blocks_plot_for_unit_total_on_reopened_local_branch(self):
+        self.delivery_fixture(wrong_flow=True)
+        proc = self.invoke_delivery()
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn('unit_total_on_local_section', proc.stderr)
+        output = self.root / 'delivery'
+        self.assertTrue((output / 'native' / 'reopened' / 'source-export.dxf').is_file())
+        report = json.loads((output / 'native' / 'airflow-review.json').read_bytes())
+        self.assertEqual(report['status'], 'fail')
+        self.assertFalse((output / 'native' / 'Supply Air Distribution.pdf').exists())
+        self.assertFalse((output / 'terminal-delivery.json').exists())
 
     def test_saved_geometry_labels_and_routes_follow_new_centres_only(self):
         source=(self.root/'source.dxf').read_bytes();before=snapshot(ezdxf.readfile(self.root/'source.dxf'))

@@ -1,5 +1,81 @@
 # Planar terminal layout revision
 
+Use `bsa delivery revise-terminal-layout` to update a bound supply drawing,
+recalculate its duct schedule, and create a native DWG and scaled PDF in one run.
+
+```powershell
+bsa delivery revise-terminal-layout runs/project/source.dxf `
+  --old-allocation runs/project/old-allocation.json --new-allocation runs/project/new-allocation.json `
+  --duct-project runs/project/ducts.json --binding runs/project/binding.json `
+  --settings runs/project/revision-settings.json --native-settings runs/project/native-settings.json `
+  --out runs/project/terminal-delivery --autocad 'C:/Program Files/Autodesk/AutoCAD 2027/accoreconsole.exe'
+```
+
+This entry accepts an explicitly bound planar single-line DXF. Its rigid
+centrelines and straight flex runs are modelspace LINE, VAV symbols are
+CIRCLE, terminal panels are closed rectangular LWPOLYLINE, and IDs and schedule
+cells are TEXT. For a DWG, retain the original and use `bsa autocad-source run`
+with `--autocad` to independently export the drawing. The intake's saved
+`upstream-input.dxf` can be used as the binding source. A legacy drawing with
+other representations or missing entity bindings needs further preparation.
+
+The first revision run takes seven input paths, plus the new output directory
+and the host's Core Console path.
+
+| Input | Preparation |
+| --- | --- |
+| Source DXF | Start with the saved source drawing or an export of the original DWG. |
+| Original and revised allocation JSON | Supply two calculated allocations. Confirm terminal IDs, revised centres, maximum flows and unchanged load basis. |
+| Duct project JSON | Supply the directed section tree, VAV membership, sizing inputs and limits. |
+| Original sheet binding JSON | Confirm the DXF hash, the centreline handle and directed endpoints for every section, and five existing TEXT cells per section. |
+| Revision settings JSON | Choose four drawing layers, identify one existing ID TEXT handle per terminal, and record the change basis. |
+| Native settings JSON | Select layers and plot window, scale and reference. Add independent airflow source and discovery tolerances when needed. |
+
+For the two-terminal, two-section replay, the source binding therefore covers
+two centreline handles, ten schedule cell handles and two terminal ID handles
+across the two binding files. Existing prepared projects can reuse these
+bindings when their source hash still matches. A fresh user request naming a
+terminal and a move still needs the drawing and engineering inputs above.
+The command generates the replacement sheet binding and inherits the final
+sheet hash for native delivery. Include the four terminal/supply layers and
+the layers of all bound ID labels, schedule cells and generated arrows in the
+native comparison scope. Use a fresh output in `runs` or in the project
+selected by the host through `BSA_PROJECT_ROOT`.
+
+If `flow_labels` is present in the native settings, supply the existing
+independent source and layer-discovery binding from the native duct sheet
+adapter. The source must agree with the revised terminal demands, directed
+tree, group membership and bound section ports. The verifier reads saved
+flow callouts from the native reopen export. Failed or pending airflow checks
+retain their evidence and stop before plotting. Omitting `flow_labels` records
+`not_requested`. The command updates the bound schedule cells, while separate
+flow callouts in the source must already reflect the revised allocation.
+
+On success, `terminal-delivery.json` records file hashes, the reopened
+connection review, the DWG and PDF. A failed run exits 2 and may retain
+intermediate evidence. The receipt leaves actual visual and engineering review
+pending. Use the reopened connection record to verify the opposite flex ends
+and the unchanged branches as well as the moved terminal. The CLI uses the
+existing pinned ezdxf dependency and the specified AutoCAD Core Console. It
+runs save, independent reopen/export, and plot as separate console operations.
+
+The opt-in CLI replay in `tests/test_terminal_layout_revision.py` uses a
+development drawing with two branches. It verifies the moved terminal's flex
+ends and the untouched branch after reopening, checks all 23 entities across
+the declared layers, and reads the updated 110 and 90 L/s schedule cells.
+On AutoCAD 2027 Core Console 26.0.118, the standalone runs took 6.5 seconds
+with airflow review and 6.5 seconds without it. A 200 L/s label on the
+110 L/s branch stopped the run after reopening in 4.4 seconds. A crossed flex
+connection stopped before native work in 0.4 seconds. A Poppler page render
+confirmed legible annotations and schedule cells on the successful sheet.
+The saved synthetic source and output DWGs were both independently reopened.
+Modelspace comparison found 14 identical entities, the three intended terminal
+entity changes and six updated schedule cells. The local record binds both
+DWGs, both reopened exports and the exact output PDF and render by SHA-256.
+The PDF parser reported a duplicate `/PageMode` key.
+
+For geometry-only callers, the lower-level DXF operation remains available.
+
 The adapter reuses pinned ezdxf1.4.5 and existing air_terminal_drawing.inspect,
 air_tree_flow.aggregate and duct_sheet.snapshot. It updates an explicitly bound
 DXF copy;it does not issue live AutoCAD commands or change an open document.

@@ -88,6 +88,118 @@ def run(drawing,old_allocation,new_allocation,duct_project,binding,settings,outp
     return result
 
 
+def publish(drawing, old_allocation, new_allocation, duct_project, binding, settings,
+            native_settings, output, autocad):
+    """Deliver a revised terminal layout and its recalculated native duct sheet."""
+    from . import air_terminal_drawing, duct_flow_labels, duct_schedule, duct_sheet, duct_sheet_native, workspace
+
+    inputs = [Path(path).resolve() for path in
+              (drawing, old_allocation, new_allocation, duct_project, binding, settings, native_settings)]
+    drawing, old_allocation, new_allocation, duct_project, binding, settings, native_settings = inputs
+    output, autocad = Path(output).resolve(), Path(autocad).resolve()
+    if not all(workspace.allowed(path) for path in inputs) or not workspace.intake_output(output):
+        raise ValueError('Explicit selected project inputs and output workspace required')
+    if not autocad.is_file():
+        raise ValueError('Explicit AutoCAD Core Console executable required')
+    if output.exists() or any(output == path or output in path.parents for path in [*inputs, autocad]):
+        raise ValueError('New delivery output separate from all sources required')
+
+    pins = {str(path): digest(path) for path in inputs}
+    config, spec, native = [json.loads(path.read_text(encoding='utf-8-sig'))
+                            for path in (settings, binding, native_settings)]
+    if 'source_sha256' in native:
+        raise ValueError('Native settings inherit the revised sheet drawing hash')
+    if 'flow_labels' in native:
+        check = native['flow_labels']
+        if not isinstance(check, dict) or set(check) != {'source', 'binding'}:
+            raise ValueError('Explicit native airflow source and binding required')
+        source_tree = check['source']['tree']
+        project_tree = json.loads(duct_project.read_text(encoding='utf-8-sig'))['tree']
+        terminals = json.loads(new_allocation.read_text(encoding='utf-8-sig'))['terminals']
+        for tree in (source_tree, project_tree):
+            if not isinstance(tree, dict):
+                raise ValueError('Explicit airflow and schedule trees required')
+        if (source_tree['root'] != project_tree['root']
+                or sorted(source_tree['sections'], key=lambda row: row['id'])
+                != sorted(project_tree['sections'], key=lambda row: row['id'])
+                or {node: set(ids) for node, ids in source_tree['leaf_terminals'].items()}
+                != {node: set(ids) for node, ids in project_tree['leaf_terminals'].items()}
+                or sorted((row['id'], row['maximum_flow_L_s']) for row in check['source']['terminals'])
+                != sorted((row['id'], row['maximum_flow_L_s']) for row in terminals)):
+            raise ValueError('Independent airflow basis must match the revised terminal demands and duct tree')
+        tolerance = check['binding']['endpoint_tolerance_m']
+        if type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0:
+            raise ValueError('Positive finite airflow endpoint tolerance required')
+        nodes = check['source']['nodes_m']
+        for section in spec['sections'].values():
+            for end in ('from', 'to'):
+                if math.dist(duct_flow_labels.point(nodes[section[f'{end}_node']]), section[f'{end}_m']) > tolerance:
+                    raise ValueError('Independent airflow port coordinates differ from the bound duct section endpoints')
+    revision = run(drawing, old_allocation, new_allocation, duct_project, binding, settings,
+                   output / 'revision')
+    revised = output / 'revision' / 'Supply Air Distribution.dxf'
+    if digest(revised) != revision['dxf_sha256']:
+        raise ValueError('Revised drawing changed before schedule handoff')
+    doc = ezdxf.readfile(revised)
+    labels = {row['handle'] for row in config['labels'].values()}
+    cells = {cell['handle'] for section in spec['sections'].values() for cell in section.get('cells', [])}
+    if labels & cells:
+        raise ValueError('Terminal ID labels and schedule cells must bind separate entities')
+    required_layers = set(config['layers'].values()) | {doc.entitydb[handle].dxf.layer for handle in labels}
+    if any(handle not in doc.entitydb for handle in cells):
+        raise ValueError('Missing bound schedule cell in revised drawing')
+    required_layers.update(doc.entitydb[handle].dxf.layer for handle in cells)
+    if 'flow_arrows' in spec:
+        required_layers.add(spec['flow_arrows']['layer'])
+    if not isinstance(native.get('layers'), list) or any(not isinstance(layer, str) for layer in native['layers']):
+        raise ValueError('Explicit native review layers required')
+    missing_layers = required_layers.difference(native['layers'])
+    if missing_layers:
+        raise ValueError(f'Native review must cover terminal, label and schedule layers: {sorted(missing_layers)}')
+
+    schedule = duct_schedule.run(duct_project, output / 'schedule', allocation_path=new_allocation,
+                                 allocation_sha256=pins[str(new_allocation)])
+    if schedule['status'] != 'pass':
+        raise ValueError(f"Revised duct schedule failed: {output / 'schedule' / 'results.json'}")
+    schedule_file = output / 'schedule' / 'results.json'
+    spec.pop('schedule_sha256', None)
+    spec['source_sha256'] = revision['dxf_sha256']
+    sheet_binding = output / 'sheet-binding.json'
+    sheet_binding.write_text(json.dumps(spec, indent=2), encoding='utf-8')
+    schedule_hash = digest(schedule_file)
+    sheet = duct_sheet.run(revised, schedule_file, sheet_binding, output / 'sheet',
+                           inherited_schedule_sha256=schedule_hash)
+    if sheet['inputs'][str(revised)] != revision['dxf_sha256']:
+        raise ValueError('Sheet input differs from verified terminal revision')
+
+    native_output = output / 'native'
+    prepared = output / 'sheet' / 'Supply Air Distribution.dxf'
+    publication = duct_sheet_native.run(prepared, native_settings, native_output, autocad,
+                                        inherited_source_sha256=sheet['dxf_sha256'])
+    reopened = native_output / 'reopened' / 'source-export.dxf'
+    connections_file = output / 'terminal-connections.json'
+    connections = air_terminal_drawing.run(reopened, new_allocation, duct_project, binding,
+                                           connections_file, layers=config['layers'])
+    if (any(digest(Path(path)) != sha for path, sha in pins.items())
+            or digest(reopened) != connections['inputs'][str(reopened)]
+            or digest(schedule_file) != schedule_hash):
+        raise ValueError('Delivery inputs changed during terminal revision')
+
+    products = dict(dwg=native_output / 'Supply Air Distribution.dwg',
+                    pdf=native_output / 'Supply Air Distribution.pdf', reopened_dxf=reopened,
+                    schedule=schedule_file, terminal_connections=connections_file,
+                    native_receipt=native_output / 'native-sheet.json', revision_receipt=output / 'revision' / 'revision.json')
+    result = dict(inputs=pins, artifacts={name: dict(path=path.relative_to(output).as_posix(), sha256=digest(path))
+                                         for name, path in products.items()},
+                  revised_terminal_count=len(revision['changes']), changed_terminal_entity_count=revision['changed_entity_count'],
+                  verified_terminal_count=connections['terminal_count'], native_reopen_pass=publication['native_reopen_pass'],
+                  airflow_review=publication.get('airflow_review', dict(status='not_requested')),
+                  plot_visual_review=publication['plot_visual_review'], design_accepted=False)
+    with (output / 'terminal-delivery.json').open('x', encoding='utf-8') as stream:
+        json.dump(result, stream, indent=2)
+    return result
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('drawing','old_allocation','new_allocation','duct_project','binding','settings'):p.add_argument(name)

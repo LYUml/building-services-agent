@@ -196,6 +196,19 @@ def main():
     archive.add_argument('manifest',type=Path)
     air_terminal_review.add_arguments(commands.add_parser(
         'verify-terminal-connections', help='Check saved terminal connections from a verified native workflow'))
+    revision = commands.add_parser(
+        'revise-terminal-layout', help='Revise terminal positions and deliver a reopened DWG, duct schedule and scaled PDF')
+    revision.add_argument('drawing', type=Path, help='Bound source DXF')
+    for flag, description in (
+            ('old-allocation', 'Original calculated terminal allocation'),
+            ('new-allocation', 'Revised calculated terminal allocation'),
+            ('duct-project', 'Duct sizing inputs and original connected tree'),
+            ('binding', 'Original DXF and schedule cell binding'),
+            ('settings', 'Terminal layers, ID labels and revision basis'),
+            ('native-settings', 'Native review layers, plot settings and optional independent flow labels'),
+            ('out', 'New project output directory'),
+            ('autocad', 'AutoCAD Core Console executable')):
+        revision.add_argument('--' + flag, type=Path, required=True, help=description)
     flow_labels = commands.add_parser('verify-duct-flow-labels', help='Check saved supply duct flow labels')
     for argument in ('drawing', 'source', 'binding'):
         flow_labels.add_argument(argument, type=Path)
@@ -222,6 +235,12 @@ def main():
     s.add_argument('--moosas-deps',type=Path)
     a=parser.parse_args()
     try:
+        if a.command == 'delivery' and a.delivery_command == 'revise-terminal-layout':
+            from .terminal_layout_revision import publish
+            result = publish(a.drawing, a.old_allocation, a.new_allocation, a.duct_project,
+                             a.binding, a.settings, a.native_settings, a.out, a.autocad)
+            print(json.dumps(result, indent=2))
+            return 0
         if a.command=='revit-verify-route-schedule':
             from .revit_route_schedule import run as verify_route_schedule
             print(json.dumps(verify_route_schedule(a.manifest), indent=2))

@@ -202,7 +202,7 @@ def _inspect_files(paths, layers):
     generator = Path(__file__)
     generator_hash = digest(generator)
     pins={str(p):digest(p) for p in paths}
-    data=[json.loads(p.read_text(encoding='utf-8')) for p in paths[1:]]
+    data=[json.loads(p.read_text(encoding='utf-8-sig')) for p in paths[1:]]
     result=inspect(ezdxf.readfile(paths[0]),data[0],data[1]['tree'],data[2],layers)
     if any(digest(Path(p))!=sha for p,sha in pins.items()):raise ValueError('Source changed during inspection')
     if digest(generator) != generator_hash:
