@@ -5,6 +5,11 @@ description: Calculate source-linked air/water networks, fan/pump operating poin
 
 # Network pressure analysis
 
+For residential cold-water sizing from a reviewed Revit Hydro fixture inventory, run
+`bsa hydro-cold-water INVENTORY CONFIG --catalogue CATALOGUE --basis PROJECT_REFERENCE`
+for fixture-weight flow, room branches, storage and meter selection. See
+`docs/water/HYDRO_COLD_WATER.md` for the input fields and static-head limitation.
+
 For native CFD mesh evidence, see docs/simulation/OPENFOAM_IMPORT_PRECISION.md.
 Mesh OK and intermediate added-cell percentages do not prove wall layers.
 Bind actual nSurfaceLayers and patch face counts to source hashes and screen

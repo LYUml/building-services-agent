@@ -43,6 +43,9 @@ section = ["trimesh==5.2.0", "shapely==2.2.0", "ifcopenshell==0.8.5", "numpy==2.
 bsa = "bsa.cli:main"
 bsa-mcp = "bsa.mcp_server:main"
 
+[tool.setuptools.package-data]
+"bsa._water.hydro_vendor" = ["*.json", "LICENSE"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

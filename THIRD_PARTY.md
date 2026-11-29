@@ -394,3 +394,5 @@ The optional `bcf` extra pins IfcOpenShell's `bcf-client` 0.9.0
 IfcOpenShell, NumPy and Requests versions. The adapter invokes the installed
 BCF XML library and does not vendor its source or binaries.
 [Upstream BCF documentation](https://docs.ifcopenshell.org/bcf.html)
+
+The residential cold-water estimator includes the M2/M3/M4 script and fixture catalogue from [Revit Hydro Designer](https://github.com/Thaynabarreiro/revit-hydro-designer/tree/c08b5a0f12e40110e230338fce3e55c6781f302b), copyright 2026 Thayna Barreiro, MIT. See the [original license](src/bsa/_water/hydro_vendor/LICENSE) and [source fingerprints](src/bsa/_water/hydro_vendor/upstream.json).

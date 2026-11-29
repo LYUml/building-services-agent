@@ -1,0 +1,219 @@
+{
+  "classificacao": [
+    {
+      "tipo": "IGNORAR",
+      "regex": "assento|tampa",
+      "motivo": "acessorio da bacia"
+    },
+    {
+      "tipo": "IGNORAR",
+      "regex": "reservatorio|cavalete|hidrometro",
+      "motivo": "infraestrutura, nao e ponto de consumo"
+    },
+    {
+      "tipo": "bacia_caixa",
+      "regex": "bacia sanit|vaso sanit",
+      "_nota": "ANTES da regra que ignora caixa acoplada: a louca do template chama-se 'Bacia Sanitaria com Caixa Acoplada' e seria descartada. A caixa avulsa da arquitetura chama-se 'Caixa Acoplada para Bacia', sem 'bacia sanit', entao continua ignorada."
+    }, 
+    {
+      "tipo": "IGNORAR", 
+      "regex": "caixa acoplada", 
+      "motivo": "faz parte da bacia"
+    }, 
+    {
+      "tipo": "IGNORAR", 
+      "regex": "^box|box ", 
+      "motivo": "vidro do box, nao e ponto de consumo"
+    }, 
+    {
+      "tipo": "IGNORAR", 
+      "regex": "coluna", 
+      "motivo": "pedestal, nao e ponto de consumo"
+    }, 
+    {
+      "tipo": "bacia_caixa", 
+      "regex": "bacia|vaso sanit"
+    }, 
+    {
+      "tipo": "chuveiro_eletrico", 
+      "regex": "chuveiro eletrico|ducha eletrica"
+    }, 
+    {
+      "tipo": "chuveiro", 
+      "regex": "chuveiro|ducha"
+    }, 
+    {
+      "tipo": "tanque", 
+      "regex": "tanque"
+    }, 
+    {
+      "tipo": "maquina_lavar", 
+      "regex": "maquina de lavar|lava roupa|lava louca"
+    }, 
+    {
+      "tipo": "banheira", 
+      "regex": "banheira"
+    }, 
+    {
+      "tipo": "bide", 
+      "regex": "bide"
+    }, 
+    {
+      "tipo": "torneira_jardim", 
+      "regex": "torneira de jardim|jardim"
+    }, 
+    {
+      "tipo": "pia", 
+      "regex": "pia de cozinha|pia "
+    }, 
+    {
+      "tipo": "lavatorio", 
+      "regex": "lavatorio"
+    }, 
+    {
+      "tipo": "REVISAR", 
+      "regex": "torneira|misturador", 
+      "motivo": "torneira solta - depende do ambiente (pia x lavatorio)"
+    }, 
+    {
+      "tipo": "REVISAR", 
+      "regex": "cuba", 
+      "motivo": "cuba pode ser lavatorio ou pia, e pode duplicar com a torneira"
+    }
+  ], 
+  "tipos": {
+    "pia": {
+      "desc": "Pia de cozinha", 
+      "peso": 0.69999999999999996, 
+      "vazao_ls": 0.25, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 5, 
+      "tipo_generico": "PC - Pia de Cozinha", 
+      "esgoto_uhc": 3, 
+      "diam_esgoto_mm": 50
+    }, 
+    "torneira_jardim": {
+      "desc": "Torneira de jardim ou lavagem", 
+      "peso": 0.40000000000000002, 
+      "vazao_ls": 0.20000000000000001, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 5, 
+      "tipo_generico": "TJ - Torneira de Jardim", 
+      "esgoto_uhc": 0, 
+      "diam_esgoto_mm": 0
+    }, 
+    "banheira": {
+      "desc": "Banheira", 
+      "peso": 1.0, 
+      "vazao_ls": 0.29999999999999999, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 10, 
+      "tipo_generico": "BAN - Banheira", 
+      "esgoto_uhc": 2, 
+      "diam_esgoto_mm": 40
+    }, 
+    "tanque": {
+      "desc": "Tanque de lavar roupa", 
+      "peso": 0.69999999999999996, 
+      "vazao_ls": 0.25, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 5, 
+      "tipo_generico": "TQ - Tanquinho", 
+      "esgoto_uhc": 3, 
+      "diam_esgoto_mm": 50
+    }, 
+    "bide": {
+      "desc": "Bide", 
+      "peso": 0.10000000000000001, 
+      "vazao_ls": 0.10000000000000001, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 5, 
+      "tipo_generico": "BIDE - Bide", 
+      "esgoto_uhc": 1, 
+      "diam_esgoto_mm": 40
+    }, 
+    "lavatorio": {
+      "desc": "Lavatorio", 
+      "peso": 0.29999999999999999, 
+      "vazao_ls": 0.14999999999999999, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 5, 
+      "tipo_generico": "LAV - Lavatorio", 
+      "esgoto_uhc": 1, 
+      "diam_esgoto_mm": 40
+    }, 
+    "bacia_valvula": {
+      "desc": "Bacia sanitaria com valvula de descarga", 
+      "peso": 32.0, 
+      "vazao_ls": 1.7000000000000000, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 15, 
+      "tipo_generico": "BSVD - Bacia Sanitaria com Valvula de Descarga", 
+      "esgoto_uhc": 6, 
+      "diam_esgoto_mm": 100
+    }, 
+    "maquina_lavar": {
+      "desc": "Maquina de lavar roupa ou louca", 
+      "peso": 1.0, 
+      "vazao_ls": 0.29999999999999999, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 5, 
+      "tipo_generico": "MLR - Maquina Lavadora de Roupas", 
+      "esgoto_uhc": 3, 
+      "diam_esgoto_mm": 50
+    }, 
+    "chuveiro": {
+      "desc": "Chuveiro ou ducha", 
+      "peso": 0.40000000000000002, 
+      "vazao_ls": 0.20000000000000001, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 10, 
+      "tipo_generico": "DUC - Ducha", 
+      "esgoto_uhc": 2, 
+      "diam_esgoto_mm": 40
+    }, 
+    "chuveiro_eletrico": {
+      "desc": "Chuveiro eletrico", 
+      "peso": 0.10000000000000001, 
+      "vazao_ls": 0.10000000000000001, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 10, 
+      "tipo_generico": "CHE - Chuveiro Eletrico", 
+      "esgoto_uhc": 2, 
+      "diam_esgoto_mm": 40
+    }, 
+    "bacia_caixa": {
+      "desc": "Bacia sanitaria com caixa de descarga", 
+      "peso": 0.29999999999999999, 
+      "vazao_ls": 0.14999999999999999, 
+      "pressao_min_kpa_alternativo": 19.600000000000001, 
+      "pressao_min_kpa": 5, 
+      "tipo_generico": "BSCA - Bacia Sanitaria de Caixa Acoplada", 
+      "esgoto_uhc": 6, 
+      "diam_esgoto_mm": 100
+    }
+  }, 
+  "_criterio_pressao": "norma = usa pressao_min_kpa (minimo normativo) | alternativo = usa pressao_min_kpa_alternativo (2 mca, mais conservador)", 
+  "_classificacao": "Regras aplicadas em ordem, primeira que casar vence. Regex sem acento e minusculo - o reader normaliza o nome antes de comparar.", 
+  "_ambiente": "Usado para desambiguar itens REVISAR pelo nome do ambiente.", 
+  "_validacao": "Vazoes e pesos conferidos contra os tipos de peca do template de referencia. Divergencia registrada: o template adota pressao minima de 2 mca (19,6 kPa) para praticamente todas as pecas, contra os 5-10 kPa minimos da norma. Ver pressao_min_kpa_alternativo e a chave criterio_pressao.", 
+  "norma": "NBR 5626 - metodo dos pesos relativos", 
+  "_unidades": "vazao_ls = L/s | pressao_min_kpa = kPa | tipo_generico = nome do tipo na familia generica do template", 
+  "raio_cluster_mm": 700, 
+  "_cluster": "Familias diferentes a menos de raio_cluster_mm no mesmo nivel sao tratadas como UM unico ponto de consumo (ex.: cuba + torneira + cuba shared = 1 pia). Evita contagem dupla, que superdimensiona a rede.", 
+  "ambiente_para_tipo": [
+    {
+      "tipo": "pia", 
+      "regex": "cozinha|gourmet|copa|churrasq|varanda"
+    }, 
+    {
+      "tipo": "tanque", 
+      "regex": "lavanderia|servico|area de"
+    }, 
+    {
+      "tipo": "lavatorio", 
+      "regex": "banho|banheiro|lavabo|wc|suite|toalete"
+    }
+  ], 
+  "criterio_pressao": "alternativo"
+}

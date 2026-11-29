@@ -91,3 +91,4 @@ docs/evidence/tee-assembly/dimensions-workflow.zip export-ignore
 docs/evidence/tee-assembly/drawing-native.zip export-ignore
 docs/evidence/tee-assembly/full-drawing-workflow.zip export-ignore
 docs/evidence/tee-assembly/selection-delivery.zip export-ignore
+src/bsa/_water/hydro_vendor/* -text -whitespace

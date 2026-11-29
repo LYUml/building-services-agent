@@ -2936,3 +2936,7 @@ compare tool choice, native deliverables and total cost on untouched cases.
 Keep blinded grading material out of candidate generation. Both projects were
 reviewed as design candidates; neither is an installed BSA dependency or an
 executed CAD integration.
+
+### Revit Hydro Designer residential cold-water estimator
+
+BSA executes the unmodified MIT M2/M3/M4 calculation in a temporary project and checks its selections against project inputs. The fixed version, original license and exact blob fingerprints ship with the adapter in `src/bsa/_water/hydro_vendor`. The two-room control exercises the public CLI. Separate controls reproduce and reject undersized tanks, water meters, pipes and room mismatches. See [operating scope and inputs](water/HYDRO_COLD_WATER.md).

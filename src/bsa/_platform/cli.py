@@ -71,6 +71,11 @@ def run(project, out):
 def main():
     parser=argparse.ArgumentParser(description="Building Services Agent engineering tools")
     sub=parser.add_subparsers(dest="command",required=True)
+    hydro = sub.add_parser('hydro-cold-water', help='Estimate residential water demand, tank, meter and pipe sizes')
+    hydro.add_argument('inventory', type=Path)
+    hydro.add_argument('config', type=Path)
+    hydro.add_argument('--catalogue', required=True, type=Path)
+    hydro.add_argument('--basis', required=True, help='Project source for the selected method and inputs')
     from .knowledge.cli import configure as configure_knowledge
     configure_knowledge(sub)
     from .changes.cli import configure as configure_changes
@@ -247,6 +252,10 @@ def main():
     s.add_argument('--moosas-deps',type=Path)
     a=parser.parse_args()
     try:
+        if a.command == 'hydro-cold-water':
+            from .hydro_estimate import estimate
+            print(json.dumps(estimate(a.inventory, a.config, a.catalogue, a.basis), indent=2))
+            return 0
         if a.command == 'delivery' and a.delivery_command == 'approve-terminal-handoff':
             from .terminal_layout_handoff import record_approval
             print(json.dumps(record_approval(a.delivery, a.preparation, a.interpretation, a.reviewer, a.out), indent=2))
