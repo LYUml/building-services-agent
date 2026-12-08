@@ -17,7 +17,8 @@ def digest(path):
 def checkout_git(checkout, *arguments):
     # Inspect the named checkout even if the host inherited another Git worktree or a partial config override.
     env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
-    return subprocess.check_output(["git", "-C", str(checkout), *arguments], env=env, text=True).strip()
+    return subprocess.check_output(["git", "-C", str(checkout), *arguments], env=env, text=True,
+                                   stderr=subprocess.PIPE).strip()
 
 
 def main():

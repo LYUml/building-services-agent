@@ -69,7 +69,9 @@ def recognise(room, directory, upstream, deps):
 def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None):
     from shapely.geometry import Point, Polygon
     upstream=upstream or workspace.ROOT/"tools/moosas-review"
-    deps=deps or workspace.ROOT/"tools/moosas-exchange-deps"
+    if deps is None:
+        installed=workspace.ROOT/"tools/moosas-geometry-deps"
+        deps=installed if installed.is_dir() else workspace.ROOT/"tools/moosas-exchange-deps"
     source, work, family = (read(p) for p in (inventory, brief, mapping))
     out = Path(out).resolve()
     model = Path(model).resolve()

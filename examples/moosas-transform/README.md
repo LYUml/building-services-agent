@@ -1,5 +1,14 @@
 # MOOSAS surface recognition fixtures
 
+For a Windows project running under a different account from the host, run
+`python scripts/prepare_moosas_geometry_deps.py` once in the BSA checkout. It installs
+the two hash-pinned geometry wheels into a fresh directory readable under the host's
+ordinary directory permissions. The linked-floor planner selects this runtime
+automatically. On a shared source checkout where Git refuses an ownership check,
+the probe verifies the geometry module tree, data and licence against the fixed
+upstream revision by content. The public Sales floor returned 22.705465 and
+22.555727 m² inside the restricted Codex workspace.
+
 These original synthetic metre-coordinate GEO inputs exercise pinned
 KLEGB/MOOSAS surface-to-space transformation, rather than building spaces in the
 wrapper. They are software geometry controls, not measured buildings/designs.

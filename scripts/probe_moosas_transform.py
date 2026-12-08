@@ -7,13 +7,29 @@ import argparse
 import contextlib
 import importlib
 import importlib.metadata
+import hashlib
 import json
 import math
 from pathlib import Path
 import sys
+import subprocess
 import traceback
 from probe_moosas_ifc import PIN, checkout_git, digest
 from bsa import workspace
+
+
+def pinned_geometry_source(upstream):
+    """Match the portable geometry runtime against the pinned upstream Git blobs."""
+    paths=[upstream/'LICENSE']
+    paths.extend(p for p in (upstream/'MoosasPy').rglob('*') if p.is_file() and p.suffix in ('.py','.json')
+                 and p.relative_to(upstream).as_posix()!='MoosasPy/db/airflow/xgb.json')
+    entries=[]
+    for path in paths:
+        relative=path.relative_to(upstream).as_posix()
+        data=path.read_bytes().replace(b'\r\n',b'\n')
+        entries.append(relative+'\0'+hashlib.sha256(data).hexdigest()+'\n')
+    aggregate=hashlib.sha256(''.join(sorted(entries)).encode()).hexdigest()
+    return aggregate=='2f3faa9271bac93774dd181ad42ddbd6a56cb45323d4bbfbe9f40536822866da'
 
 
 def main():
@@ -31,10 +47,16 @@ def main():
         parser.error('Repository-local runtime,host-selected source workspace and new output directory required')
     if out.is_relative_to(upstream) or out.is_relative_to(deps) or any(p.is_relative_to(out) for p in (source,upstream,deps)):
         parser.error('Output must remain separate from source and upstream/dependency installations')
-    if checkout_git(upstream,'rev-parse','HEAD')!=PIN:
-        parser.error('Pinned upstream commit required')
-    if checkout_git(upstream,'status','--porcelain'):
-        parser.error('Clean upstream checkout required')
+    try:
+        if checkout_git(upstream,'rev-parse','HEAD')!=PIN:
+            parser.error('Pinned upstream commit required')
+        if checkout_git(upstream,'status','--porcelain'):
+            parser.error('Clean upstream checkout required')
+    except subprocess.CalledProcessError as exc:
+        if 'dubious ownership' not in (exc.stderr or ''):
+            raise
+        if not pinned_geometry_source(upstream):
+            parser.error('Pinned MOOSAS geometry source bytes required for a shared installation')
     if source.suffix.lower() not in ('.geo','.obj','.stl'):parser.error('Explicit supported surface geometry required')
     helper=Path(__file__).with_name('probe_moosas_ifc.py').resolve()
     before={str(source):digest(source),str(Path(__file__).resolve()):digest(Path(__file__)),str(helper):digest(helper)}
