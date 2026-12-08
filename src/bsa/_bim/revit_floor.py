@@ -27,9 +27,14 @@ def graph(model, link, out, *, action="inventory", plan=None):
     out.mkdir(parents=True, exist_ok=False)
     job = dict(action=action, model=str(model), link=str(link), link_sha256=link_digest,
                output=str(out / "native.json"), plan=plan_data)
-    source = Path(__file__).with_name("revit_floor_node.py").read_text(encoding="utf-8")
+    source = native_source()
     output = write_graph(job, source, out / (action + ".dyn"))
     return {"graph": str(output), "native_report": job["output"], "action": action}
+
+
+def native_source():
+    return "\n".join(Path(__file__).with_name(name).read_text(encoding="utf-8")
+                     for name in ("floor_issue_view.py", "revit_floor_node.py"))
 
 
 def write_graph(job, source, output, *, automatic=False):

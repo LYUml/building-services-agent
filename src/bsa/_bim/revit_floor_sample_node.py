@@ -31,6 +31,7 @@ def sample():
         raise RuntimeError("Could not close the saved sample for independent reopening")
     reopened = app.OpenDocumentFile(JOB["model"])
     measured = run_floor(reopened, "inspect")
+    verify_plan_view(measured, plan)
     if reopened.IsModified:
         raise ValueError("Reopened sample has unsaved changes")
     publish_native(os.path.join(root, "reopened.json"), measured)

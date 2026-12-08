@@ -23,7 +23,9 @@ is available if your host opens the graph in manual mode. Keep Setup open until
 the new floor and sheet paths appear in `.bsa/setup-result.json`.
 
 The floor outputs are under `runs/Sales Level 1 …` in the selected project.
-`model/M04_01_2024_001.rvt` is the issued model. Keep the architectural link
+`model/M04_01_2024_001.rvt` opens on an editable 1:50 mechanical plan for the
+two Sales rooms. It shows the linked room names and measured terminal and duct data.
+Keep the architectural link
 beside it. `issue/sheet/Drawing.dwg` and `Drawing.pdf` carry the measured
 sizes and flows. The planning and readback files remain available for review.
 Use `--skip-floor` to install without opening the Autodesk sample, or

@@ -28,10 +28,8 @@ def prepare(target, archive=None):
     job = dict(action="sample", model=str(model), anchor=str(anchor), link=str(link),
                original_sha256=spec["model_sha256"][model.name],
                link_sha256=spec["model_sha256"][link.name], output=str(target / "native.json"))
-    sources = (Path(revit_floor.__file__).with_name(name) for name in
-               ("revit_floor_node.py", "revit_floor_sample_node.py"))
-    graph = revit_floor.write_graph(job, "\n".join(p.read_text(encoding="utf-8") for p in sources),
-                                   target / "Issue floor.dyn", automatic=True)
+    sample = Path(revit_floor.__file__).with_name("revit_floor_sample_node.py").read_text(encoding="utf-8")
+    graph = revit_floor.write_graph(job, revit_floor.native_source() + "\n" + sample, target / "Issue floor.dyn", automatic=True)
     journal = target / "bsa-floor-journal.txt"
     journal.write_text(
         "' BSA native public floor\nDim Jrn\nSet Jrn = CrsJournalScript\n"

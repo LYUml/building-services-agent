@@ -256,6 +256,8 @@ def author(doc, link, plan):
                 instance_type.Activate()
         doc.Regenerate()
         ids = [author_branch(doc,link,r,types,level,system_id) for r in rows]
+        doc.Regenerate()
+        create_plan_view(doc, plan, architecture(link), native_elements(doc))
         if tx.Commit() != DB.TransactionStatus.Committed:
             raise ValueError("Revit did not commit the supply-air branches")
         return ids
@@ -288,6 +290,8 @@ def run_floor(doc=None, action=None, plan=None):
     if action == "author":
         result["created"] = author(doc, links[0], plan if plan is not None else JOB["plan"])
     result["elements"] = native_elements(doc)
+    if action in ("author", "inspect"):
+        result["delivery_view"] = inspect_plan_view(doc)
     return result
 
 
