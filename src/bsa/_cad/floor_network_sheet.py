@@ -13,6 +13,25 @@ def size_text(port):
     return ("D" if port["shape"]=="Round" else "")+sizes
 
 
+def duct_marks(duct, elements):
+    """A shared row can identify a rigid runout and its same-size, same-duty flex."""
+    names=[duct["mark"]]
+    if not duct["mark"]:
+        return names
+    for p in duct["ports"]:
+        for key,peer_id in p["peers"]:
+            other=elements[key]
+            tag=other.get("mark")
+            if other["category"]!="OST_FlexDuctCurves" or not tag:
+                continue
+            peer=next(item for item in other["ports"] if item["id"]==peer_id)
+            if peer["size_mm"]!=p["size_mm"] or abs(duct["flow_l_s"]-other["flow_l_s"])>0.01:
+                continue
+            if "-" in tag and tag.rpartition("-")[0]==duct["mark"].rpartition("-")[0]:
+                names.append(duct["mark"]+" / -"+tag.rpartition("-")[2])
+    return names
+
+
 def recipe(native, checked):
     from shapely.geometry import Point, Polygon
     elements={e["id"]:e for e in native["elements"]}
@@ -95,6 +114,13 @@ def recipe(native, checked):
         vlo,vhi=vav["bounds_mm"]
         rect(vlo[0],vlo[1],vhi[0],vhi[1],"M-EQUIP",vav["uid"])
         label(vlo[0],vhi[1]+105,vav["mark"],115,source=vav["uid"])
+        for p in b["interfaces"]:
+            primary=p["shape"]=="Round"
+            x,y=(b["primary_handoff"]["xyz_mm"] if primary else p["xyz_mm"])[:2]
+            add("circle","M-EQUIP",vav["uid"],center=[x,y],radius=38)
+            dy=85 if primary else -85
+            line((x+38,y),(x+165,y+dy),"M-EQUIP",vav["uid"])
+            label(x+180,y+dy-30,"P" if primary else "S",90,source=vav["uid"])
         for t in terms:
             x,y=t["xyz_mm"][:2]
             lo,hi=t["bounds_mm"]
@@ -107,7 +133,7 @@ def recipe(native, checked):
         main_port=next(p for p in vav["ports"] if p["direction"]=="Out")
         anchor=main_port["xyz_mm"]
         first_x=min(t["xyz_mm"][0] for t in terms)
-        label(first_x+155,anchor[1]+240,size_text(main_port)+"   "+f'{vav["flow_l_s"]:g} L/s',96,source=vav["uid"])
+        label(first_x+155,anchor[1]+240,size_text(main_port)+"   "+f'{b["discharge_l_s"]:g} L/s',96,source=vav["uid"])
         chain=[left,*sorted(t["xyz_mm"][0] for t in terms),right]
         for a,c in zip(chain,chain[1:]):
             dimension((a,high),(c,high),360,src)
@@ -116,7 +142,7 @@ def recipe(native, checked):
         label(left,sy+620,vav["mark"]+"    /    AIRFLOW DIAGRAM    /    NTS",115,source=vav["uid"])
         box=(left+85,sy-125,left+1280,sy+145)
         rect(*box,"M-EQUIP",vav["uid"])
-        label(left+180,sy-40,f'{vav["flow_l_s"]:g} L/s',110,source=vav["uid"])
+        label(left+180,sy-40,f'{b["discharge_l_s"]:g} L/s',110,source=vav["uid"])
         fork=left+1890
         line((box[2],sy),(fork,sy),"M-DUCT",vav["uid"])
         line((fork,sy-260),(fork,sy+260),"M-DUCT",vav["uid"])
@@ -143,7 +169,8 @@ def recipe(native, checked):
         for e in [vav,*[elements[k] for k in b["terminals"]]]:
             p=next((p for p in e["ports"] if p["direction"]=="Out"),e["ports"][0])
             x,yy=e["xyz_mm"][:2]
-            for col,val in zip(cols,(e["mark"],size_text(p),f'{e["flow_l_s"]:g}',f'{x-rmin[0]:.0f}',f'{yy-rmin[1]:.0f}')):
+            flow=b["discharge_l_s"] if e["id"]==b["vav"] else e["flow_l_s"]
+            for col,val in zip(cols,(e["mark"],size_text(p),f'{flow:g}',f'{x-rmin[0]:.0f}',f'{yy-rmin[1]:.0f}')):
                 label(col,y,val,100,source=e["uid"])
             y-=240
         label(rx,y,"* From the inside southwest room corner.",92)
@@ -160,13 +187,14 @@ def recipe(native, checked):
         ip=next(p for p in b["interfaces"] if p["shape"]=="Round")
         label(rx,y,v["mark"]+f'  |  primary inlet {size_text(ip)}, {ip["flow_l_s"]:g} L/s',100);y-=185
         label(rx,y,f'Supply CL {v["xyz_mm"][2]:.0f}  /  ceiling {term["xyz_mm"][2]:.0f} above level',100);y-=280
-    for desc in ("Primary inlets are upstream tie-in points.",
-                 "Rectangular secondary inlets draw plenum air.",
+    for desc in ("P   Primary supply tie-in point.",
+                 "S   Secondary inlet draws plenum air.",
                  "Central plant and balancing are outside this issue."):
         label(rx,y,desc,98);y-=190
     y-=250
     label(rx,y,"DUCT SIZE AND VELOCITY CHECK",138);y-=260
-    for col,title in zip((rx,rx+1590,rx+3250,rx+4410),("DUCT","SIZE (mm)","L/s","m/s")):label(col,y,title,103)
+    duct_columns=(rx,rx+1870,rx+3330,rx+4410)
+    for col,title in zip(duct_columns,("DUCT","SIZE (mm)","L/s","m/s")):label(col,y,title,103)
     y-=125;line((rx,y),(x1-520,y));y-=215
     for b in checked["branches"]:
         for k in b["element_ids"]:
@@ -176,7 +204,7 @@ def recipe(native, checked):
             a=p["size_mm"]
             area=(math.pi*a[0]**2/4 if p["shape"]=="Round" else a[0]*a[1])/1e6
             speed=e["flow_l_s"]/1000/area
-            for col,val in zip((rx,rx+1590,rx+3250,rx+4410),(e["mark"],size_text(p),f'{e["flow_l_s"]:g}',f'{speed:.2f}')):
+            for col,val in zip(duct_columns,(duct_marks(e,elements)[-1],size_text(p),f'{e["flow_l_s"]:g}',f'{speed:.2f}')):
                 label(col,y,val,100,source=e["uid"])
             y-=205
         y-=90
@@ -215,11 +243,71 @@ def run(inventory,reopened,brief,model,out,*,autocad=None):
     if not workspace.intake_output(out):
         raise ValueError("Expected a new project drawing output")
     verified=check(inventory,reopened,brief,model)
-    spec=recipe(read(reopened),verified)
+    native=read(reopened)
+    spec=recipe(native,verified)
     out.mkdir(parents=True,exist_ok=False)
     project=out/"drawing.json"
     write(project,spec)
     drawing=drawing_document.run(project,out/"sheet",autocad=autocad)
     result=dict(model=verified,drawing=drawing,source_readback_sha256=digest(Path(reopened)))
+    if autocad:
+        result["native_sheet_correspondence"]=reconcile(native,verified,spec,out/"sheet/reopened/source-export.dxf")
     write(out/"floor-sheet.json",result)
     return result
+
+
+def reconcile(native,verified,spec,reopened_dxf):
+    """Measure reopened DWG entities with native Revit IDs and independent arithmetic."""
+    from collections import defaultdict
+    from decimal import Decimal
+    import ezdxf
+    from .floor_network_check import require
+
+    indexed={r["id"]:r["source"] for r in spec["entities"]}
+    actual=defaultdict(list)
+    for e in ezdxf.readfile(reopened_dxf).modelspace():
+        if e.has_xdata("BSA_DRAWING"):
+            key=e.get_xdata("BSA_DRAWING")[0].value
+            require(key in indexed,"Unknown native DWG entity identity")
+            actual[indexed[key]].append(e)
+    elements={e["id"]:e for e in native["elements"]}
+    checked=[]
+    for branch in verified["branches"]:
+        room=next(r for r in native["architecture"]["rooms"] if r["number"]==branch["room"])
+        bounds=room["loops_mm"][0]
+        west,south=min(p[0] for p in bounds),min(p[1] for p in bounds)
+        east=max(p[0] for p in bounds)
+        terms=[elements[k] for k in branch["terminals"]]
+        xs=[west,*sorted(t["xyz_mm"][0] for t in terms),east]
+        expected=sorted([b-a for a,b in zip(xs,xs[1:])]+[east-west])
+        dims=sorted(e.get_measurement() for e in actual[room["uid"]] if e.dxftype()=="DIMENSION")
+        require(len(dims)==len(expected) and all(abs(a-b)<0.02 for a,b in zip(dims,expected)),
+                "Native DWG setting-out differs from reopened RVT coordinates")
+        for e in [elements[k] for k in branch["element_ids"]]:
+            tags=[a.dxf.text for a in actual[e["uid"]] if a.dxftype()=="TEXT"]
+            if e["category"] in ("OST_DuctTerminal","OST_MechanicalEquipment"):
+                x,y=e["xyz_mm"][:2]
+                q=branch["discharge_l_s"] if e["id"]==branch["vav"] else e["flow_l_s"]
+                require(all(value in tags for value in (e["mark"],f"{q:g}",f"{x-west:.0f}",f"{y-south:.0f}")),
+                        "Device mark, setting-out or native duty missing in the DWG schedule")
+            if e["category"]!="OST_DuctCurves":continue
+            port=e["ports"][0]
+            dims_mm=port["size_mm"]
+            diameter=port["shape"]=="Round"
+            width=Decimal(str(dims_mm[0]))/1000
+            area=Decimal(str(math.pi))*width**2/4 if diameter else width*Decimal(str(dims_mm[1]))/1000
+            v=Decimal(str(e["flow_l_s"]))/1000/area
+            sizes="D"+f"{dims_mm[0]:.1f}" if diameter else f"{dims_mm[0]:.1f} x {dims_mm[1]:.1f}"
+            require(any(name in tags for name in duct_marks(e,elements))
+                    and all(value in tags for value in (sizes,f'{e["flow_l_s"]:g}',f'{v:.2f}')),
+                    "Duct mark, size, flow or velocity is missing from the reopened DWG")
+            lines=[a for a in actual[e["uid"]] if a.dxftype()=="LINE" and a.dxf.layer=="M-DUCT"]
+            require(len(lines)==2,"Expected two rigid duct sides in the reopened DWG")
+            a,b=lines
+            start,end=a.dxf.start,a.dxf.end
+            measured=(b.dxf.start-start).cross(end-start).magnitude/(end-start).magnitude
+            require(abs(measured-dims_mm[0])<0.02,"DWG duct sides disagree with the native duct width")
+            checked.append(dict(tag=e["mark"],native_id=e["id"],width_mm=round(measured,3),
+                                flow_l_s=e["flow_l_s"],velocity_m_s=float(round(v,2))))
+    return dict(checked_ducts=checked,checked_native_dimensions=4*len(verified["branches"]),
+                source_export_sha256=digest(Path(reopened_dxf)))

@@ -12,8 +12,19 @@ def require(value, message):
         raise ValueError(message)
 
 
+def connected(nodes, first, barrier):
+    seen=set()
+    todo=[first]
+    while todo:
+        key=todo.pop()
+        if key!=barrier and key not in seen:
+            seen.add(key)
+            todo.extend(nodes[key]-seen)
+    return seen
+
+
 def compare(before, after, work):
-    from shapely.geometry import Point, Polygon
+    from shapely.geometry import Point, Polygon, box
     require(before["link_sha256"] == after["link_sha256"], "Architectural link changed")
     require(after["action"]=="inspect" and after.get("model_modified") is False,
             "Read the saved, unmodified working model through the native inspect operation")
@@ -63,45 +74,60 @@ def compare(before, after, work):
         require(len(vavs)==1 and len(terms)==len(duties),f"Wrong device count in room {number}")
         vav=vavs[0]
         require(all(e.get("mark") for e in [vav,*terms]),"Missing editable equipment or terminal mark")
+        for e in [vav,*terms]:
+            lo,hi=e["bounds_mm"]
+            require(poly.buffer(0.5).covers(box(*lo[:2],*hi[:2])),f"Device footprint extends beyond room {number}")
         q=[e["flow_l_s"] for e in terms]
         require(all(abs(a-b)<=0.5 for a,b in zip(sorted(q),sorted(duties))),"Terminal flow differs from the duty schedule")
         outlets=[p for p in vav["ports"] if p["direction"]=="Out"]
-        require(len(outlets)==1 and len(outlets[0]["peers"])==1 and abs(outlets[0]["flow_l_s"]-sum(q))<=0.5
-                and abs(vav["flow_l_s"]-sum(q))<=0.5,"VAV discharge must carry its terminal sum")
-        reached=set()
-        pending=[vav["id"]]
-        while pending:
-            key=pending.pop()
-            if key not in reached:
-                reached.add(key)
-                pending.extend(nodes[key]-reached)
-        require(not reached.intersection(assigned),"The two downstream branches are cross-connected")
-        require({k for k in reached if new[k]["category"]=="OST_DuctTerminal"}=={e["id"] for e in terms},
+        require(len(outlets)==1 and len(outlets[0]["peers"])==1 and abs(outlets[0]["flow_l_s"]-sum(q))<=0.5,
+                "VAV discharge must carry its terminal sum")
+        for param in vav.get("flow_parameters",[]):
+            if param["name"]=="SupplyAirFlow":
+                require(abs(param["value"]*28.316846592-sum(q))<=0.5,"Native supply airflow differs from discharge")
+        discharge=connected(nodes,outlets[0]["peers"][0][0],vav["id"])
+        require({k for k in discharge if new[k]["category"]=="OST_DuctTerminal"}=={e["id"] for e in terms},
                 "Wrong terminal identities on the VAV discharge")
+        interfaces=[p for p in vav["ports"] if p["id"]!=outlets[0]["id"]]
+        require(sorted(p["shape"] for p in interfaces)==["Rectangular","Round"],"Unexpected VAV air interfaces")
+        primary=next(p for p in interfaces if p["shape"]=="Round")
+        secondary=next(p for p in interfaces if p["shape"]=="Rectangular")
+        require(not secondary["peers"] and secondary["direction"]=="In","Expected the secondary plenum opening")
+        require(primary["direction"] in ("In","Bidirectional") and len(primary["peers"])<=1,"Unexpected primary supply interface")
+        inlet=set()
+        handoff=dict(element=vav["id"],port=primary["id"],xyz_mm=primary["xyz_mm"])
+        if primary["peers"]:
+            inlet=connected(nodes,primary["peers"][0][0],vav["id"])
+            require(inlet.isdisjoint(discharge) and all(new[k]["category"] in ("OST_DuctCurves","OST_DuctFitting") for k in inlet),
+                    "Primary tie-in crosses a discharge branch or contains unrelated equipment")
+            ends=[(k,p) for k in inlet for p in new[k]["ports"] if not p["peers"]]
+            require(len(ends)==1,"Primary supply stub requires one open upstream handoff")
+            key,port=ends[0]
+            handoff=dict(element=key,port=port["id"],xyz_mm=port["xyz_mm"])
+        reached=discharge | inlet | {vav["id"]}
+        require(reached.isdisjoint(assigned),"The two branches are cross-connected")
         caps=[]
         for key in reached:
             e=new[key]
             if "endcap" in e.get("family","").lower():
                 caps.append(e["mark"])
-            if key!=vav["id"]:
+            if key in discharge:
                 require(all(p["peers"] for p in e["ports"]),f"Open downstream connector on {key}")
             if e.get("path_mm"):
                 require(all(poly.buffer(0.5).covers(Point(p[:2])) for p in e["path_mm"]),"Duct exits its assigned room")
             if e["category"] in ("OST_FlexDuctCurves","OST_DuctCurves"):
                 require(all(all(n>0 for n in p["size_mm"]) for p in e["ports"]),"Missing native duct dimensions")
-        interfaces=[p for p in vav["ports"] if not p["peers"]]
-        require(sorted((p["direction"],p["shape"]) for p in interfaces)==[("In","Rectangular"),("In","Round")],
-                "Unexpected open VAV interfaces")
         for e in terms:
             linked=e.get("host_face")
             require(linked and linked[0]==after["architecture"]["link_id"],"Diffuser lacks its actual linked ceiling host")
             ceiling=next((c for c in after["architecture"]["ceilings"] if c["id"]==linked[1] and
-                         Polygon([p[:2] for p in c["loops_mm"][0]]).covers(Point(e["xyz_mm"][:2]))),None)
+                         Polygon([p[:2] for p in c["loops_mm"][0]],
+                                 [[p[:2] for p in ring] for ring in c["loops_mm"][1:]]).covers(Point(e["xyz_mm"][:2]))),None)
             require(ceiling and abs(ceiling["loops_mm"][0][0][2]-e["xyz_mm"][2])<=0.5,"Incorrect ceiling support or height")
         assigned.update(reached)
-        issued.append(dict(room=number,area_m2=room["area_m2"],vav=vav["id"],discharge_l_s=vav["flow_l_s"],
+        issued.append(dict(room=number,area_m2=room["area_m2"],vav=vav["id"],discharge_l_s=outlets[0]["flow_l_s"],
                            terminals=[e["id"] for e in sorted(terms,key=lambda r:r["mark"])],
-                           element_ids=sorted(reached),end_caps=caps,interfaces=interfaces))
+                           element_ids=sorted(reached),end_caps=caps,interfaces=interfaces,primary_handoff=handoff))
     require(assigned==set(new),"Unassigned new MEP elements")
     tags=[e["mark"] for e in new.values() if e["mark"]]
     require(max(Counter(tags).values())==1,"Duplicate new element mark")

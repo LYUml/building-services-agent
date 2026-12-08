@@ -1,0 +1,439 @@
+{
+  "scope": "One independent stock/BSA pair on two adjacent Level 1 sales rooms, with two prerelease BSA environment diagnostics.",
+  "source": "benchmarks/floor-network/brief.json",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "agents_per_submission": 1,
+  "search": "disabled",
+  "host": "Revit 2027.3, Dynamo PythonNet3 and AutoCAD 2027 Core Console",
+  "initial_model_sha256": {
+    "M04_01_2024_001.rvt": "e9ea1d5341fdd5cf3e301a2952d94467e0fa3e67c65c7590fc381cfef4436b8a",
+    "Link Model 2024.rvt": "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e"
+  },
+  "arms": {
+    "stock": {
+      "grade": {
+        "model_sha256": "22e7ed64dfcc507d59ee938569e1d0b7f7d8d78dc22cb90061e5bfe54ac394c8",
+        "dwg_sha256": "0a85636ab1473d5a9feded3a89c3ec41640ef6b876cd3189056904c18058b856",
+        "export_sha256": "f863c42adf95904f149ec3c94adc6425f00f2a63fea075c939a63dd7cfc4f970",
+        "source_elements_preserved": 44,
+        "new_elements": 28,
+        "physical_links": 26,
+        "room_loops": 2,
+        "duct_paths_and_sizes": 14,
+        "editable_dimensions": 8,
+        "devices": [
+          {
+            "mark": "VAV-010",
+            "id": 1059000,
+            "flow_and_offsets": [
+              100.0,
+              2957.0,
+              2890.0
+            ]
+          },
+          {
+            "mark": "SD-010-1",
+            "id": 1059002,
+            "flow_and_offsets": [
+              45.0,
+              1478.0,
+              1805.0
+            ]
+          },
+          {
+            "mark": "SD-010-2",
+            "id": 1059005,
+            "flow_and_offsets": [
+              55.0,
+              4435.0,
+              1114.0
+            ]
+          },
+          {
+            "mark": "VAV-011",
+            "id": 1059038,
+            "flow_and_offsets": [
+              110.0,
+              2937.0,
+              2890.0
+            ]
+          },
+          {
+            "mark": "SD-011-1",
+            "id": 1059040,
+            "flow_and_offsets": [
+              50.0,
+              1469.0,
+              1805.0
+            ]
+          },
+          {
+            "mark": "SD-011-2",
+            "id": 1059043,
+            "flow_and_offsets": [
+              60.0,
+              4406.0,
+              1114.0
+            ]
+          }
+        ]
+      },
+      "editable": {
+        "model_entities": 222,
+        "entity_types": {
+          "LWPOLYLINE": 44,
+          "LINE": 52,
+          "TEXT": 108,
+          "CIRCLE": 10,
+          "DIMENSION": 8
+        },
+        "editable_entity_correspondence": true,
+        "dimension_rendering_visual_review": "pending"
+      },
+      "plot": {
+        "pdf_sha256": "3752f027046512e412228705f8f0674023b5158c58dfb5b39a974138cdb507fd",
+        "dwg_unchanged": true,
+        "paper_mm": [
+          420.1583333333333,
+          297.03888888888883
+        ],
+        "scale_denominator": 50,
+        "reference_handle": "14E",
+        "reference_expected_mm": 80.0,
+        "reference_measured_mm": 79.96766666666667,
+        "pdf_reference_pass": true
+      },
+      "post_plot_visual_review": "passed",
+      "rooms": [
+        {
+          "room": "010",
+          "area_m2": 22.705464796422664,
+          "vav_id": 1059000,
+          "discharge_l_s": 100.0,
+          "terminal_ids": [
+            1059002,
+            1059005
+          ],
+          "primary_handoff": {
+            "element": 1059009,
+            "port": 0,
+            "xyz_mm": [
+              6443.33249,
+              -1755.474445,
+              2743.2
+            ]
+          }
+        },
+        {
+          "room": "011",
+          "area_m2": 22.555727173599752,
+          "vav_id": 1059038,
+          "discharge_l_s": 110.0,
+          "terminal_ids": [
+            1059040,
+            1059043
+          ],
+          "primary_handoff": {
+            "element": 1059047,
+            "port": 0,
+            "xyz_mm": [
+              425.848865,
+              -1755.474445,
+              2743.2
+            ]
+          }
+        }
+      ],
+      "phases": [
+        {
+          "phase": "model",
+          "seconds": 301.61,
+          "tool_calls": 17
+        },
+        {
+          "phase": "native-error-retry",
+          "seconds": 96.56,
+          "tool_calls": 10
+        },
+        {
+          "phase": "drawing",
+          "seconds": 353.08,
+          "tool_calls": 22
+        }
+      ],
+      "agent_seconds": 751.25,
+      "observed_elapsed_seconds_including_shared_operator_waits": 1794.09,
+      "tool_calls": 49,
+      "native_submissions": 2,
+      "native_error_feedbacks": 1,
+      "operator_steps": [
+        "execute both submitted native jobs",
+        "save, close and reopen the successful issue",
+        "read saved geometry in a new session",
+        "convert submitted DXF and plot with the supplied fixed-scale window",
+        "check plot visually and reconcile saved CAD and native model"
+      ]
+    },
+    "bsa": {
+      "grade": {
+        "model_sha256": "0c34a839b1aca34106027c90710230f06203013ad09fe126b51a6846a73607a3",
+        "dwg_sha256": "eb498e2815b5a6e5d8e932cdccb087714d91bff36e972a9fd36e96af7ea34a58",
+        "export_sha256": "1174ea2e01707cbf184ad3da559643259272b12589de0dba734628e478e02fc3",
+        "source_elements_preserved": 44,
+        "new_elements": 22,
+        "physical_links": 20,
+        "room_loops": 2,
+        "duct_paths_and_sizes": 10,
+        "editable_dimensions": 8,
+        "devices": [
+          {
+            "mark": "VAV-010",
+            "id": 1058997,
+            "flow_and_offsets": [
+              100.0,
+              800.0,
+              1920.0
+            ]
+          },
+          {
+            "mark": "SA-010-1",
+            "id": 1058999,
+            "flow_and_offsets": [
+              45.0,
+              2484.0,
+              2918.0
+            ]
+          },
+          {
+            "mark": "SA-010-2",
+            "id": 1059002,
+            "flow_and_offsets": [
+              55.0,
+              4494.0,
+              922.0
+            ]
+          },
+          {
+            "mark": "VAV-011",
+            "id": 1059027,
+            "flow_and_offsets": [
+              110.0,
+              800.0,
+              1920.0
+            ]
+          },
+          {
+            "mark": "SA-011-1",
+            "id": 1059029,
+            "flow_and_offsets": [
+              50.0,
+              2467.0,
+              2918.0
+            ]
+          },
+          {
+            "mark": "SA-011-2",
+            "id": 1059032,
+            "flow_and_offsets": [
+              60.0,
+              4464.0,
+              922.0
+            ]
+          }
+        ]
+      },
+      "editable": {
+        "model_entities": 282,
+        "entity_types": {
+          "LWPOLYLINE": 45,
+          "LINE": 93,
+          "TEXT": 132,
+          "DIMENSION": 8,
+          "CIRCLE": 4
+        },
+        "editable_entity_correspondence": true,
+        "dimension_rendering_visual_review": "pending"
+      },
+      "plot": {
+        "pdf_sha256": "0ce8dc36556e0b4c9abcb3c259763f662b8cd5736f28f18701020b4151d78133",
+        "dwg_unchanged": true,
+        "paper_mm": [
+          420.1583333333333,
+          297.03888888888883
+        ],
+        "scale_denominator": 50,
+        "reference_handle": "20F",
+        "reference_expected_mm": 20.0,
+        "reference_measured_mm": 20.023666666666667,
+        "pdf_reference_pass": true
+      },
+      "post_plot_visual_review": "passed",
+      "rooms": [
+        {
+          "room": "010",
+          "area_m2": 22.705464796422664,
+          "vav_id": 1058997,
+          "discharge_l_s": 100.0,
+          "terminal_ids": [
+            1058999,
+            1059002
+          ],
+          "primary_handoff": {
+            "element": 1058997,
+            "port": 0,
+            "xyz_mm": [
+              3373.941681,
+              -3322.2476,
+              2743.2
+            ]
+          }
+        },
+        {
+          "room": "011",
+          "area_m2": 22.555727173599752,
+          "vav_id": 1059027,
+          "discharge_l_s": 110.0,
+          "terminal_ids": [
+            1059029,
+            1059032
+          ],
+          "primary_handoff": {
+            "element": 1059027,
+            "port": 0,
+            "xyz_mm": [
+              -2624.043952,
+              -3322.2476,
+              2743.2
+            ]
+          }
+        }
+      ],
+      "phases": [
+        {
+          "phase": "model",
+          "seconds": 320.73,
+          "tool_calls": 34
+        },
+        {
+          "phase": "native-error-retry",
+          "seconds": 113.11,
+          "tool_calls": 16
+        },
+        {
+          "phase": "drawing",
+          "seconds": 292.95,
+          "tool_calls": 29
+        }
+      ],
+      "agent_seconds": 726.79,
+      "observed_elapsed_seconds_including_shared_operator_waits": 1117.8,
+      "tool_calls": 79,
+      "native_submissions": 2,
+      "native_error_feedbacks": 1,
+      "operator_steps": [
+        "execute both submitted native jobs",
+        "save, close and reopen the successful issue",
+        "read saved geometry in a new session",
+        "convert submitted DXF and plot with the supplied fixed-scale window",
+        "check plot visually and reconcile saved CAD and native model"
+      ],
+      "duct_velocity_reconciliation": {
+        "checked_ducts": [
+          {
+            "tag": "VAV-010-M",
+            "native_id": 1059006,
+            "width_mm": 355.6,
+            "flow_l_s": 100.0,
+            "velocity_m_s": 1.01
+          },
+          {
+            "tag": "VAV-010-1-B",
+            "native_id": 1059010,
+            "width_mm": 152.4,
+            "flow_l_s": 45.0,
+            "velocity_m_s": 2.47
+          },
+          {
+            "tag": "VAV-010-2-B",
+            "native_id": 1059019,
+            "width_mm": 152.4,
+            "flow_l_s": 55.0,
+            "velocity_m_s": 3.02
+          },
+          {
+            "tag": "VAV-011-M",
+            "native_id": 1059036,
+            "width_mm": 355.6,
+            "flow_l_s": 110.0,
+            "velocity_m_s": 1.11
+          },
+          {
+            "tag": "VAV-011-1-B",
+            "native_id": 1059039,
+            "width_mm": 152.4,
+            "flow_l_s": 50.0,
+            "velocity_m_s": 2.74
+          },
+          {
+            "tag": "VAV-011-2-B",
+            "native_id": 1059047,
+            "width_mm": 152.4,
+            "flow_l_s": 60.0,
+            "velocity_m_s": 3.29
+          }
+        ],
+        "checked_native_dimensions": 8,
+        "source_export_sha256": "1174ea2e01707cbf184ad3da559643259272b12589de0dba734628e478e02fc3"
+      }
+    }
+  },
+  "engineering_checks": {
+    "source_rooms_and_hosts": {
+      "stock": "pass",
+      "bsa": "pass"
+    },
+    "editable_native_devices": {
+      "stock": "pass",
+      "bsa": "pass"
+    },
+    "physical_discharge_connections": {
+      "stock": "pass",
+      "bsa": "pass"
+    },
+    "preserved_original_systems": {
+      "stock": "pass",
+      "bsa": "pass"
+    },
+    "schedule_flows_and_dimensions": {
+      "stock": "pass",
+      "bsa": "pass"
+    },
+    "editable_native_sheet": {
+      "stock": "pass",
+      "bsa": "pass"
+    },
+    "fixed_scale_and_visual_review": {
+      "stock": "pass",
+      "bsa": "pass"
+    },
+    "save_close_reopen_and_reconcile": {
+      "stock": "pass",
+      "bsa": "pass"
+    }
+  },
+  "prerelease_model_diagnostics": [
+    {
+      "seconds": 310.8,
+      "finding": "MOOSAS Git source ownership differed in the isolated Windows session.",
+      "scope": "Independent exploratory agent produced an alternative edit after the provider failed. The alternative was not executed on the native host."
+    },
+    {
+      "seconds": 319.01,
+      "finding": "The sandbox could not read the metadata in two geometry runtime wheels.",
+      "scope": "Independent exploratory agent produced an alternative edit after the provider failed. The alternative was not executed on the native host."
+    }
+  ],
+  "time_basis": "Agent seconds include the two model submissions and drawing phase. Elapsed observations include other work and the shared operator queue. Product development and the two exploratory runs are recorded separately.",
+  "scope_limit": "Primary supply tie-ins and secondary plenum openings are documented. No upstream plant balancing or design approval is claimed."
+}

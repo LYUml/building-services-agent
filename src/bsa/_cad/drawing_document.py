@@ -167,9 +167,15 @@ def _record(entity):
     r={'type':k,'layer':entity.dxf.layer}
     for f in ('color','lineweight','linetype','ltscale','invisible'):
         r[f]=plain(getattr(entity.dxf,f))
+    if entity.dxf.hasattr('true_color'):
+        r['color']=('rgb',entity.dxf.true_color)
     if entity.dxf.is_supported('extrusion'):r['extrusion']=plain(entity.dxf.extrusion)
     for f in fields:r[f]=plain(getattr(entity.dxf,f))
-    if k=='TEXT' and (entity.dxf.halign or entity.dxf.valign):r['align_point']=plain(entity.dxf.align_point)
+    if k=='TEXT' and (entity.dxf.halign or entity.dxf.valign):
+        r['align_point']=plain(entity.dxf.align_point)
+        if entity.dxf.halign not in (3,5):
+            # AutoCAD regenerates the unused left-baseline point for justified text.
+            del r['insert']
     if k=='LWPOLYLINE':r.update(points=[[float(c) for c in v] for v in entity.get_points()],closed=entity.closed)
     if k=='DIMENSION':
         r['measurement']=float(entity.get_measurement())
@@ -187,9 +193,11 @@ def audit(source, actual):
 
 def compare_documents(a,b):
     if a.units!=b.units: raise ValueError('Native drawing units changed')
+    def layer_style(layer):
+        appearance=layer.rgb if layer.rgb is not None else abs(layer.dxf.color)
+        return (appearance,layer.is_off(),layer.dxf.flags,layer.dxf.linetype,layer.dxf.lineweight,layer.dxf.plot)
     for layer in a.layers:
-        if layer.dxf.name not in b.layers or any(getattr(layer.dxf,k)!=getattr(b.layers.get(layer.dxf.name).dxf,k)
-                for k in ('color','flags','linetype','lineweight','plot')):
+        if layer.dxf.name not in b.layers or layer_style(layer)!=layer_style(b.layers.get(layer.dxf.name)):
             raise ValueError('Native layer styling or visibility changed')
     for layout in [None]+[x.name for x in a.blocks if not x.is_any_layout and any(e.has_xdata('BSA_DRAWING') for e in x)]:
         x,y=(a.modelspace(),b.modelspace()) if layout is None else (a.blocks[layout],b.blocks[layout])

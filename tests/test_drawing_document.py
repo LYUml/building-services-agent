@@ -20,6 +20,24 @@ class DrawingDocumentTests(unittest.TestCase):
         doc,_=author(self.spec);a=self.root/'source.dxf';b=self.root/'changed.dxf';doc.saveas(a);doc.saveas(b)
         return a,b
 
+    def test_native_true_colour_and_right_aligned_text_keep_effective_style_and_position(self):
+        from bsa.drawing_document import compare_documents
+        def drawing(aci,baseline,anchor=40):
+            doc=ezdxf.new()
+            layer=doc.layers.new("Tags",dxfattribs={"color":aci})
+            layer.rgb=(24,45,62)
+            doc.modelspace().add_text("VAV-010",dxfattribs=dict(layer="Tags",insert=(baseline,10),
+                                       halign=2,align_point=(anchor,10),height=2.5))
+            return doc
+        source=drawing(7,40)
+        self.assertTrue(compare_documents(source,drawing(169,32))["editable_entity_correspondence"])
+        with self.assertRaises(ValueError):
+            compare_documents(source,drawing(169,32,anchor=41))
+        changed=drawing(169,32)
+        changed.layers.get("Tags").rgb=(23,45,62)
+        with self.assertRaises(ValueError):
+            compare_documents(source,changed)
+
     def test_dimensions_preserve_real_measurements_and_unit_scale(self):
         before=copy.deepcopy(self.spec)
         doc,_=author(self.spec)
