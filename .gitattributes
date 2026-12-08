@@ -7,6 +7,9 @@ src/bsa/cfd_native_probe.py text eol=lf
 tests/test_cfd_native_probe.py text eol=lf
 # on every checkout, regardless of the user's core.autocrlf setting.
 examples/** -text whitespace=cr-at-eol
+benchmarks/ifc-openings/brief.md text eol=lf
+benchmarks/ifc-openings/*/source.ifc -text whitespace=cr-at-eol
+benchmarks/ifc-openings/*/requests.csv -text whitespace=cr-at-eol
 # Raw engine evidence may contain meaningful trailing tabs/CRLF; never reformat it.
 docs/evidence/** -text -whitespace
 # Preserve the exact upstream notice bytes copied from the installed package.

@@ -1,0 +1,3 @@
+mark,wall_guid,service_guid,shape,clearance_mm,basis
+BW-01,2e1HJtN3z5F9tZqp_BN_La,3QcG8f6zr6VwVkBAOhYsjd,rectangle,38,"Synthetic coordination brief, clearance per side of the modelled outer body"
+BW-02,2e1HJtN3z5F9tZqp_BN_La,2rENeJ1mXDB9rdmh0$8hMA,circle,22,"Synthetic coordination brief, clearance per side of the modelled outer body"

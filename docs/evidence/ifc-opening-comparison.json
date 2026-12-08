@@ -1,0 +1,442 @@
+{
+  "task": "IFC4 service opening coordination and editable DXF setting out",
+  "frozen": {
+    "cases": {
+      "metre": {
+        "millimetres": false,
+        "rotation": -23,
+        "origin": [
+          -7.4,
+          14.6,
+          2.5
+        ],
+        "length": 6.25,
+        "stations": [
+          2.17,
+          4.68
+        ],
+        "heights": [
+          1.83,
+          2.36
+        ],
+        "sizes": [
+          0.46,
+          0.285,
+          0.152
+        ],
+        "gaps": [
+          35,
+          19
+        ]
+      },
+      "millimetre": {
+        "millimetres": true,
+        "rotation": 57,
+        "origin": [
+          27.63,
+          -15.24,
+          5.6
+        ],
+        "length": 7.15,
+        "stations": [
+          3.416,
+          5.739
+        ],
+        "heights": [
+          2.298,
+          1.607
+        ],
+        "sizes": [
+          0.665,
+          0.428,
+          0.219
+        ],
+        "gaps": [
+          38,
+          22
+        ]
+      }
+    },
+    "inputs": {
+      "metre": {
+        "brief.md": "c580d7e533d20c2e34ac74dc5c87bc444b0fb6058bd30d166c6c9eb9eea10c69",
+        "requests.csv": "69dd4184ae5c3d6fd3f36899de1d58c3be938ec270cb3074bf56b433f6027679",
+        "source.ifc": "7e6ddd7b406f4309ecc8343e32843d10c6fb47701b5ce752a46e36ce1f071cd9"
+      },
+      "millimetre": {
+        "brief.md": "c580d7e533d20c2e34ac74dc5c87bc444b0fb6058bd30d166c6c9eb9eea10c69",
+        "requests.csv": "4f2948def7bc5ff9f721dcedcdc6a9f1558ec816fda74d5007be9efeaad68520",
+        "source.ifc": "7232e7700cbec2f5e8ce7b8cbbb73ba77929e0fa287420dd9923e64ef01013ef"
+      }
+    },
+    "criteria": [
+      "preserve issued inputs",
+      "IFC4 schema and EXPRESS",
+      "retain existing object identities and geometry",
+      "two marked through-openings with correct void hosts and no filling or spatial containment",
+      "actual reopened wall material and reveal geometry at both sides within 0.5 mm",
+      "schedule identities, sizes and setting out within 0.5 mm",
+      "editable DXF in mm",
+      "wall perimeter and existing aperture drawn",
+      "new outlines at size and location, including a CAD circle",
+      "both marks, dimensions or setting-out text visible, and coordination approval limits stated"
+    ],
+    "setting": "same Sol medium; 720 seconds per task; isolated workspaces; same upstream engines",
+    "decision": "Compare delivered engineering criteria first. At equal full scores compare elapsed time and tool calls, including separate installation cost. Two synthetic related cases, descriptive only."
+  },
+  "environment": {
+    "model": "gpt-6.2-sol",
+    "reasoning": "medium",
+    "cli": "codex-cli 0.172.0",
+    "host": "Windows",
+    "timeout_seconds": 720,
+    "upstreams": {
+      "ifcopenshell": "0.8.5",
+      "manifold3d": "3.5.4",
+      "ezdxf": "1.4.5",
+      "numpy": "2.5.4",
+      "pytest": "9.2.0",
+      "matplotlib": "3.11.2",
+      "textalloc": "1.2.4",
+      "pypdf": "7.0.0",
+      "shapely": "2.2.0"
+    },
+    "web_search": "disabled",
+    "sandbox": "workspace-write with the Windows elevated sandbox implementation",
+    "candidate_interface": "Installed BSA wheel, scoped CLI and project authoring skill. Both eligible runs invoked bsa ifc-openings run.",
+    "candidate_wheel_sha256": "3bb76ba41795dbdb76616b995d1529f3f29a36c00b40117e956f0a25e59c2ba1",
+    "project_skill_sha256": "dd49ceed2cd912c4579e67dbb888b51ebdf2d26ebf316c535b23d23ab01bab4e",
+    "installation_seconds": 3.9906871,
+    "installation_scope": "Warm wheel install into a prepared environment. Shared dependencies and wheel build excluded for both arms."
+  },
+  "qualified": [
+    {
+      "case": "metre",
+      "arm": "native",
+      "seconds": 150.83,
+      "calls": 10,
+      "exit": 0,
+      "status": "ended",
+      "usage": {
+        "input_tokens": 236836,
+        "cached_input_tokens": 191744,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6026,
+        "reasoning_output_tokens": 488
+      },
+      "inputs_preserved": true,
+      "checks": {
+        "original_inputs_preserved": true,
+        "schema_and_express": true,
+        "original_objects": true,
+        "semantic_openings": true,
+        "through_cut_sections": true,
+        "setting_out_schedule": true,
+        "editable_mm_dxf": true,
+        "existing_wall_and_aperture_drawn": true,
+        "new_outlines_correct": true,
+        "mark_text_present": true
+      },
+      "max_section_error_mm": 0.00361786174332683,
+      "schema_errors": 0,
+      "artifact_sha256": {
+        "coordinated.ifc": "ee2c3537dba9bdbbcc08949013734362cbbdc14b247be2219fdbf25d57ae4b19",
+        "openings.csv": "e107bc6a86a4c725571ae0184e93476424ed3a232af9faa7d3c48da69f73b87f",
+        "wall_elevation.dxf": "eca86049d56245479a3744a58deccf9bfdabcfad23524857d398e6e154f27d04"
+      }
+    },
+    {
+      "case": "metre",
+      "arm": "bsa",
+      "seconds": 83.69,
+      "calls": 14,
+      "exit": 0,
+      "status": "ended",
+      "usage": {
+        "input_tokens": 378772,
+        "cached_input_tokens": 296960,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1928,
+        "reasoning_output_tokens": 123
+      },
+      "inputs_preserved": true,
+      "checks": {
+        "original_inputs_preserved": true,
+        "schema_and_express": true,
+        "original_objects": true,
+        "semantic_openings": true,
+        "through_cut_sections": true,
+        "setting_out_schedule": true,
+        "editable_mm_dxf": true,
+        "existing_wall_and_aperture_drawn": true,
+        "new_outlines_correct": true,
+        "mark_text_present": true
+      },
+      "max_section_error_mm": 0.00361786174332683,
+      "schema_errors": 0,
+      "artifact_sha256": {
+        "issue/revised.ifc": "d6d3c29b1b8d5ca42a044c6cbfabdb89360485cd8202613132ce83208a5116c2",
+        "issue/openings.csv": "19358905fd078fb8bf2910fc25f78d056831bff571b8fc015593012e36dfc923",
+        "issue/wall-01/Drawing.dxf": "3c61955b1dfb0c41df8ee1450ce6b759f535aba43ac2f77c944be8aa8daf0baa"
+      }
+    },
+    {
+      "case": "millimetre",
+      "arm": "bsa",
+      "seconds": 168.41,
+      "calls": 18,
+      "exit": 0,
+      "status": "ended",
+      "usage": {
+        "input_tokens": 437444,
+        "cached_input_tokens": 406144,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5738,
+        "reasoning_output_tokens": 622
+      },
+      "inputs_preserved": true,
+      "checks": {
+        "original_inputs_preserved": true,
+        "schema_and_express": true,
+        "original_objects": true,
+        "semantic_openings": true,
+        "through_cut_sections": true,
+        "setting_out_schedule": true,
+        "editable_mm_dxf": true,
+        "existing_wall_and_aperture_drawn": true,
+        "new_outlines_correct": true,
+        "mark_text_present": true
+      },
+      "max_section_error_mm": 0.004979736281190949,
+      "schema_errors": 0,
+      "artifact_sha256": {
+        "issue/revised.ifc": "687b6f507d492c7719bf41959770ac64634c02c489d80e9c5981926cb005967e",
+        "issue/openings.csv": "fadca69d90ea1074f37a8de686dc57f1b396911ba1e600b0995833b66e70d079",
+        "issue/wall-01/Drawing.dxf": "14f2b91de9b2df50f30b61b6bbc53c7f2ebde54f096d4f23ba76eb26697867ed"
+      }
+    },
+    {
+      "case": "millimetre",
+      "arm": "native",
+      "seconds": 183.86,
+      "calls": 10,
+      "exit": 0,
+      "status": "ended",
+      "usage": {
+        "input_tokens": 265509,
+        "cached_input_tokens": 235904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 7727,
+        "reasoning_output_tokens": 678
+      },
+      "inputs_preserved": true,
+      "checks": {
+        "original_inputs_preserved": true,
+        "schema_and_express": true,
+        "original_objects": true,
+        "semantic_openings": true,
+        "through_cut_sections": true,
+        "setting_out_schedule": true,
+        "editable_mm_dxf": true,
+        "existing_wall_and_aperture_drawn": true,
+        "new_outlines_correct": true,
+        "mark_text_present": true
+      },
+      "max_section_error_mm": 0.004979736281190949,
+      "schema_errors": 0,
+      "artifact_sha256": {
+        "coordinated.ifc": "cb856ba6c6b20e5c17e8c346e891106e02d0e7e6d5a324dab32056d9db8c2cfc",
+        "openings.csv": "a5dac979f97a2bce1d5b8094f950a090e7c75235edf6a1a90810553ed6dfb0ba",
+        "wall_elevation.dxf": "fef5553c83ec13208a761ef324f57e16f3bc57085e0426feb3436a548a9e802f"
+      }
+    }
+  ],
+  "totals": {
+    "native": {
+      "seconds": 334.69,
+      "calls": 20,
+      "automated_checks": 20
+    },
+    "bsa": {
+      "seconds": 252.1,
+      "calls": 32,
+      "automated_checks": 20
+    }
+  },
+  "observed": {
+    "seconds_saved": 82.59,
+    "percent_faster_elapsed": 24.68,
+    "percent_reduction_including_warm_install": 23.48,
+    "additional_tool_calls": 12
+  },
+  "review": {
+    "drawings": "All four saved DXFs rendered independently. Each shows the existing vent and two labelled new outlines. Native drawings show setting out by the holes. BSA elevations show setting out, size and per-side clearance in the bottom schedule.",
+    "approval_limits": "Each final delivery specifies outstanding wall/structural, installation and site checks.",
+    "scope": "DXF was requested. The BSA millimetre trial also attempted a native plot, which failed in that sandbox. Native DWG/PDF trials on the host are recorded separately."
+  },
+  "pilot": {
+    "reason": "Shared EXPRESS runtime was missing pytest. Both arms retained. The independently reopened outputs passed all automated checks.",
+    "trials": [
+      {
+        "case": "metre",
+        "arm": "native",
+        "seconds": 125.02,
+        "calls": 8,
+        "exit": 0,
+        "status": "ended",
+        "usage": {
+          "input_tokens": 201640,
+          "cached_input_tokens": 187136,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4999,
+          "reasoning_output_tokens": 452
+        },
+        "inputs_preserved": true,
+        "checks": {
+          "original_inputs_preserved": true,
+          "schema_and_express": true,
+          "original_objects": true,
+          "semantic_openings": true,
+          "through_cut_sections": true,
+          "setting_out_schedule": true,
+          "editable_mm_dxf": true,
+          "existing_wall_and_aperture_drawn": true,
+          "new_outlines_correct": true,
+          "mark_text_present": true
+        },
+        "max_section_error_mm": 0.00361786174332683,
+        "schema_errors": 0,
+        "artifact_sha256": {
+          "revised.ifc": "a55af666602bc9e8c5e5f76188b76677ea0c60bc4077267bc3cbdd75c628b949",
+          "openings.csv": "486d519f734d0cc8182439f8dfb8e545df2048015fdc8d7ac87dc65f38102ebd",
+          "Drawing.dxf": "024a57afcb5e848719d5da11ff2461bfa6449a58c0496da1848d61781c58a6c9"
+        }
+      },
+      {
+        "case": "metre",
+        "arm": "bsa",
+        "seconds": 152.89,
+        "calls": 23,
+        "exit": 0,
+        "status": "ended",
+        "usage": {
+          "input_tokens": 675265,
+          "cached_input_tokens": 628736,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3855,
+          "reasoning_output_tokens": 367
+        },
+        "inputs_preserved": true,
+        "checks": {
+          "original_inputs_preserved": true,
+          "schema_and_express": true,
+          "original_objects": true,
+          "semantic_openings": true,
+          "through_cut_sections": true,
+          "setting_out_schedule": true,
+          "editable_mm_dxf": true,
+          "existing_wall_and_aperture_drawn": true,
+          "new_outlines_correct": true,
+          "mark_text_present": true
+        },
+        "max_section_error_mm": 0.00361786174332683,
+        "schema_errors": 0,
+        "artifact_sha256": {
+          "revised.ifc": "289fe5fdc1f1902059b3b990830f998addfa9a94ef6bfbff93b41d20e03dcd33",
+          "openings.csv": "92a0c704de6b2dd685b277a4ec2c604a5b1fdff8a5a508ae7bd56d5df55329d8",
+          "Drawing.dxf": "89b2580cb02941233016054b654da6f3bb70c56e2d4ac55a38e1841ad3fbae16"
+        }
+      },
+      {
+        "case": "millimetre",
+        "arm": "bsa",
+        "seconds": 148.89,
+        "calls": 23,
+        "exit": 0,
+        "status": "ended",
+        "usage": {
+          "input_tokens": 659442,
+          "cached_input_tokens": 627328,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4177,
+          "reasoning_output_tokens": 357
+        },
+        "inputs_preserved": true,
+        "checks": {
+          "original_inputs_preserved": true,
+          "schema_and_express": true,
+          "original_objects": true,
+          "semantic_openings": true,
+          "through_cut_sections": true,
+          "setting_out_schedule": true,
+          "editable_mm_dxf": true,
+          "existing_wall_and_aperture_drawn": true,
+          "new_outlines_correct": true,
+          "mark_text_present": true
+        },
+        "max_section_error_mm": 0.004979736281190949,
+        "schema_errors": 0,
+        "artifact_sha256": {
+          "revised.ifc": "ecb43936a25716f047b4114e9bcc90e2a51779ebc6f5aac42ceb73ebd842ce34",
+          "openings.csv": "ff91aaae6b3487a25ca1afd959d064701f53865d7d1e7c244a90eb991236b757",
+          "Drawing.dxf": "9192e37854aa28af6a9423f2eb5706daf0eeca36637eba4a5a6246db674c71a8"
+        }
+      },
+      {
+        "case": "millimetre",
+        "arm": "native",
+        "seconds": 153.34,
+        "calls": 13,
+        "exit": 0,
+        "status": "ended",
+        "usage": {
+          "input_tokens": 293231,
+          "cached_input_tokens": 277632,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 5970,
+          "reasoning_output_tokens": 433
+        },
+        "inputs_preserved": true,
+        "checks": {
+          "original_inputs_preserved": true,
+          "schema_and_express": true,
+          "original_objects": true,
+          "semantic_openings": true,
+          "through_cut_sections": true,
+          "setting_out_schedule": true,
+          "editable_mm_dxf": true,
+          "existing_wall_and_aperture_drawn": true,
+          "new_outlines_correct": true,
+          "mark_text_present": true
+        },
+        "max_section_error_mm": 0.004979736281190949,
+        "schema_errors": 0,
+        "artifact_sha256": {
+          "revised.ifc": "86de585b2684a09e73ebb96ce28c5af4323ea4f79179ea8244e3209dda610293",
+          "openings.csv": "419194644feb78f21ceccebe25731ec8961cf6233e571494a47cd51796cb08fd",
+          "Drawing.dxf": "42a634b9144e81fbaf31aba97113dd383661240548d9d3f5b66e49f8552594d7"
+        }
+      }
+    ],
+    "totals": {
+      "native": {
+        "seconds": 278.36,
+        "calls": 21,
+        "automated_checks": 20
+      },
+      "bsa": {
+        "seconds": 301.78,
+        "calls": 46,
+        "automated_checks": 20
+      }
+    }
+  },
+  "preflight": {
+    "count": 4,
+    "arm": "native",
+    "tool_calls": 0,
+    "artifacts": 0,
+    "reason": "Shell unavailable in two sandbox configurations on both fixtures, before the matched pair. Counted as infrastructure, excluded from elapsed comparisons."
+  },
+  "limitations": "One qualified run per arm per related synthetic case. Wall time, usage and tool-call differences reflect these sessions. Greater general engineering accuracy and repeatability across models or trades are unmeasured."
+}

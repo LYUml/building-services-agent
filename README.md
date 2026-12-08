@@ -30,7 +30,8 @@ its saved profile with `bsa doctor --mcp-config .codex/config.toml`.
 For service penetrations in a saved IFC4, `bsa ifc-openings` creates an
 editable model revision, CSV schedule and wall elevations. Its verifier
 measures the actual voids and wall-to-service clearances after reopening.
-See [IFC service openings and native sheets](docs/bim/IFC_SERVICE_OPENINGS.md).
+See [IFC service openings and native sheets](docs/bim/IFC_SERVICE_OPENINGS.md)
+and the [paired native Codex comparison](benchmarks/ifc-openings/README.md).
 
 Use the [general drawing workflow](docs/cad/GENERAL_DRAWING_WORKFLOW.md) or
 [drawing contracts](docs/cad/DRAWING_DOCUMENT.md). Native DWG acceptance requires
