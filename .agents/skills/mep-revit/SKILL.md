@@ -5,6 +5,11 @@ description: Develop and validate native Revit MEP adapters, inspect saved pipe 
 
 # Revit MEP integration
 
+Use `bsa coordination revit-terminal connect` for a separately authorised single
+terminal and straight duct in an active standalone project copy. Use `verify`
+after saving and reopening the native issue. Read the working-copy, runtime,
+family, direction and tolerance requirements in docs/workflow/COORDINATION_TOOLS.md.
+
 For existing HVAC floor and placement-plan JSON, run `python -m bsa.cli revit-prepare-hvac-placement --help` using the BSA Python. Check proposed VAV and terminal roles, units and floor outlines before preparing native requests. See adapters/revit/README.md under HVAC placement interchange.
 
 For reviewed plumbing fixtures in direct Revit links, use `python -m bsa.revit_linked_fixtures --help` and docs/bim/REVIT_LINKED_FIXTURES.md. The exported points and their classification basis feed the residential cold-water estimator.

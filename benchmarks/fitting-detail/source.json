@@ -1,0 +1,4 @@
+{
+  "source": "Synthetic fabrication coordination fixture. Declared inside dimensions and section-plane offset in metres.",
+  "cases": [{"id":"TR-12","width_m":0.42,"height_m":0.26,"diameter_m":0.25,"section_offset_m":0.0015,"taper_length_m":0.36,"start_length_m":0.07,"end_length_m":0.06}]
+}

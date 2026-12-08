@@ -1,0 +1,106 @@
+{
+  "task": "Editable round-to-rectangular duct transition, native STEP cross-sections and DXF issue",
+  "model": "gpt-6.2-sol",
+  "reasoning": "medium",
+  "cli": "codex-cli 0.172.0",
+  "host": "Windows",
+  "trials_per_arm": 1,
+  "cadquery": "2.6.1",
+  "ocp": "7.8.1.1.post1",
+  "frozen": {
+    "brief.md": "0f1f9d1873489441b68b54eed34f08c8199893381193f0cb691790d50e38ceda",
+    "source.json": "a5ab6fcfee68d4780e179c2bab025dd0eb20b6ebd9221d5627fdf761a6e12c8b",
+    "criteria.json": "a41d71e85c707574e80b5c215b7f5b5c3517a9fb6d86a82cd762d75082d5b0fd"
+  },
+  "shared_setup": "Same general-purpose and isolated CadQuery engines. Only the BSA arm has the BSA wheel and drawing skill.",
+  "setup": {
+    "wheel_sha256": "A6CD38F5A7FE8697DADC95EB97711F5332E6D7A45FD4EEB121C312B825D172EF",
+    "warm_install_s": 4.168974
+  },
+  "arms": {
+    "native": {
+      "metrics": {
+        "seconds": 267.2,
+        "calls": 25,
+        "status": "ended",
+        "exit": 0,
+        "inputs": {
+          "brief.md": "0f1f9d1873489441b68b54eed34f08c8199893381193f0cb691790d50e38ceda",
+          "source.json": "a5ab6fcfee68d4780e179c2bab025dd0eb20b6ebd9221d5627fdf761a6e12c8b"
+        },
+        "inputs_preserved": true,
+        "usage": {
+          "input_tokens": 484249,
+          "cached_input_tokens": 451584,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 9836,
+          "reasoning_output_tokens": 1795
+        }
+      },
+      "independent_grade": {
+        "checks": {
+          "inputs_preserved": true,
+          "hollow_solid": true,
+          "rectangular_section": true,
+          "circular_section": true,
+          "length_and_taper": true,
+          "editable_mm_dxf": true,
+          "collar_outlines": true,
+          "annotation_values": true,
+          "handoff_review": true
+        },
+        "overall_mm": 490.0,
+        "step_sha256": "aa18ac0b2bd99b0e5ed628ab59433dc46b512f3e38ed913d8084e0c03de43d7f",
+        "dxf_sha256": "0fc83c9a53c1faa01da4637c2e8d4a494c48f44074d68f56f4a473fa54dd1535"
+      },
+      "raw_metrics_sha256": "6a24bd6e9df3ce80710deb5fefb163b4c4940eb935053d4064bbec89075e980e",
+      "grade_sha256": "440ec09a9ab3ad41684a8cc764fc85523d3657d10216ff3709fa026340ffa398"
+    },
+    "bsa": {
+      "metrics": {
+        "seconds": 119.42,
+        "calls": 17,
+        "status": "ended",
+        "exit": 0,
+        "inputs": {
+          "brief.md": "0f1f9d1873489441b68b54eed34f08c8199893381193f0cb691790d50e38ceda",
+          "source.json": "a5ab6fcfee68d4780e179c2bab025dd0eb20b6ebd9221d5627fdf761a6e12c8b"
+        },
+        "inputs_preserved": true,
+        "usage": {
+          "input_tokens": 511548,
+          "cached_input_tokens": 481664,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3198,
+          "reasoning_output_tokens": 159
+        }
+      },
+      "independent_grade": {
+        "checks": {
+          "inputs_preserved": true,
+          "hollow_solid": true,
+          "rectangular_section": true,
+          "circular_section": true,
+          "length_and_taper": true,
+          "editable_mm_dxf": true,
+          "collar_outlines": true,
+          "annotation_values": true,
+          "handoff_review": true
+        },
+        "overall_mm": 490.0,
+        "step_sha256": "c8088ca431c26d35aa8bc1aa1280d59e6cc94778d6d97a402d0b5e303ada492e",
+        "dxf_sha256": "cac9a2e625a1a9bdef66b02b0440031517ec9ec4c64b6928f571fd5efc8d4f07"
+      },
+      "raw_metrics_sha256": "9f1cd42c055e72e404414cf2b526e5aa8e1e9ee3cd27cf5e371f8098dea0fc4b",
+      "grade_sha256": "dae2f7176eac32eb311db5d73ce989a58f304a7828431b9bff7cbcb86696f1a6"
+    }
+  },
+  "reduction_percent": 55.31,
+  "including_warm_bsa_install_reduction_percent": 53.75,
+  "observations": [
+    "Both saved STEP solids and editable DXF sheets passed all nine predeclared checks.",
+    "Native Codex included clearer axial dimension chains and dimension leaders on the original sheet.",
+    "After scoring, BSA added five native dimension objects measured from the saved STEP. The timed wheel predates this improvement.",
+    "The input is a declared synthetic fitting. Local file operations and review were measured, beyond-task design quality and statistical generalisation remain unmeasured."
+  ]
+}

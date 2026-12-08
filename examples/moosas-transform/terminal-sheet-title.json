@@ -1,0 +1,11 @@
+{
+  "source": "Public synthetic room coordination issue. The A4 plot uses a fixed 1:50 scale and model geometry in metres.",
+  "annotation_height_m": 0.12,
+  "title_block": {
+    "project": "Open BIM coordination sample",
+    "title": "Supply air distribution",
+    "drawing_id": "HV-01",
+    "status": "Coordination review",
+    "scale_denominator": 50
+  }
+}

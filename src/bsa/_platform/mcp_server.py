@@ -15,7 +15,7 @@ from .host_runtime import OPTIONS,PATH_ARGUMENTS
 SDK_VERSION='1.30.0'
 
 
-def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_release=None):
+def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_release=None,web_ifc_runtime=None,cadquery_python=None,horizun=None):
     from mcp.server.fastmcp import FastMCP
     from mcp.types import ToolAnnotations,CallToolResult,ImageContent,TextContent
     from pydantic import BaseModel, ConfigDict, Field
@@ -58,6 +58,64 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
 
     read=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False)
     write=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False)
+
+    @server.tool(annotations=read)
+    def bsa_list_coordination_tools()->list[dict[str,str]]:
+        """Discover the BSA CLI, MCP tool and file exchanges for common engineering drawing tasks."""
+        from .coordination_tools import catalogue
+        return catalogue()
+
+    @server.tool(annotations=read)
+    def bsa_list_coordination_providers()->list[dict[str,Any]]:
+        """List the registered engineering providers, upstream identifiers and exchange payloads."""
+        return invoke('bsa.coordination_tools.providers')
+
+    @server.tool(annotations=write)
+    def bsa_run_coordination_provider(request:str,provider:str,out:str)->dict[str,Any]:
+        """Execute a registered provider on a source-bound project request and recheck its saved result."""
+        return invoke('bsa.coordination_tools.run_provider',local(request),provider,local(out),runtime=options.get('module_runtime'),
+                      disabled=provider in options.get('disabled_module_providers',[]))
+
+    @server.tool(annotations=read)
+    def bsa_estimate_residential_water(inventory:str,config:str,catalogue:str,basis:str)->dict[str,Any]:
+        """Calculate residential fixture demand and reconcile candidate tank, meter and pipe sizes with the given basis."""
+        return invoke('bsa.hydro_estimate.estimate',local(inventory),local(config),'upstream' if catalogue=='upstream' else local(catalogue),basis)
+
+    @server.tool(annotations=write)
+    def bsa_recognise_room_boundaries(request:str,out:str)->dict[str,Any]:
+        """Run and reopen a MOOSAS surface/IFC room recognition request with the host's pinned runtime."""
+        runtime=options.get('module_runtime',{})
+        return invoke('bsa.coordination_tools.rooms',local(request),local(out),upstream=runtime.get('upstream'),deps=runtime.get('deps'),
+                      disabled=options.get('disabled_module_providers',[]))
+
+    @server.tool(annotations=write)
+    def bsa_make_fitting_detail(source:str,out:str,native_sheets:bool=False)->dict[str,Any]:
+        """Create a hollow rectangle-to-round fitting, reopen its STEP and draw the measured collar sections."""
+        if native_sheets and not options.get('autocad'):
+            raise ValueError('Configure host AutoCAD for native fitting sheets')
+        return invoke('bsa.fitting_detail.process',local(source),local(out),cadquery_python,autocad=options.get('autocad') if native_sheets else None)
+
+    @server.tool(annotations=read)
+    def bsa_verify_fitting_detail(source:str,out:str)->dict[str,Any]:
+        """Reopen the saved CadQuery STEP and verify the editable collar-section issue against the source."""
+        return invoke('bsa.fitting_detail.process',local(source),local(out),cadquery_python,action='verify')
+
+    @server.tool(annotations=write)
+    def bsa_review_revit_hvac_placement(floor_export:str,placement:str,out:str,tolerance_m:float,model:str|None=None,mapping:str|None=None)->dict[str,Any]:
+        """Review VAV and terminal placement coordinates, floor outlines and optional saved RVT family mapping."""
+        return invoke('bsa.revit_hvac_placement.run',local(floor_export),local(placement),local(out),tolerance_m,
+                      model=local(model) if model else None,mapping=local(mapping) if mapping else None)
+
+    @server.tool(annotations=write)
+    def bsa_connect_revit_terminal(review:str,route:str,model:str,out:str)->dict[str,Any]:
+        """Create a reviewed air terminal and a straight duct on the active project RVT working copy. Re-read both connectors."""
+        return invoke('bsa.revit_terminal_link.run',local(review),local(route),local(model),local(out),horizun)
+
+    @server.tool(annotations=read)
+    def bsa_verify_revit_terminal(review:str,route:str,model:str,out:str,saved_model:str|None=None)->dict[str,Any]:
+        """Read the positioned terminal, duct, sizes and physical connector in the active native issue."""
+        return invoke('bsa.revit_terminal_link.run',local(review),local(route),local(model),local(out),horizun,verify=True,
+                      saved_model=local(saved_model) if saved_model else None)
 
     @server.tool(annotations=read)
     def bsa_verify_revit_route_schedule(manifest:str)->dict[str,Any]:
@@ -225,6 +283,17 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
     def bsa_inspect_ifc_openings(source:str,requests:str,out:str)->dict[str,Any]:
         """Reopen an issued IFC, measure the actual wall cuts and per-side clearance, and verify the schedule and editable elevations."""
         return invoke('bsa.ifc_openings.inspect',local(source),local(requests),local(out))
+
+    @server.tool(annotations=read)
+    def bsa_section_ifc_openings(source:str,requests:str,issue:str,tolerance_mm:float)->dict[str,Any]:
+        """Reopen the saved IFC files with web-ifc and check through-opening contours at three wall depths."""
+        return invoke('bsa.ifc_opening_sections.check',local(source),local(requests),local(issue),
+                      tolerance_mm=tolerance_mm,runtime=web_ifc_runtime)
+
+    @server.tool(annotations=write)
+    def bsa_audit_opening_ids(source:str,requests:str,issue:str,out:str)->dict[str,Any]:
+        """Generate the issued-pair IDS and run IfcTester on the saved opening issue."""
+        return invoke('bsa.ifc_opening_ids.run',local(source),local(requests),local(issue),local(out))
 
     @server.tool(annotations=write)
     def bsa_draw_document(project:str,out:str)->dict[str,Any]:
@@ -519,9 +588,10 @@ def main():
     p.add_argument('--disable-module-provider',action='append',default=[])
     a=p.parse_args();names=('energyplus','autocad','radiance_bin','ifcmcp_python','three_phase_python','graphviz','pdf2plot_python','honeybee_python')
     options={key:getattr(a,key).resolve() for key in names if getattr(a,key) is not None}
-    options.update(disabled_module_providers=a.disable_module_provider,module_runtime={key:value.resolve() for key,value in dict(upstream=a.moosas_upstream,deps=a.moosas_deps).items() if value is not None})
+    options.update(disabled_module_providers=a.disable_module_provider,module_runtime={key:value.resolve() for key,value in dict(upstream=a.moosas_upstream,deps=a.moosas_deps,sources=a.module_sources).items() if value is not None})
     create_server(execute_options=options,pdftoppm=a.pdftoppm.resolve() if a.pdftoppm else None,
                   report_font=a.report_font.resolve() if a.report_font else None,
+                  web_ifc_runtime=a.web_ifc_runtime, cadquery_python=a.cadquery_python, horizun=a.horizun,
                   fds_release=a.fds_release.resolve() if a.fds_release else None).run(transport='stdio')
 
 

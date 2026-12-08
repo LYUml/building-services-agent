@@ -1,0 +1,104 @@
+"""Discover task-level drawing tools and invoke existing model and geometry providers."""
+import json
+from importlib import import_module
+from pathlib import Path
+from pkgutil import iter_modules
+
+from . import workspace
+
+
+def catalogue():
+    rows = [
+        ('wall openings','bsa ifc-openings run','bsa_author_ifc_openings','issued IFC4 + requests CSV','revised IFC4, schedule, dimensioned wall sheets'),
+        ('independent wall sections','bsa ifc-openings sections','bsa_section_ifc_openings','issued IFC4, requests, revised issue and tolerance','web-ifc cross-sections and contour residuals'),
+        ('issued IFC properties','bsa ifc-openings ids','bsa_audit_opening_ids','opening issue and requested properties','buildingSMART IDS and IfcTester audit'),
+        ('IFC property editing and projection','bsa workflow','bsa_execute_workflow','ifc_metadata task with an issued pump property patch','IfcMCP inventory, revised IFC, source-derived pipe elevations'),
+        ('duct fitting details','bsa coordination fitting','bsa_make_fitting_detail','local fitting dimensions, section offset and source','hollow CadQuery STEP/BRep and dimensioned collar elevations'),
+        ('room boundaries','bsa coordination rooms','bsa_recognise_room_boundaries','source-bound surface or IFC room recognition request','MOOSAS polygons in source coordinates, areas and heights'),
+        ('base drawings and coordinated equipment','bsa workflow','bsa_execute_workflow','base_overlay task, selected CAD and devices','layered DXF, optional DWG and fixed-scale PDF'),
+        ('independent DWG inventory','bsa dwg-readback','bsa_read_dwg_inventory','saved DWG and optional reference DXF','ACadSharp entity identities, supported geometry and difference report'),
+        ('sheet layouts, labels and system schematics','bsa drawing run','bsa_draw_document','drawing-layout, drawing-labels or drawing-graph recipe','packed views, allocated callouts or editable topology drawing'),
+        ('airflow annotation','bsa delivery verify-duct-flow-labels','bsa_verify_duct_flow_labels','saved DXF, flow source and layer binding','tag-to-centreline and flow audit'),
+        ('IFC port issues','bsa ifc-port-bcf','bsa_export_ifc_port_bcf','saved IFC and positional tolerance','BCF 3 archive, components and camera views'),
+        ('air terminal placement','bsa revit-prepare-hvac-placement','bsa_review_revit_hvac_placement','floor export, point proposals and optional RVT/type mapping','placement review and model-bound native rehearsal'),
+        ('native Revit air terminal and duct','bsa coordination revit-terminal','bsa_connect_revit_terminal','reviewed working RVT, placement and approved straight duct basis','native family, duct and reciprocal connector readback'),
+        ('native electrical connections','bsa delivery verify-three-phase-contacts','bsa_verify_three_phase_contacts','saved schematic, network and electrical study','bus and circuit contact report'),
+        ('residential water sizing','bsa hydro-cold-water','bsa_estimate_residential_water','reviewed fixture inventory, criteria and catalogue','tank, meter and branch diameters'),
+        ('source network drawings','bsa workflow','bsa_run_tagged_network_delivery','verified network issue and model-linked schedule','native drawing, traceable labels and component schedule'),
+        ('engineering providers','bsa coordination module','bsa_run_coordination_provider','registered provider ID and bsa.module-request/1','source-bound result and reusable artifacts'),
+    ]
+    return [dict(task=t,cli=c,mcp=m,inputs=i,outputs=o) for t,c,m,i,o in rows]
+
+
+def providers():
+    from . import providers as installed
+    rows=[]
+    for info in iter_modules(installed.__path__):
+        provider=import_module('.'+info.name,installed.__name__)
+        if hasattr(provider,'DESCRIPTION') and installed.get_provider(provider.DESCRIPTION['id']) is provider:
+            rows.append(dict(**provider.DESCRIPTION,capability=provider.CAPABILITY,payload=provider.PAYLOAD))
+    return sorted(rows,key=lambda row:row['id'])
+
+
+def run_provider(request,provider,out,*,runtime=None,disabled=False):
+    from . import modules
+    if not workspace.allowed(request) or not workspace.intake_output(out):
+        raise ValueError('Use a source-bound project module request and a fresh project output')
+    result=modules.run(request,provider,out,runtime=runtime,disabled=disabled)
+    modules.verify_result(Path(out)/'result.json')
+    return result
+
+
+def rooms(request, out, *, upstream=None, deps=None, disabled=()):
+    from . import module_contract
+    request = Path(request).resolve()
+    if not workspace.allowed(request) or not workspace.intake_output(out):
+        raise ValueError('Use a project room request and a fresh project output')
+    cap = module_contract.read_json(request)['capability']
+    providers={'spatial.surface-room-recognition':'moosas.surface-room-recognition', 'spatial.ifc-room-recognition':'moosas.ifc-room-recognition'}
+    if cap not in providers:
+        raise ValueError('Expected a supported MOOSAS recognition request')
+    return run_provider(request,providers[cap],out,runtime={'upstream':upstream,'deps':deps},disabled=providers[cap] in disabled)
+
+
+def configure(sub):
+    group = sub.add_parser('coordination',help='Discover and run engineering drawing, room and fitting tools')
+    commands = group.add_subparsers(dest='operation',required=True)
+    commands.add_parser('list',help='List task, CLI, MCP tool and file exchange for each operation')
+    commands.add_parser('providers',help='List the registered engineering providers with their capabilities and payload contracts')
+    module=commands.add_parser('module',help='Run a source-bound request with a selected registered provider and verify its result')
+    module.add_argument('request',type=Path);module.add_argument('--provider',required=True);module.add_argument('--out',type=Path,required=True)
+    for name in ('moosas-upstream','moosas-deps','sources'):module.add_argument('--'+name,type=Path)
+    room = commands.add_parser('rooms',help='Recognise room boundaries using the pinned MOOSAS provider')
+    room.add_argument('request',type=Path);room.add_argument('--out',type=Path,required=True)
+    room.add_argument('--moosas-upstream',type=Path,required=True);room.add_argument('--moosas-deps',type=Path,required=True)
+    fitting=commands.add_parser('fitting',help='Build or reopen a CadQuery fitting and its editable collar sections')
+    fitting.add_argument('action',choices=('run','verify'));fitting.add_argument('source',type=Path)
+    fitting.add_argument('--out',type=Path,required=True);fitting.add_argument('--cadquery-python',type=Path,required=True)
+    fitting.add_argument('--autocad',type=Path,help='Produce and reopen DWG and a fixed-scale PDF')
+    native=commands.add_parser('revit-terminal',help='Place or verify one reviewed native Revit air terminal and its straight duct in a working copy')
+    native.add_argument('action',choices=('connect','verify'))
+    for name in ('review','route','model'):native.add_argument(name,type=Path)
+    native.add_argument('--out',type=Path,required=True);native.add_argument('--horizun',type=Path,required=True)
+    native.add_argument('--saved-model',type=Path,help='Verify a separately saved and opened native RVT revision')
+
+
+def dispatch(args):
+    if args.operation=='list':
+        result=catalogue()
+    elif args.operation=='providers':
+        result=providers()
+    elif args.operation=='module':
+        result=run_provider(args.request,args.provider,args.out,runtime=dict(upstream=args.moosas_upstream,deps=args.moosas_deps,sources=args.sources))
+    elif args.operation=='rooms':
+        result=rooms(args.request,args.out,upstream=args.moosas_upstream,deps=args.moosas_deps)
+    elif args.operation=='revit-terminal':
+        from .revit_terminal_link import run
+        result=run(args.review,args.route,args.model,args.out,args.horizun,verify=args.action=='verify',saved_model=args.saved_model)
+    else:
+        from .fitting_detail import process
+        if args.autocad and args.action!='run':
+            raise ValueError('Use --autocad on fitting creation')
+        result=process(args.source,args.out,args.cadquery_python,action=args.action,autocad=args.autocad)
+    print(json.dumps(result,indent=2))
+    return 2 if args.operation in ('rooms','module') and result['execution']['status']!='completed' else 0

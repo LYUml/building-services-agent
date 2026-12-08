@@ -8,12 +8,19 @@ from .cli import digest
 from .workspace import allowed
 
 
+def check_title_scale(report,sheet):
+    settings=json.loads(Path(report['settings']).read_text(encoding='utf-8-sig'))
+    if 'title_block' in settings and settings['title_block']['scale_denominator']!=sheet['scale_denominator']:
+        raise ValueError('Drawing title scale differs from the fixed native plot scale')
+
+
 def run(source,settings,out,exe):
     source,settings,out,exe=[Path(p).resolve() for p in (source,settings,out,exe)]
     if not all(allowed(p) for p in (source,settings,out)) or source.name!='drawing.json':raise ValueError('Selected verified spatial drawing and settings required')
     before=digest(source);report=drawing.verify(source.parent)
     spec=json.loads(settings.read_text(encoding='utf-8-sig'))
     if set(spec)!={'layers','sheet'} or set(spec['layers'])!={'BSA_ROOM','BSA_TERMINAL_CENTER','BSA_FLOW','BSA_ROOM_LABEL'}:raise ValueError('Exact inherited spatial drawing layers and sheet required')
+    check_title_scale(report,spec['sheet'])
     pins=dict(report['inputs']);pins[str(source)]=before;pins[str(settings)]=digest(settings)
     for module in (drawing,duct_sheet_native,cad_sheet,cad_intake,native_cad):pins[str(Path(module.__file__).resolve())]=digest(Path(module.__file__))
     pins[str(Path(__file__).resolve())]=digest(Path(__file__))
@@ -47,7 +54,8 @@ def verify(folder):
     required=['native-sheet.json','Supply Air Distribution.dwg','Supply Air Distribution.dxf','Supply Air Distribution.pdf','reopened/source-export.dxf']
     if not {str(folder/name) for name in required}<=set(result['outputs']):raise ValueError('Native output inventory incomplete')
     if digest(folder/'Supply Air Distribution.dxf')!=report['dxf_sha256'] or digest(folder/'Supply Air Distribution.pdf')!=native['plot']['pdf_sha256']:raise ValueError('Native source copy or PDF differs')
-    spec=json.loads(settings[0].read_text());checked=duct_sheet_native.compare(original_dxf,folder/'reopened/source-export.dxf',spec['layers'])
+    spec=json.loads(settings[0].read_text());check_title_scale(report,spec['sheet'])
+    checked=duct_sheet_native.compare(original_dxf,folder/'reopened/source-export.dxf',spec['layers'])
     if checked!=native['generated_geometry']:raise ValueError('Native geometry replay differs')
     return result
 

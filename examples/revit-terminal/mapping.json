@@ -1,0 +1,24 @@
+{
+  "model_sha256": "3368fdbbe667c7a69255ccd7e5b638a98111857fc2ae600ff14649036d34e304",
+  "basis": "Signed Horizun exact-type rollback at this point and level, native supply grille and supply duct system on the Autodesk sample copy. Synthetic floor polygon.",
+  "coordinate_frame": "revit_internal_origin",
+  "levels": [
+    {
+      "name": "L1 - Block 43",
+      "id": 30,
+      "elevation_m": 0
+    }
+  ],
+  "types": {
+    "SupplyDiffuser": {
+      "id": 1393958,
+      "family": "Supply Grille - Double Deflection - Curve Face Rectangular Neck",
+      "type": "16x4 Connection 8 Diameter Duct",
+      "placement_type": "RehearsedLevelPoint",
+      "category": "OST_DuctTerminal",
+      "connector_classifications": [
+        "SupplyAir"
+      ]
+    }
+  }
+}

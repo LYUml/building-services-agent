@@ -1,0 +1,8 @@
+{
+  "basis": "Synthetic 1200 mm supply test stub continuing from the family insertion point through its measured connector. Project-selected entities from the active HVAC sample.",
+  "duct_type_id": 139185,
+  "system_type_id": 712041,
+  "length_mm": 1200,
+  "direction": "from_placement_to_connector",
+  "tolerance_mm": 0.5
+}

@@ -36,7 +36,10 @@ def run_case(arm, case, args):
     work = args.out/('coord-issue-'+uuid.uuid4().hex)
     work.mkdir()
     (trial/'work.txt').write_text(work.name, encoding='utf-8')
-    sources = [HERE/'brief.md', HERE/case/'source.ifc', HERE/case/'requests.csv']
+    if args.suite=='fitting':
+        sources = [HERE.parent/'fitting-detail'/n for n in ('brief.md','source.json')]
+    else:
+        sources = [HERE/'brief.md', HERE/case/'source.ifc', HERE/case/'requests.csv']
     for source in sources:
         shutil.copyfile(source, work/source.name)
     if arm == 'bsa':
@@ -62,6 +65,9 @@ def run_case(arm, case, args):
     if arm == 'bsa':
         env['BSA_PROJECT_ROOT'] = str(work)
         cmd += ['-c','shell_environment_policy.set.BSA_PROJECT_ROOT='+json.dumps(str(work))]
+    if args.suite=='fitting':
+        env['CADQUERY_PYTHON']=str(args.cadquery_python)
+        cmd += ['-c','shell_environment_policy.set.CADQUERY_PYTHON='+json.dumps(str(args.cadquery_python))]
     cmd += ['--json','-']
     start = time.monotonic()
     with (trial/'trace.jsonl').open('wb') as trace, (trial/'stderr.log').open('wb') as errors:
@@ -94,12 +100,17 @@ if __name__ == '__main__':
     for option in ('codex','native-python','bsa-python','out'):
         p.add_argument('--'+option, required=True, type=lambda name:Path(name).resolve())
     p.add_argument('--model', default='gpt-6.2-sol')
+    p.add_argument('--suite', choices=('ifc-openings','fitting'), default='ifc-openings')
+    p.add_argument('--cadquery-python', type=lambda name:Path(name).resolve(), help='Shared isolated CadQuery runtime for the fitting comparison')
     args = p.parse_args()
     if args.out.is_relative_to(REPO):
         p.error('Choose a fresh external evaluation directory to isolate the native arm from repository skills')
     engines = environments(args)
+    if args.suite=='fitting' and (args.cadquery_python is None or not args.cadquery_python.is_file()):
+        p.error('The fitting comparison requires the common --cadquery-python interpreter')
     args.out.mkdir(parents=True,exist_ok=False)
     (args.out/'configuration.json').write_text(json.dumps(dict(model=args.model, engines=engines,
         codex=subprocess.check_output([str(args.codex),'--version'],text=True).strip(), prompt=PROMPT),indent=2),encoding='utf-8')
-    for arm, case in [('native','metre'),('bsa','metre'),('bsa','millimetre'),('native','millimetre')]:
+    order = [('native','transition'),('bsa','transition')] if args.suite=='fitting' else [('native','metre'),('bsa','metre'),('bsa','millimetre'),('native','millimetre')]
+    for arm, case in order:
         run_case(arm, case, args)

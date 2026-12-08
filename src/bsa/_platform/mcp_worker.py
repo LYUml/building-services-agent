@@ -22,6 +22,9 @@ def read_source_plan(plan):
 # to initialize the protocol or perform an unrelated read.
 OPERATIONS=frozenset('bsa.'+module+'.'+name for module,names in {
     'ifc_openings':'run inspect',
+    'ifc_opening_sections':'check', 'ifc_opening_ids':'run',
+    'coordination_tools':'rooms providers run_provider', 'hydro_estimate':'estimate', 'fitting_detail':'process',
+    'revit_hvac_placement':'run','revit_terminal_link':'run',
     'project_start':'start', 'engineering_handoff':'template run verify',
     'workflow':'execute', 'workflow_status':'diagnose', 'source_page':'run',
     'visual_transcription':'prepare', 'source_review':'run',

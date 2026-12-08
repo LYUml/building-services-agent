@@ -1,0 +1,5 @@
+{
+  "decision": "Grade saved engineering artifacts first. At full scores compare elapsed time and completed tool calls. One descriptive pair.",
+  "length_tolerance_mm": 0.01,
+  "checks": ["original inputs preserved", "one valid hollow STEP solid with an open bore at both ends", "rectangular clear and outside section 420 x 260 and 423 x 263 mm", "circular clear and outside diameters 250 and 253 mm", "490 mm overall, 70 and 60 mm straight collars with a changing taper", "editable DXF in mm", "two sized native rectangular polylines or closed line chains and two CAD circles", "fitting ID, inner and outer sizes and overall length visible in the DXF", "reopening and outstanding fabrication approvals reported"]
+}

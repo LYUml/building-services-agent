@@ -174,7 +174,7 @@ def rehearse(report, mapping, model_sha256, tolerance):
         raise ValueError('Explicit native type for each proposed role required')
     for role, item in types.items():
         eid = positive_id(item['id'])
-        if (item['category'] != CATEGORIES[role] or item['placement_type'] != 'OneLevelBased' or eid in ids):
+        if (item['category'] != CATEGORIES[role] or item['placement_type'] not in ('OneLevelBased','RehearsedLevelPoint') or eid in ids):
             raise ValueError(f'Unverified, hosted, reused or wrong-category native type for {role}')
         label(item['family'])
         label(item['type'])
@@ -213,6 +213,7 @@ def run(floor_export, placement, output, tolerance_m, *, model=None, mapping=Non
                   native_reopen_pass=False, design_accepted=False)
     if model is not None:
         model_path, mapping_path = paths[2:]
+        result['source_roles'] = {k:str(p) for k,p in zip(('floor','placement','model','mapping'),paths,strict=True)}
         if model_path.suffix.lower() != '.rvt':
             raise ValueError('Native mapping requires a saved RVT')
         from .revit_file_metadata import inspect as inspect_model

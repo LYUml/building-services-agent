@@ -15,7 +15,10 @@ For a DXF issue, verify the saved editable elevation and review its modelspace.
 For requested DWG or plotted sheets, use host AutoCAD and inspect the actual PDF.
 See docs/bim/IFC_SERVICE_OPENINGS.md.
 For an information-delivery audit use the `ids` action with a fresh `--audit-out`.
-For separate geometry-engine verification use the pinned optional web-ifc adapter in that guide.
+For independent geometry verification run `bsa ifc-openings sections` with `--tolerance-mm` on the same issue.
+
+Use `bsa coordination list` to find input formats, outputs and MCP names by drawing task.
+For a rectangular-to-round duct transition, `bsa coordination fitting run source.json --out issue --cadquery-python <host-python>` uses the isolated CadQuery runtime, reopens the STEP and draws both measured collar sections. The `verify` action rechecks the saved issue. For MOOSAS source rooms, use `bsa coordination rooms` with the host upstream/dependency directories or the existing combined room/terminal workflow.
 
 For proposed stepped outside sleeves,see docs/air/STEPPED_CUFF_JOINTS.md. Keep
 nominal material coverage separate from tested sealing/cure/fastener approval.

@@ -100,5 +100,5 @@ licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 ```powershell
 python benchmarks/ifc-openings/buildingsmart_case.py path/to/wall-with-opening-and-window.ifc runs/public-input
 bsa ifc-openings run runs/public-input/source.ifc runs/public-input/requests.csv --out runs/public-issue
-python adapters/web-ifc/check_openings.py runs/public-input/source.ifc runs/public-input/requests.csv runs/public-issue --tolerance-mm 0.5
+bsa ifc-openings sections runs/public-input/source.ifc runs/public-input/requests.csv --out runs/public-issue --tolerance-mm 0.5
 ```

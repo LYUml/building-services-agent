@@ -1,5 +1,12 @@
 # Native Revit adapter (development)
 
+For a reviewed level-based supply or return terminal, use
+`bsa coordination revit-terminal connect` and `verify`. On a standalone
+Snowdon Towers sample copy, native Revit retained the new terminal, straight
+duct and reciprocal connectors after saving, closing and reopening.
+The [coordination guide](../../docs/workflow/COORDINATION_TOOLS.md) contains
+the source fixture, route, trusted bridge configuration and measured result.
+
 A fresh built-in Revit2027.3 test-copy opening now executes, preserving both RVT
 files and39warnings/four unresolved links. Export menu navigation remains blocked
 by the observed UI-control failure, with no IFC produced. This is separate from
@@ -497,6 +504,13 @@ The first PDF SHA-256 is
 The trial covers one editable sample sheet. Construction annotation,
 coordination and engineering delivery acceptance remain separate.
 ## HVAC placement interchange
+
+The [native terminal and straight-duct issue](../../docs/workflow/COORDINATION_TOOLS.md#revit-model-and-connection)
+subsequently exercised the normal BSA entry on the local Autodesk Snowdon HVAC
+sample. A signed-host rollback accepted the supply grille and rejected a hosted
+diffuser without a host. The accepted grille, its duct and reciprocal connector
+references persisted after native Save As, Close and Open. The earlier trial
+below covers the JSON interchange and preparation steps.
 
 Use `bsa revit-prepare-hvac-placement` to review the pair of JSON exports
 from [HVAC-AI-Autoconnec at its audited commit](https://github.com/SurajCCtech/HVAC-AI-Autoconnec/commit/7ece1f83fb8e3de0dde3bfb565f825edca978a3f).

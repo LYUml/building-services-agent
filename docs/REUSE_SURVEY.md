@@ -1,3 +1,11 @@
+## Composing the researched drawing and engineering tools
+
+The [engineering task catalogue and replay guide](workflow/COORDINATION_TOOLS.md)
+maps wall voids, fitting manufacture geometry, room recognition, sheet production,
+quantity annotation, property edits, coordination issues and native Revit authoring
+to the installed CLI and MCP entries. It includes links to source pins, measured
+saved-file outputs and two independently graded comparisons with native Codex.
+
 ## BIM tool selection for service opening coordination
 
 Earlier investigations covered general drawing engines, specialist Revit tools,

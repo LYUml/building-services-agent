@@ -10,10 +10,9 @@ import importlib.metadata
 import json
 import math
 from pathlib import Path
-import subprocess
 import sys
 import traceback
-from probe_moosas_ifc import PIN, digest
+from probe_moosas_ifc import PIN, checkout_git, digest
 from bsa import workspace
 
 
@@ -32,9 +31,9 @@ def main():
         parser.error('Repository-local runtime,host-selected source workspace and new output directory required')
     if out.is_relative_to(upstream) or out.is_relative_to(deps) or any(p.is_relative_to(out) for p in (source,upstream,deps)):
         parser.error('Output must remain separate from source and upstream/dependency installations')
-    if subprocess.check_output(['git','-C',str(upstream),'rev-parse','HEAD'],text=True).strip()!=PIN:
+    if checkout_git(upstream,'rev-parse','HEAD')!=PIN:
         parser.error('Pinned upstream commit required')
-    if subprocess.check_output(['git','-C',str(upstream),'status','--porcelain'],text=True).strip():
+    if checkout_git(upstream,'status','--porcelain'):
         parser.error('Clean upstream checkout required')
     if source.suffix.lower() not in ('.geo','.obj','.stl'):parser.error('Explicit supported surface geometry required')
     helper=Path(__file__).with_name('probe_moosas_ifc.py').resolve()

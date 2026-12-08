@@ -1,0 +1,22 @@
+{
+  "layers": [
+    "BSA_ROOM",
+    "BSA_TERMINAL_CENTER",
+    "BSA_FLOW",
+    "BSA_ROOM_LABEL"
+  ],
+  "sheet": {
+    "paper": "A4",
+    "source": "Public L-shaped room. A4 1:50 coordination sheet, first saved room edge used as a physical reference.",
+    "window_drawing_units": [
+      -1.0,
+      -2.0,
+      11.0,
+      6.0
+    ],
+    "scale_denominator": 50,
+    "reference_handle": "33",
+    "reference_segment_index": 0,
+    "pdf_tolerance_mm": 0.2
+  }
+}

@@ -406,6 +406,15 @@ Existing pypdf7.0.0 and document-reader notices/pins continue to apply.
 Course, regulatory and manufacturer originals remain separate source material;
 indexing does not grant redistribution rights. Private source/index artifacts
 are excluded from public snapshots. See docs/workflow/KNOWLEDGE.md.
+## Native Revit terminal authoring
+
+The native air-terminal adapter calls the separately installed, signed
+Horizun Revit MCP 4.0.1 at commit `f0384484ea994c93e16dddf9e023dc18b76cbc67`
+(Apache-2.0). Autodesk provided the Snowdon Towers HVAC sample used on the
+licensed native host. The repository contains the synthetic test positions and
+type mapping. The Revit model, bridge binaries and host journals stay local.
+[Pinned Horizun source and license](https://github.com/HorizunGroup/horizun-revit-mcp/tree/f0384484ea994c93e16dddf9e023dc18b76cbc67)
+
 ## BCF coordination archives
 
 The optional `bcf` extra pins IfcOpenShell's `bcf-client` 0.9.0

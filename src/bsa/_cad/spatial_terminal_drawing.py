@@ -14,7 +14,7 @@ from .modules import verify_result
 
 
 def expected(report,producer,settings):
-    if set(settings)!={'annotation_height_m','source'} or not isinstance(settings['source'],str) or not settings['source'].strip():raise ValueError('Explicit sourced annotation settings required')
+    if set(settings)-{'title_block'}!={'annotation_height_m','source'} or not isinstance(settings['source'],str) or not settings['source'].strip():raise ValueError('Explicit sourced annotation settings required')
     height=settings['annotation_height_m']
     if type(height) not in (int,float) or not math.isfinite(height) or not .001<=height<=1:raise ValueError('Annotation height must be .001 to1 metre')
     rows=[];flow_labels=[]
@@ -40,6 +40,20 @@ def expected(report,producer,settings):
         rows.append(dict(kind='TEXT',layer='BSA_ROOM_LABEL',text=text,point=[x,y-height*(4+index*2),0.],height=height))
     for index,text in enumerate(flow_labels):
         rows.append(dict(kind='TEXT',layer='BSA_FLOW',text=text,point=[x,y-height*(12+index*2),0.],height=height))
+    if 'title_block' in settings:
+        block=settings['title_block']
+        fields=('project','title','drawing_id','status')
+        if (not isinstance(block,dict) or set(block)!={*fields,'scale_denominator'}
+                or any(not isinstance(block[name],str) or not block[name].strip() or not block[name].isprintable() for name in fields)
+                or type(block['scale_denominator']) is not int or block['scale_denominator']<1):
+            raise ValueError('A sheet title requires project, drawing title, identifier, issue status and positive scale denominator')
+        lines=[block['project'],block['title'],f"{block['drawing_id']}  |  1:{block['scale_denominator']}  |  Model units: m  |  {block['status']}"]
+        bottom=max(p[1] for r in boundaries for p in r['points'])+3*height
+        top=bottom+7*height
+        right=x+(max(map(len,lines))+4)*height
+        rows.append(dict(kind='LWPOLYLINE',layer='BSA_ROOM_LABEL',points=[[x,bottom],[right,bottom],[right,top],[x,top]],closed=True))
+        for index,line in enumerate(lines):
+            rows.append(dict(kind='TEXT',layer='BSA_ROOM_LABEL',text=line,point=[x+height,top-(2+2*index)*height,0.],height=height))
     return rows
 
 

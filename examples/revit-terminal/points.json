@@ -1,0 +1,21 @@
+{
+  "ProjectName": "Snowdon isolated coordination exercise",
+  "Floors": [
+    {
+      "FloorName": "L1 - Block 43",
+      "SupplyDiffusers": [
+        {
+          "X": 62.33595800524934,
+          "Y": 49.21259842519685,
+          "Z": 9.186351706036746,
+          "ComponentType": "SupplyDiffuser",
+          "FloorName": "L1 - Block 43",
+          "FloorElevation": 0,
+          "Notes": "Synthetic test location in an explicit coordination-only rectangle."
+        }
+      ],
+      "ReturnDiffusers": [],
+      "VAVUnits": []
+    }
+  ]
+}

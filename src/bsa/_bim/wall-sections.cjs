@@ -1,7 +1,9 @@
 // Read-only bridge to That Open's IFC parser, Boolean mesher and plane-section API.
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const IFC = require('web-ifc');
+const {createRequire} = require('node:module');
+const {resolve} = require('node:path');
+const IFC = createRequire(resolve(process.argv[4], 'package.json'))('web-ifc');
 
 function ids(api, model, type, inherited = false) {
     const items = api.GetLineIDsWithType(model, type, inherited);

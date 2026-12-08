@@ -5,6 +5,11 @@ description: Orchestrate building services assignments from a brief and source d
 
 # building-services-design
 
+Use `bsa coordination list` to find the task, project inputs, CLI and MCP entry.
+Use `bsa coordination providers` for the installed analysis and exchange providers.
+The [coordination guide](../../../docs/workflow/COORDINATION_TOOLS.md) includes
+source-backed examples, native file checks and the supported scope of each task.
+
 For a supply-duct plan or revision, trace flow from the source to each specified
 outlet before placing airflow labels. Split the run at each takeoff. For a
 single-source tree with specified terminal duties and no other flow paths,

@@ -1,0 +1,53 @@
+# BIM and CAD coordination tools
+
+`bsa coordination list` shows each task's CLI, MCP tool, input files and output. `bsa coordination providers` discovers the 17 installed provider adapters from the Python package and checks their identities against BSA's existing registry. The MCP equivalents are `bsa_list_coordination_tools` and `bsa_list_coordination_providers`. Results carry source identities and can be passed to the next operation.
+
+| Engineering task | Formal entry and upstream | Observed issue or drawing |
+| --- | --- | --- |
+| Wall penetration and setting out | `bsa ifc-openings run`, `verify`, `sections`, `ids`. IfcOpenShell, Manifold3D, web-ifc, IfcTester, textalloc and ezdxf | On the buildingSMART wall/window, a separately issued 160 mm pipe at 20 mm per-side clearance produced a 200 mm opening. Three independent sections and seven information requirements passed. The saved DWG reopened, with the original window and new mark legible on the plot. |
+| Rectangular-to-round fittings | `bsa coordination fitting run` and `verify`. Pinned isolated CadQuery/OCP, ezdxf and optional AutoCAD | T-01's hollow STEP was reopened and sectioned. The inlet measured 460 × 290 mm and outlet Ø315 mm. The native detail carries internal and external sections, an editable inlet dimension and a 55 + 380 + 65 mm axial chain. |
+| Room outlines and terminal airflow | `bsa coordination rooms` for a source-bound MOOSAS GEO/IFC request. `bsa workflow` composes recognition, room area, calculation, allocation and the terminal drawing | A 14 m², 3 m high concave room retained its outline and terminal identity. The reopened HV-01 sheet shows R1-T1 and 179.2 / 71.7 L/s. Its editable project, title, scale, unit and issue status agree with the 1:50 plot. The 100 mm reference measured 99.99 mm. The lighting check passed and the project design review remains open. |
+| Electrical CAD overlay | `bsa workflow`, `base_overlay`. Existing CAD source reader and ezdxf with optional AutoCAD | The issued L-shaped base, original symbol and text were retained. Three fixtures and marks were added on separate layers. The six-metre reference measured 119.97 mm at 1:50. |
+| Independent DWG inventory | `bsa dwg-readback` and `bsa_read_dwg_inventory`. Locked ACadSharp worker | On the final fitting sheet ACadSharp matched all 22 DXF handles, compared geometry for 17 entities and matched five dimension identities. AutoCAD separately reopened and plotted the dimensions. |
+| Systems, sheet packing and annotation | `bsa drawing run` / `inspect` for `drawing-graph`, `drawing-layout`, `drawing-labels`. Graphviz, rectpack and textalloc | Three separate editable native sheets were reopened. The graph preserves the source-to-load edge, the packed sheet shows plan, detail and system views, and the label sheet keeps SD-01, SD-02 and SD-03 distinct. |
+| IFC metadata and pipe elevation | `bsa workflow` with `ifc_metadata`, inventory, projection and native drawing | Official isolated IfcMCP revised the property set. Both inventories passed. The X/Z riser drawing identifies RISE-LOW and RISE-HIGH, each with 32 mm ID, 40 mm OD and 2.5 m measured length. |
+| Locating IFC coordination defects | `bsa ifc-port-bcf` and `ifc-port-bcf-verify`. IfcOpenShell BCF 3 | A controlled saved IFC with displaced connections produced two issues. The reopened BCF retained the affected components and viewpoint, and the IFC review continued to report the failed connections. |
+| Native Revit air terminals | `bsa revit-prepare-hvac-placement`, then `bsa coordination revit-terminal connect` and `verify`. HVAC-AI-Autoconnec interchange, Shapely and signed Horizun 4.0.1 | On a standalone Autodesk Snowdon Towers HVAC copy, one supply terminal and its 1,200 mm rectangular duct retained matching 406.4 × 101.6 mm cross sections and reciprocal connector references after native save, close and reopen. |
+| Professional analyses | `bsa coordination module` runs any registered provider and verifies its saved result. `bsa hydro-cold-water` also has a direct MCP entry | All 17 providers executed through the shared CLI using source-bound controls. These cover design inputs, electrical and lighting power, airflow allocation and friction, EPANET hydraulics, regulatory checks, IFC authoring and spatial exchange. The room case shows a calculated duty on a native sheet. The residential fixture case yielded 0.30 L/s and a 750 L selected tank on its declared basis. |
+
+The [reopened delivery record](../evidence/coordination-tools.json) contains measured values, artifact hashes and review scope. The [historical reuse survey](../REUSE_SURVEY.md) records prior tools, trials and host limitations. [Wall benchmark](../../benchmarks/ifc-openings/README.md) · [Fitting benchmark](../../benchmarks/fitting-detail/README.md)
+
+## Run a project task
+
+Use a source checkout and the optional engines for the task. Set `BSA_PROJECT_ROOT` to an existing project directory for external work. Install the pinned CadQuery environment from `adapters/cadquery/requirements.lock` in a separate interpreter. Install web-ifc with `npm ci --prefix adapters/web-ifc --ignore-scripts --no-audit`. For a deployed BSA wheel, `--web-ifc-runtime` identifies the host directory containing that npm installation.
+
+```powershell
+bsa coordination fitting run benchmarks/fitting-detail/source.json --out runs/fitting-issue --cadquery-python C:/envs/cadquery/Scripts/python.exe
+bsa coordination fitting verify benchmarks/fitting-detail/source.json --out runs/fitting-issue --cadquery-python C:/envs/cadquery/Scripts/python.exe
+bsa coordination rooms examples/moosas-transform/l-shaped-room.request.json --moosas-upstream tools/moosas-review --moosas-deps tools/moosas-exchange-deps --out runs/room-issue
+bsa coordination module examples/modular/water-graph.json --provider wntr.epanet-steady --out runs/water-issue
+bsa ifc-openings sections source.ifc requests.csv --out issued-openings --tolerance-mm 0.5
+```
+
+Add `--autocad <accoreconsole.exe>` to fitting creation for DWG and fixed-scale PDF. At MCP server startup, the host may configure `--cadquery-python`, `--web-ifc-runtime`, `--moosas-upstream`, `--moosas-deps`, `--module-sources` and `--horizun`. The connected client supplies project paths. After modifying a running server's code or configuration, its next startup loads the new tools.
+
+For an end-to-end room example, use `examples/moosas-transform/build_workflow.py --help` with the issued room, terminal allocation, drawing and native settings. The [HV-01 drawing settings](../../examples/moosas-transform/terminal-sheet-title.json) supply its title block. The native adapter compares its stated scale with the plot settings and measures a known line on the PDF. Source-pinned regulation checks require the matching published source. The other replayable sheet inputs are `examples/base-overlay/plan.json`, `examples/drawing-graph.json`, `examples/drawing-layout.json`, `examples/drawing-labels.json` and `examples/ifcmcp-drawing-plan.json`.
+
+```powershell
+python examples/moosas-transform/build_workflow.py --out runs/hv01-input --sources C:/host/regulatory-sources --air-balance --terminal-allocation --drawing-settings examples/moosas-transform/terminal-sheet-title.json --native-settings examples/moosas-transform/terminal-native-sheet.json
+bsa workflow runs/hv01-input/plan.json --out runs/hv01 --moosas-upstream tools/moosas-review --moosas-deps tools/moosas-exchange-deps --autocad "C:/Program Files/Autodesk/AutoCAD 2027/accoreconsole.exe"
+```
+
+## Revit model and connection
+
+Use a standalone Revit 2027 working copy, an explicitly mapped family, the reviewed points file and a project duct route. The native connection scope is one supply or return terminal with a single round or rectangular HVAC port and one straight duct. The duct type, system type, length and direction come from the route JSON. An explicit unit vector uses internal-origin XYZ. `from_placement_to_connector` continues the direction from the insertion point to the measured port. The type and level are rehearsed inside a rolled-back transaction before authoring. The bridge is the installed signed binary pinned to commit `f0384484ea994c93e16dddf9e023dc18b76cbc67`.
+
+The [four Snowdon test inputs](../../examples/revit-terminal) specify the synthetic floor, proposed point, family mapping and duct route. Copy Autodesk's locally licensed `Snowdon Towers Sample HVAC.rvt` into a fresh project workspace as `working.rvt`. The mapping expects source SHA-256 `3368fdbbe667c7a69255ccd7e5b638a98111857fc2ae600ff14649036d34e304`. Open that copy in native Revit and use the input files below. For another model, issue its own floor, types, level and route against its original hash.
+
+```powershell
+bsa revit-prepare-hvac-placement floor.json points.json --model working.rvt --mapping mapping.json --tolerance-m 0.0005 --out placement.json
+bsa coordination revit-terminal connect placement.json duct-route.json working.rvt --out native-issue --horizun C:/host/horizun-mcp.exe
+bsa coordination revit-terminal verify placement.json duct-route.json working.rvt --out native-issue --horizun C:/host/horizun-mcp.exe --saved-model reopened-copy.rvt
+```
+
+`connect` records the created element IDs and uses idempotency keys for resumable native transactions. It checks the active document before each write and verifies both directions of the physical connector relationship and the free end. Save with Revit's native Save or Save As. To check persistence, close the saved model and reopen the issued RVT or a byte-identical read-only copy, then use `verify` against that active model. The sample trial used Revit's normal Save As and Open and retained the host's `safe_write` bridge profile. Host journal and live captures stay in local runs. The sample's five unloaded links, synthetic floor rectangle, short open stub and outstanding full-system coordination are explicit. Hosted family placement, automatically routing multiple terminals to a VAV, fabrication and statutory approval require additional project evidence.

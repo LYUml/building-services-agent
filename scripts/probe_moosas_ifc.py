@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +12,12 @@ PIN = "dbf4eb6ed955a1ba9d5052ed0e1d4a9f3411a66c"
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def checkout_git(checkout, *arguments):
+    # Inspect the named checkout even if the host inherited another Git worktree or a partial config override.
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
+    return subprocess.check_output(["git", "-C", str(checkout), *arguments], env=env, text=True).strip()
 
 
 def main():
@@ -23,8 +30,8 @@ def main():
     checkout, source, output = args.upstream.resolve(), args.ifc.resolve(), args.out.resolve()
     if not all(path.is_relative_to(root) for path in (checkout, source, output)) or output.exists():
         parser.error("Use repository-local inputs and a new output file")
-    head = subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD"], text=True).strip()
-    changes = subprocess.check_output(["git", "-C", str(checkout), "status", "--porcelain", "--untracked-files=normal"], text=True).strip()
+    head = checkout_git(checkout, "rev-parse", "HEAD")
+    changes = checkout_git(checkout, "status", "--porcelain", "--untracked-files=normal")
     if head != PIN or changes:
         parser.error("Expected exact clean pinned upstream checkout")
     before = digest(source)

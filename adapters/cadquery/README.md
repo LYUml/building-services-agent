@@ -5,7 +5,12 @@ Tested Windows Python3.12 runtime:CadQuery2.6.1 and cadquery-ocp7.8.1.1.post1.
 or environment are committed. CadQuery/OCP bindings are Apache-2.0; linked OCCT
 has LGPL-2.1 with the OCCT exception. Notices are in THIRD_PARTY.md.
 
-The worker is standalone local CAD generation, not a new MCP/workflow producer.
+`bsa coordination fitting run` and `verify` now call this isolated worker and
+measure the saved STEP to produce editable collar details. The MCP tools are
+`bsa_make_fitting_detail` and `bsa_verify_fitting_detail`. Set the host's
+`--cadquery-python` for both. See the [accepted measurements and scope](../../docs/workflow/COORDINATION_TOOLS.md).
+
+For the standalone geometry worker:
 Use an isolated environment and expose this repository's src through PYTHONPATH.
 Set BSA_PROJECT_ROOT explicitly for external coursework paths; input JSON cannot
 choose a workspace. Example command from the repository:

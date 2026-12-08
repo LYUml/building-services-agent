@@ -1,0 +1,515 @@
+{
+  "date": "2026-12-08",
+  "scope": "Reusable engineering coordination, geometry and saved-file checks. The synthetic project inputs establish test conditions. Project design approval is outstanding.",
+  "catalogue": {
+    "real_stdio_calls": [
+      "bsa_list_coordination_tools",
+      "bsa_list_coordination_providers",
+      "bsa_section_ifc_openings",
+      "bsa_audit_opening_ids",
+      "bsa_recognise_room_boundaries",
+      "bsa_run_coordination_provider",
+      "bsa_make_fitting_detail",
+      "bsa_verify_fitting_detail",
+      "bsa_estimate_residential_water",
+      "bsa_review_revit_hvac_placement",
+      "bsa_verify_revit_terminal",
+      "bsa_read_dwg_inventory"
+    ],
+    "catalogue_routes": 17,
+    "registered_providers": 17,
+    "native_pair_reopened": true
+  },
+  "providers": [
+    {
+      "provider": "bsa.classified-air-allocation",
+      "request_sha256": "c23a09547b1c15ce4dd02fd084eaaf929158061d19a9468e0fe21bbc22971a32",
+      "capability": "analysis.air.classified-allocation",
+      "status": "completed",
+      "artifacts": 1,
+      "result_sha256": "0126d8ad96560dbc8d826f6334b025dcee787e42112a6cc19d0821a435e0e47d"
+    },
+    {
+      "provider": "bsa.lighting-source-power",
+      "request_sha256": "a209922c1368495584daa914e98c38d1e2424f5757e593db1a4d3b86f3f01747",
+      "capability": "analysis.lighting.source-power-audit",
+      "status": "completed",
+      "artifacts": 6,
+      "result_sha256": "83346b61075972cab0efa3e2c478bdf6167537c452f83db8b598f17b972527c4"
+    },
+    {
+      "provider": "bsa.electrical-path-rules",
+      "request_sha256": "0b3ce7c4ab51e26bf1d7a09e3f33f29ed8ec80d13adba2c7f24d3689d8d0e9fc",
+      "capability": "regulation.electrical.radial-paths",
+      "status": "completed",
+      "artifacts": 3,
+      "result_sha256": "78a0fc68a845b6730a9b3bc5a23b11472f8cedb3c43ca5fb1cf04e4b075452dc"
+    },
+    {
+      "provider": "bsa.hvac-water-rules",
+      "request_sha256": "da7abf4fde4135a17210e1fe8a49e3f0508936896ae3a1d05f918b5e5ecceb16",
+      "capability": "regulation.water.saved-native",
+      "status": "completed",
+      "artifacts": 2,
+      "result_sha256": "20189cdfc65528d348c3e96d4bf82ef3a151c02a6877811f17c02de5112b9e44"
+    },
+    {
+      "provider": "bsa.single-phase-circuits",
+      "request_sha256": "04c2c438b30454ceb2a3b1fb7617b073cc5fd18d883c912c55deae4ec8948348",
+      "capability": "analysis.electrical.single-phase-circuits",
+      "status": "completed",
+      "artifacts": 5,
+      "result_sha256": "a51474f25a6074b3b54da285af2da67abff64c39b90f7403b3d4ba16ff36b445"
+    },
+    {
+      "provider": "bsa.source-requirements",
+      "request_sha256": "f72355be8d739cd07ea5dd34ea815871baa43f77eb5f061d6764f8d0cfb9e791",
+      "capability": "requirements.source-inventory",
+      "status": "completed",
+      "artifacts": 0,
+      "result_sha256": "9b9d61d38797e12b7874b2d9de1e0511bd466929bbd1dfa3556ff893540a853b"
+    },
+    {
+      "provider": "fluids.native-stub-friction",
+      "request_sha256": "f3aa0bbdb819a4bd1d42a23c4f499098b8d5cc609cc42f8f7ee226a84bf09330",
+      "capability": "analysis.air.native-stub-friction",
+      "status": "completed",
+      "artifacts": 1,
+      "result_sha256": "b8a5344b0695001f965f0a19bc4a37295186208093b1bf6d00863db285ffd699"
+    },
+    {
+      "provider": "fluids.rectangular-air-budget",
+      "request_sha256": "9d501cd5150034853a15ba4bd185273fafc05919505385ab10529c785a90a15f",
+      "capability": "analysis.air.rectangular-tree",
+      "status": "completed",
+      "artifacts": 7,
+      "result_sha256": "a7015fa13afea0762b74b9dc7ac3fc74a261c3f69520b6226bcbc13e178131bc"
+    },
+    {
+      "provider": "fluids.rectangular-ifc-budget",
+      "request_sha256": "3678410b35d11bcda36b5c90eafcb574dea0c27de8cf1953678a7c8fa3997f10",
+      "capability": "analysis.air.rectangular-ifc-tree",
+      "status": "completed",
+      "artifacts": 10,
+      "result_sha256": "ffa52b06e9c5a8f9e0aa1a879b0e5d6b90253566f9375055309f9e3cd690248c"
+    },
+    {
+      "provider": "ifcopenshell.bim-authoring",
+      "request_sha256": "edcd0218dc9946d1be5a67493278213d6fbcdfc3bd81a4eba7ff4d5e5b3d63be",
+      "capability": "authoring.ifc.bim",
+      "status": "completed",
+      "artifacts": 6,
+      "result_sha256": "3c42310f17c166e08489184336e7fae160490d143acb0f07c00cada076d2e116"
+    },
+    {
+      "provider": "ifcopenshell.box-spaces",
+      "request_sha256": "846b35c1bd36a134f147b2d5cbe91f2886b32dafdb30ddf16894106b8464d5ef",
+      "capability": "spatial.ifc-boxes.exchange",
+      "status": "completed",
+      "artifacts": 5,
+      "result_sha256": "6bba7bce3201e8f31c437f6d82b06b146eb11a3a14f7eaeca09b4e9dccbe2a22"
+    },
+    {
+      "provider": "ifcopenshell.polygon-spaces",
+      "request_sha256": "06d414d60f506c9708eeba331b6a412b0043735b0c68bcc29116482ca82294c7",
+      "capability": "spatial.ifc-room-recognition",
+      "status": "completed",
+      "artifacts": 1,
+      "result_sha256": "5d7e88193659c5dfc8b2ba691e52c53a0ecb8399f0857f86a20644f2f036794b"
+    },
+    {
+      "provider": "moosas.box-space-exchange",
+      "request_sha256": "846b35c1bd36a134f147b2d5cbe91f2886b32dafdb30ddf16894106b8464d5ef",
+      "capability": "spatial.ifc-boxes.exchange",
+      "status": "completed",
+      "artifacts": 7,
+      "result_sha256": "eb16486e65253d32bfa387a644d4cbed21db912e13c1bc7daab7f44d2b419afc"
+    },
+    {
+      "provider": "moosas.ifc-room-recognition",
+      "request_sha256": "06d414d60f506c9708eeba331b6a412b0043735b0c68bcc29116482ca82294c7",
+      "capability": "spatial.ifc-room-recognition",
+      "status": "completed",
+      "artifacts": 12,
+      "result_sha256": "75b9e1f959c9d1cac27b5404456bacd4d951be97e8e22799b98198e0729fe5bf"
+    },
+    {
+      "provider": "moosas.surface-room-recognition",
+      "request_sha256": "220c7bc36a61f4de0c7fa86641ef525b32ec2d2cf2bcab8152c50df875ac932c",
+      "capability": "spatial.surface-room-recognition",
+      "status": "completed",
+      "artifacts": 7,
+      "result_sha256": "1d5a5314a1c908bb7964621cb1dea874cf0880a3c6fe648d6cf2b8bb9b04a31b"
+    },
+    {
+      "provider": "wntr.epanet-steady",
+      "request_sha256": "109d04bdbf7e61e5ed78fae0ddb3ade5852c245359ca56d9bbfb90d70b1057bd",
+      "capability": "analysis.water.steady-graph",
+      "status": "completed",
+      "artifacts": 23,
+      "result_sha256": "47b81054d7250380870248c00959f8632bd0b5fe5253b0f1d7a1254e0d9a0b67"
+    },
+    {
+      "provider": "wntr.ifc-steady",
+      "request_sha256": "ac3dad7650cb898b83d6d3f869ce324e93ad7ab6388bd0be4735db3a9d8b77ab",
+      "capability": "analysis.water.ifc-steady-graph",
+      "status": "completed",
+      "artifacts": 28,
+      "result_sha256": "507ef05a57b5498b0a2a40ddac25e0de7ccde94ba6ba02940c649037b58ed839"
+    }
+  ],
+  "open_ifc": {
+    "public_model": "buildingSMART Certification-datasets wall/window + declared test service",
+    "issue_record": "web-ifc-openings.json",
+    "comparison": "ifc-opening-comparison.json"
+  },
+  "fitting": {
+    "geometry": {
+      "inlet_bore_mm": [
+        460.0,
+        290.0
+      ],
+      "inlet_outside_mm": [
+        462.4,
+        292.4
+      ],
+      "outlet_bore_mm": [
+        315.0,
+        315.0
+      ],
+      "outlet_outside_mm": [
+        317.4,
+        317.4
+      ],
+      "overall_length_mm": 500.0,
+      "inlet_collar_mm": 55.0,
+      "taper_mm": 380.0,
+      "outlet_collar_mm": 65.0,
+      "volume_m3": 0.0007455869315100387,
+      "step_sha256": "e4a54dd6fa706d57340e3bc85e707be5f14b214b233caf6268d78decf6bb5d10",
+      "tolerance_mm": 0.01
+    },
+    "cadquery": "2.6.1",
+    "native_editables": {
+      "LWPOLYLINE": 3,
+      "CIRCLE": 2,
+      "DIMENSION": 5,
+      "TEXT": 11,
+      "LINE": 1
+    },
+    "independent_dwg": {
+      "reader": "ACadSharp",
+      "version": "3.8.35",
+      "correspondence_pass": true,
+      "matched_handle_count": 22,
+      "geometry_compared_count": 17,
+      "identity_only_counts_by_type": {
+        "DIMENSION": 5
+      },
+      "differences": []
+    },
+    "sheet": {
+      "native_reopen": true,
+      "file_sha256": {
+        "Drawing.dxf": "183bed3d60a5565d6885541026642e3feb8f96b6023f5b934ade41a9c2c24545",
+        "Drawing.dwg": "f0760e5c43fc46916e61c27346b6737a04ce5a25868befb009427e76f44d1aba",
+        "Drawing.pdf": "e2eaaec711bd303cd3c440d9a838959b6c7b3893debe2b71186ecf9516f1efd2"
+      },
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale": 4,
+      "reference_expected_mm": 40.0,
+      "reference_measured_mm": 40.005,
+      "reference_pass": true,
+      "review_of_rendered_native_plot": "Rectangular and round inner/outer collars, dimensions, 55/380/65 axial chain, sheet ID, 1:4 and millimetre legend readable."
+    }
+  },
+  "air_room": {
+    "geometry": {
+      "id": "l-shaped-room",
+      "boundary_vertices": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          5.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          4.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "floor_area_m2": 14.0,
+      "height_m": 3.0
+    },
+    "terminal_count": 1,
+    "maximum_flow_L_s": 179.2,
+    "minimum_flow_L_s": 71.67999999999999,
+    "tasks": {
+      "recognition": "pass",
+      "lighting-rules": "pass",
+      "air-balance": "pass",
+      "terminal-allocation": "pass",
+      "terminal-drawing": "pass",
+      "terminal-native": "pass",
+      "review": "pending",
+      "independent-electrical": "pass"
+    },
+    "source_inputs_unchanged": true,
+    "rule_source_sha256": "9fae5eb2134caa7f5645735d618d82da0cf3f284e576a9f6402de9b8357f95b7",
+    "workflow_execution_pass": false,
+    "sheet": {
+      "native_reopen": true,
+      "file_sha256": {
+        "Supply Air Distribution.dwg": "f3497315009078cd32ba220e5456169fa5584b609182d25aa7b4fd147bebe2ac",
+        "Supply Air Distribution.pdf": "9ba2a36bc75d6e338e275bfdbfd856d2ae1107d6cc3b0db9aa639c96fed66340"
+      },
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale": 50,
+      "reference_expected_mm": 100.0,
+      "reference_measured_mm": 99.99133,
+      "reference_pass": true,
+      "review_of_rendered_native_plot": "Public synthetic concave plan, R1-T1 mark, maximum/minimum airflow legend and HV-01 coordination title. Design and installation review remains open.",
+      "title_block": [
+        "Open BIM coordination sample",
+        "Supply air distribution",
+        "HV-01",
+        "1:50",
+        "m",
+        "Coordination review"
+      ]
+    }
+  },
+  "lighting_base": {
+    "base_entities_preserved": true,
+    "preserved_entity_count": 6,
+    "preserved_layer_count": 4,
+    "device_count": 3,
+    "sheet": {
+      "native_reopen": true,
+      "file_sha256": {
+        "coordinated.dwg": "69cc69c107596d2778192f9f339599c9211589796a77580b74805da68622bd87",
+        "sheet.pdf": "1a2ba2affa6e2f902dfdc387cc05cd43f4116da1e787475cc7c45b2989268e5e"
+      },
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale": 50,
+      "reference_expected_mm": 120.0,
+      "reference_measured_mm": 119.97267,
+      "reference_pass": true,
+      "review_of_rendered_native_plot": "Issued base geometry, original symbol and text preserved, three labelled lights visible."
+    }
+  },
+  "additional_sheets": {
+    "system": {
+      "native_reopen": true,
+      "file_sha256": {
+        "Drawing.dwg": "5d958e16c2910e3e6344190b7c877f76058fee022c8c05a08cba2898faaa2806",
+        "Drawing.pdf": "938a9641a37143106bc06cf38bede641ba228c29d881c56adf2e92e7d7eb2973"
+      },
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale": 1,
+      "reference_expected_mm": 50.0,
+      "reference_measured_mm": 50.038,
+      "reference_pass": true,
+      "review_of_rendered_native_plot": "Source and load nodes, connecting edge and sheet identifier readable."
+    },
+    "layout": {
+      "native_reopen": true,
+      "file_sha256": {
+        "Drawing.dwg": "800ceb1a82ea85184aa5d81f5af0cbbbebadb6de15bb71a768076670d83810e3",
+        "Drawing.pdf": "2c665732db20f42fd5651313033ebafffe9803d3f394f3468571da2f47b24f01"
+      },
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale": 1,
+      "reference_expected_mm": 50.0,
+      "reference_measured_mm": 50.038,
+      "reference_pass": true,
+      "review_of_rendered_native_plot": "Plan, detail and system views packed within frame. Dimensions and title strip readable."
+    },
+    "labels": {
+      "native_reopen": true,
+      "file_sha256": {
+        "Drawing.dwg": "c71634845bd3b7572de175d963b7c4c4702c6ba569b66d48e9474f33b29d3338",
+        "Drawing.pdf": "2b782ce1abc19856a85942ead5c184703d2ca668b8f77af88b7920a968817e46"
+      },
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale": 1,
+      "reference_expected_mm": 50.0,
+      "reference_measured_mm": 50.038,
+      "reference_pass": true,
+      "review_of_rendered_native_plot": "SD-01, SD-02 and SD-03 occupy distinct positions with their leaders and editable text."
+    }
+  },
+  "pump_riser": {
+    "tasks": {
+      "model": "pass",
+      "original_inventory": "pass",
+      "metadata": "pass",
+      "revised_inventory": "pass",
+      "drawing": "pass",
+      "native": "pass"
+    },
+    "property_edit_checks": {
+      "only_property_entities_added": true,
+      "only_target_assigned": true,
+      "original_entities_unchanged": true,
+      "exact_properties": true,
+      "inputs_unchanged": true,
+      "schema_unchanged": true
+    },
+    "model_sha256": "46fa5fd7786f59e34b0f143311e7fb07b2621ac5a8b4f120c94e4e87c81d1d08",
+    "sheet": {
+      "native_reopen": true,
+      "file_sha256": {
+        "segments.dwg": "3a7ba82951809d5f5da8b2b6d177cac17c26633d9941643ba536b8705d0d095f",
+        "sheet.pdf": "7cbd8573eac053e3302b5e2bd9b28588a888b00bb63058456d287631284cbb4a"
+      },
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale": 50,
+      "reference_expected_mm": 50.0,
+      "reference_measured_mm": 49.99567,
+      "reference_pass": true,
+      "review_of_rendered_native_plot": "RISE-LOW and RISE-HIGH labels, 32 mm ID, 40 mm OD and 2.5 m per segment read in X/Z elevation."
+    }
+  },
+  "bcf": {
+    "source_sha256": "866eb6e593cc613da1861767f46c0ef1a3dc3a1146f0a131b3264cdfe8719469",
+    "bcf_sha256": "6cdff3feb5438de249314111d316c8bfc238572d23bbfc17b3ac522abdf03415",
+    "tolerance_m": 0.001,
+    "archive_tolerance_bound": true,
+    "topics": 2,
+    "measured_relationships": 2,
+    "unavailable_relationships": 0,
+    "ifc_review_status": "fail",
+    "ifc_review_reason": "Exported IFC port origins exceed the declared separation tolerance",
+    "bcf_reopen_verified": true,
+    "design_accepted": false
+  },
+  "residential_water": {
+    "upstream_commit": "c08b5a0f12e40110e230338fce3e55c6781f302b",
+    "use": "Declared residential fixture test. Static head only.",
+    "points": 2,
+    "demand_L_s": 0.3,
+    "required_storage_L": 600,
+    "selected_storage_L": 750
+  },
+  "revit": {
+    "host": "Autodesk Revit 2027.3, signed Horizun Revit MCP 4.0.1, safe_write",
+    "bridge_commit": "f0384484ea994c93e16dddf9e023dc18b76cbc67",
+    "original_sample": "Snowdon Towers Sample HVAC.rvt",
+    "original_sha256": "3368fdbbe667c7a69255ccd7e5b638a98111857fc2ae600ff14649036d34e304",
+    "fixture": "examples/revit-terminal",
+    "level_id": 30,
+    "family_type_id": 1393958,
+    "duct_type_id": 139185,
+    "system_type_id": 712041,
+    "rehearsal": "The mapped level-based supply grille committed after a successful rolled-back construction. A separate hosted ceiling diffuser rehearsal failed without a compatible host.",
+    "negative_ceiling_diffuser_type_id": 1380250,
+    "after_close": {
+      "no_active_document": true,
+      "open_document_count": 0,
+      "saved_sha256": "bbe73d0046421b4ac3e7bb3f31e6a95ae96beb8d87571c4b86aa4112b1db25c8"
+    },
+    "after_native_reopen": {
+      "native_connection_pass": true,
+      "terminal_id": 1550589,
+      "duct_id": 1550592,
+      "joint_mm": [
+        19000.0,
+        15000.0,
+        2853.975
+      ],
+      "free_end_mm": [
+        19000.0,
+        15000.0,
+        4053.975
+      ],
+      "shape": "rectangular",
+      "size_mm": {
+        "width": 406.4,
+        "height": 101.6
+      },
+      "approved_route_length_mm": 1200,
+      "model_sha256_on_disk": "bbe73d0046421b4ac3e7bb3f31e6a95ae96beb8d87571c4b86aa4112b1db25c8",
+      "live_host_readback": true,
+      "design_accepted": false
+    },
+    "saved_dwg_or_rvt_restrictions": "Standalone RVT, five unloaded links, synthetic room rectangle, one open duct end and no full network design."
+  },
+  "regression": {
+    "domain_tests_passed": 77,
+    "additional_subtests_passed": 24
+  },
+  "limitations": [
+    "Native geometry and information checks apply to the sampled issue and accepted input types.",
+    "Plot review covered the issued pages, marked dimensions and stated scales.",
+    "These coordination models do not establish full design, statutory acceptance, installed clearances, firestopping or commissioning."
+  ],
+  "installed_wheel": {
+    "sections": true,
+    "fitting": true,
+    "wheel_sha256": "5c7a5c1323fb940d216590b9463df4aa15642b8a4e210c6f5f53f36acf029677",
+    "providers": 17
+  },
+  "checks_on_registered_results": "All 17 saved results independently reverified with the configured pinned engines, source files and method identities.",
+  "air_stub_coordination_control": {
+    "scope": "Separate synthetic IFC with bound performance, terminal inlets, straight stubs and a declared clearance policy.",
+    "represented_elements": 14,
+    "potential_pairs": 91,
+    "material_intersections": 0,
+    "declared_clearance_violations": 6,
+    "saved_tasks": {
+      "recognition": "pass",
+      "lighting-rules": "pass",
+      "air-balance": "pass",
+      "terminal-allocation": "pass",
+      "terminal-performance": "pass",
+      "terminal-drawing": "pass",
+      "terminal-ifc": "pass",
+      "terminal-inlets": "pass",
+      "terminal-stubs": "pass",
+      "terminal-coordination": "fail",
+      "straight-friction": "pass",
+      "review": "pending",
+      "independent-electrical": "pass"
+    }
+  }
+}

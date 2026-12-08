@@ -71,13 +71,17 @@ def run(project, out):
 def main():
     parser=argparse.ArgumentParser(description="Building Services Agent engineering tools")
     sub=parser.add_subparsers(dest="command",required=True)
+    from . import coordination_tools
+    coordination_tools.configure(sub)
     openings = sub.add_parser('ifc-openings', help='Author or verify IFC4 service openings, schedules and wall elevations')
-    openings.add_argument('action', choices=('run', 'verify', 'ids'))
+    openings.add_argument('action', choices=('run', 'verify', 'ids', 'sections'))
     openings.add_argument('source', type=Path, help='Issued IFC4 with walls and straight services')
     openings.add_argument('requests', type=Path, help='CSV of authorised host/service GUIDs, clearance, shape and basis')
     openings.add_argument('--out', required=True, type=Path)
     openings.add_argument('--autocad', type=Path, help='Host Core Console for DWG reopening and scaled plotting during run')
     openings.add_argument('--audit-out', type=Path, help='Fresh output for the issued IDS and IfcTester report')
+    openings.add_argument('--tolerance-mm', type=float, help='Required numerical contour tolerance for independent sections')
+    openings.add_argument('--web-ifc-runtime', type=Path, help='Host directory containing the pinned web-ifc npm installation')
     hydro = sub.add_parser('hydro-cold-water', help='Estimate residential water demand, tank, meter and pipe sizes')
     hydro.add_argument('inventory', type=Path)
     hydro.add_argument('config', type=Path)
@@ -266,6 +270,8 @@ def main():
     s.add_argument('--moosas-deps',type=Path)
     a=parser.parse_args()
     try:
+        if a.command=='coordination':
+            return coordination_tools.dispatch(a)
         if a.command == 'hydro-cold-water':
             from .hydro_estimate import estimate
             print(json.dumps(estimate(a.inventory, a.config, a.catalogue, a.basis), indent=2))
@@ -345,6 +351,13 @@ def main():
                 parser.error('--autocad applies to opening authoring')
             if (a.action == 'ids') != (a.audit_out is not None):
                 parser.error('The ids action requires --audit-out for its separate report')
+            if a.action == 'sections':
+                from .ifc_opening_sections import check
+                result = check(a.source, a.requests, a.out, tolerance_mm=a.tolerance_mm, runtime=a.web_ifc_runtime)
+                print(json.dumps(result, indent=2))
+                return 0
+            if a.tolerance_mm is not None or a.web_ifc_runtime is not None:
+                parser.error('Independent geometry options apply to the sections action')
             if a.action == 'ids':
                 from . import ifc_opening_ids
                 report = ifc_opening_ids.run(a.source, a.requests, a.out, a.audit_out)

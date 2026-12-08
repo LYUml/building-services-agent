@@ -10,7 +10,7 @@ and each new hole's contour, so a displaced cut of equal area can fail.
 
 ```powershell
 npm ci --prefix adapters/web-ifc --ignore-scripts --no-audit
-python adapters/web-ifc/check_openings.py source.ifc requests.csv issue --tolerance-mm 0.5
+bsa ifc-openings sections source.ifc requests.csv --out issue --tolerance-mm 0.5
 ```
 
 Use the BSA environment with the opening extras and Shapely 2.2.0
@@ -20,6 +20,11 @@ numerical comparison tolerance in millimetres. The independent cuts add
 interoperability evidence at three depths. The main verifier separately
 checks material volumes, service clearance, the original records and saved
 drawings.
+
+The Python reader and JavaScript worker ship in the BSA wheel. The MCP entry
+is `bsa_section_ifc_openings`. Configure `--web-ifc-runtime` on the CLI or MCP
+host for an npm installation outside the checkout. The earlier standalone
+Python entry point delegates to the same reader.
 
 The [upstream source](https://github.com/ThatOpen/engine_web-ifc/tree/43189a7d65cd6e471d3fb674939dd1844ee46ac6)
 is licensed under [MPL-2.0](../../third_party/licenses/web-ifc-0.0.81.txt).

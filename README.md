@@ -27,6 +27,10 @@ its saved profile with `bsa doctor --mcp-config .codex/config.toml`.
 
 ## Draw and check an editable sheet
 
+Use `bsa coordination list` for drawing and model tasks, and `bsa coordination providers`
+for the underlying calculation, geometry and exchange providers. See the
+[tool routes and reopened engineering issues](docs/workflow/COORDINATION_TOOLS.md).
+
 For service penetrations in a saved IFC4, `bsa ifc-openings` creates an
 editable model revision, CSV schedule and wall elevations. Its verifier
 measures the actual voids and wall-to-service clearances after reopening.
