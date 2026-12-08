@@ -35,7 +35,11 @@ def workflow_inputs(project):
         files.add(path)
 
     def upstream(name):
-        pinfile=workspace.ROOT/'third_party'/('rectpack-0.2.2.json' if name=='rectpack' else 'textalloc-1.2.4.json')
+        if name == 'rectpack':
+            pinfile = workspace.ROOT/'third_party'/'rectpack-0.2.2.json'
+        else:
+            from .drawing_labels import PIN_FILE
+            pinfile = PIN_FILE
         pin=json.loads(pinfile.read_text());folder=Path(importlib.import_module(name).__file__).resolve().parent
         if metadata.version(name)!=pin['version']:raise ValueError('Pinned drawing upstream required: '+name)
         files.add(pinfile)

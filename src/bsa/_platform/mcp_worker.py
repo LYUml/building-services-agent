@@ -21,6 +21,7 @@ def read_source_plan(plan):
 # selected module inside the worker, never import every optional native engine
 # to initialize the protocol or perform an unrelated read.
 OPERATIONS=frozenset('bsa.'+module+'.'+name for module,names in {
+    'ifc_openings':'run inspect',
     'project_start':'start', 'engineering_handoff':'template run verify',
     'workflow':'execute', 'workflow_status':'diagnose', 'source_page':'run',
     'visual_transcription':'prepare', 'source_review':'run',

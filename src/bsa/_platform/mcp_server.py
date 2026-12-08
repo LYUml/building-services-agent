@@ -215,6 +215,18 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
                       local(authored),local(inventory),local(reopen_preparation),tolerance_m)
 
     @server.tool(annotations=write)
+    def bsa_author_ifc_openings(source:str,requests:str,out:str,native_sheets:bool=False)->dict[str,Any]:
+        """Cut issued pipe/duct wall openings in a new IFC4 and produce the setting-out CSV and editable elevations. Optional DWG/PDF requires host AutoCAD."""
+        autocad=options.get('autocad') if native_sheets else None
+        if native_sheets and autocad is None:raise ValueError('Native sheets require host AutoCAD')
+        return invoke('bsa.ifc_openings.run',local(source),local(requests),local(out),autocad=autocad)
+
+    @server.tool(annotations=read)
+    def bsa_inspect_ifc_openings(source:str,requests:str,out:str)->dict[str,Any]:
+        """Reopen an issued IFC, measure the actual wall cuts and per-side clearance, and verify the schedule and editable elevations."""
+        return invoke('bsa.ifc_openings.inspect',local(source),local(requests),local(out))
+
+    @server.tool(annotations=write)
     def bsa_draw_document(project:str,out:str)->dict[str,Any]:
         """Author a declared general 2D document with host AutoCAD; save/reopen DWG and plot PDF. Layout/visual/engineering approval remain separate."""
         if options.get('autocad') is None:raise ValueError('Explicit host AutoCAD startup configuration required')

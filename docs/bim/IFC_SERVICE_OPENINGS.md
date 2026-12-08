@@ -1,0 +1,64 @@
+# IFC4 service openings and setting-out elevations
+
+Given an issued IFC and a CSV of authorised wall/service pairs, BSA produces
+a revised IFC4 with editable void features, an opening schedule and a dimensioned
+wall elevation for each host. A separate verification command reopens the files.
+The host can also produce DWG and fixed-scale PDF with AutoCAD Core Console.
+
+```powershell
+python -m pip install -e ".[clash,drawing,drawing-labels]"
+python examples/ifc-openings/make_example.py runs/opening-input
+bsa ifc-openings run runs/opening-input/source.ifc runs/opening-input/requests.csv --out runs/opening-issue
+bsa ifc-openings verify runs/opening-input/source.ifc runs/opening-input/requests.csv --out runs/opening-issue
+```
+
+For another project, set host `BSA_PROJECT_ROOT` to its existing directory and
+use that project's paths. Add `--autocad <path-to-accoreconsole.exe>` on
+`run` for native sheets. The output directory must be new. Through MCP use
+`bsa_author_ifc_openings` and `bsa_inspect_ifc_openings` with project-relative
+`source`, `requests` and `out`. Set `native_sheets` on the write call when the
+host has configured AutoCAD.
+
+| Request CSV column | Meaning |
+| --- | --- |
+| `mark` | Unique coordination mark on the model, drawing and schedule |
+| `wall_guid`, `service_guid` | Issued IFC identities for the host and crossing |
+| `shape` | `rectangle` around a rectangular or round section, or `circle` around a round section |
+| `clearance_mm` | Target gap on **each side** of the modelled outside section |
+| `basis` | Project instruction, assumption or drawing reference for the reservation |
+
+The wall must have an upright local frame and a rectangular gross body.
+The pipe or duct must extend beyond both wall faces with one constant, normally
+crossing rectangular or circular extrusion. The reader resolves nested placements,
+profile offsets, either extrusion sense and project length units. Existing wall
+openings are included in the material check and in the mid-wall section shown
+on the sheet. Every requested cut must lie inside the host and be separate
+from the other requested cuts. A schedule row reports centre station along wall
+X and height above the wall base, both measured from the gross bottom-left datum.
+IFC clearance properties carry the project length unit.
+
+## What the tools measure
+
+- IfcOpenShell 0.8.5 creates each swept profile, placement, property set and
+  `IfcRelVoidsElement`. Reopening checks its host-relative placement, semantic
+  through-opening type, service identity and schema including EXPRESS rules.
+  Original STEP records and pre-existing features are checked against the issued
+  file. The IFC4 exchange definition assigns the opening to its voided host.
+  [IFC4 opening semantics](https://standards.buildingsmart.org/IFC/RELEASE/IFC4/FINAL/HTML/schema/ifcproductextension/lexical/ifcopeningelement.htm) · [IfcOpenShell feature API](https://docs.ifcopenshell.org/autoapi/ifcopenshell/api/feature/add_feature/index.html)
+- Manifold3D 3.5.4 intersects independently reopened solids. The checks include
+  full-depth removed volume, residual material, service clearance and the
+  symmetric material difference between the requested revision and the saved wall.
+  Curved faces use the repository's pinned chord and angle settings.
+- textalloc 1.2.4 places the marks. ezdxf 1.4.5 saves editable geometric outlines,
+  leader lines and text. The earlier drawing verifier replays the layout and
+  checks the saved entities. With AutoCAD configured, it also checks the
+  independently reopened DWG export and a physical reference on the plotted PDF.
+
+The generated example is a software coordination exercise. Clearance in this
+workflow is measured from the represented pipe or duct. Structural approval,
+firestopping, acoustic treatment, sleeves, insulation allowances and site
+dimensions require project-specific evidence. Other crossings, oblique runs,
+slabs and arbitrary external profiles require a separate assessment.
+
+The [native trial](../evidence/ifc-service-openings.json) records the exact
+files, measurements and visual review for the generated example.

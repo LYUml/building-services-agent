@@ -71,6 +71,12 @@ def run(project, out):
 def main():
     parser=argparse.ArgumentParser(description="Building Services Agent engineering tools")
     sub=parser.add_subparsers(dest="command",required=True)
+    openings = sub.add_parser('ifc-openings', help='Author or verify IFC4 service openings, schedules and wall elevations')
+    openings.add_argument('action', choices=('run', 'verify'))
+    openings.add_argument('source', type=Path, help='Issued IFC4 with walls and straight services')
+    openings.add_argument('requests', type=Path, help='CSV of authorised host/service GUIDs, clearance, shape and basis')
+    openings.add_argument('--out', required=True, type=Path)
+    openings.add_argument('--autocad', type=Path, help='Host Core Console for DWG reopening and scaled plotting during run')
     hydro = sub.add_parser('hydro-cold-water', help='Estimate residential water demand, tank, meter and pipe sizes')
     hydro.add_argument('inventory', type=Path)
     hydro.add_argument('config', type=Path)
@@ -332,6 +338,16 @@ def main():
                                  max_port_shift_m=a.max_port_shift_m,alignment=a.alignment)
             print(json.dumps(result, indent=2))
             return 2 if a.require_pass and result['ifc_review_status'] != 'pass' else 0
+        if a.command == 'ifc-openings':
+            from . import ifc_openings
+            if a.action == 'run':
+                report = ifc_openings.run(a.source, a.requests, a.out, autocad=a.autocad)
+            else:
+                if a.autocad:
+                    parser.error('Saved opening verification reads existing artifacts without launching AutoCAD')
+                report = ifc_openings.inspect(a.source, a.requests, a.out)
+            print(json.dumps(report, indent=2))
+            return 0
         if a.command=='ifc-port-inventory':
             from .ifc_port_inventory import run as inventory_ports
             result=inventory_ports(a.source,a.out,baseline=a.baseline,position_tolerance_m=a.position_tolerance_m,

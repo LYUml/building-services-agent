@@ -5,6 +5,14 @@ description: Create and revise source-linked IFC4 MEP envelopes, straight circul
 
 # IFC MEP authoring
 
+For a builders' work opening issue, use `bsa ifc-openings run source.ifc requests.csv --out issue`
+or MCP `bsa_author_ifc_openings`. Issue one row per authorised wall and service pair
+with columns `mark,wall_guid,service_guid,shape,clearance_mm,basis`. The tool derives
+the outer service size and setting-out coordinates from the IFC and creates a revised
+model, CSV and editable wall elevations. Use `bsa ifc-openings verify` with the same
+inputs or `bsa_inspect_ifc_openings` for saved material/clearance and drawing checks.
+Use host AutoCAD for native sheets and inspect the actual plotted PDF. See docs/bim/IFC_SERVICE_OPENINGS.md.
+
 For proposed stepped outside sleeves,see docs/air/STEPPED_CUFF_JOINTS.md. Keep
 nominal material coverage separate from tested sealing/cure/fastener approval.
 Source metal-mastic guidance is not approval of custom sleeve dimensions or

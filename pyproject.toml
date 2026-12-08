@@ -44,6 +44,7 @@ bsa = "bsa.cli:main"
 bsa-mcp = "bsa.mcp_server:main"
 
 [tool.setuptools.package-data]
+"bsa" = ["_cad/textalloc-1.2.4.json"]
 "bsa._water.hydro_vendor" = ["*.json", "LICENSE"]
 
 [tool.setuptools.packages.find]

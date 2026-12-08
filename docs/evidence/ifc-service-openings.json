@@ -1,0 +1,76 @@
+{
+  "scope": "Synthetic IFC4 two-service coordination issue with a rotated millimetre wall and an existing opening",
+  "engines": {
+    "ifcopenshell": "0.8.5",
+    "manifold3d": "3.5.4",
+    "textalloc": "1.2.4",
+    "ezdxf": "1.4.5",
+    "pypdf": "7.0.0"
+  },
+  "inputs": {
+    "source_ifc": "c8f3476faa6dbf418afde1a4ec46ab4cdf6a22f16da402e1ed599c9fb47b217e",
+    "requests_csv": "ab56a95894643c299a1338fe134a63d643535627fb2ddef41691d85a994eb71f"
+  },
+  "ifc_sha256": "d083f812cd0a40c1d880f07ddd1ca477254d06adc727085ea18125c5b0e78b7a",
+  "csv_sha256": "b537507d6ec4d5781e9150f49ec1a9a98ee3033f8796083c49b0601dd1791030",
+  "schema_errors": 0,
+  "original_records_preserved": true,
+  "openings": {
+    "BW-01": {
+      "removed_m3": 0.05244000000000014,
+      "residual_m3": 0.0,
+      "measured_clearance_mm": 29.999999999996476
+    },
+    "BW-02": {
+      "removed_m3": 0.009555780534107364,
+      "residual_m3": -1.4783570430894723e-18,
+      "measured_clearance_mm": 24.999688177409116
+    }
+  },
+  "native": {
+    "autocad_sha256": "44d10af0c32fb54c52b3a34751a8e9b7c860448d02089a0f09af68649f72b3e2",
+    "dwg_sha256": "ffea9c0e334117349137333fd2501c897bc630403993976f9fa5c765dcf8fd92",
+    "reopened_export_sha256": "2800835250dbacd1a2a4950f58225ee0db795c2776d86086ca08c94f93d65fbe",
+    "entities": {
+      "model_entities": 29,
+      "entity_types": {
+        "LWPOLYLINE": 4,
+        "TEXT": 21,
+        "CIRCLE": 1,
+        "LINE": 3
+      },
+      "editable_entity_correspondence": true,
+      "dimension_rendering_visual_review": "pending"
+    },
+    "plot": {
+      "pdf_sha256": "00fa6335eefca04726207e0042ff65c55483c2ae1606ee851fd9ba52364907c4",
+      "dwg_unchanged": true,
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale_denominator": 25,
+      "reference_handle": "AC",
+      "reference_expected_mm": 40.0,
+      "reference_measured_mm": 40.004999999999995,
+      "pdf_reference_pass": true,
+      "visual_review": "pending",
+      "design_accepted": false
+    }
+  },
+  "visual_review": {
+    "pdf_sha256": "00fa6335eefca04726207e0042ff65c55483c2ae1606ee851fd9ba52364907c4",
+    "status": "reviewed",
+    "observations": [
+      "Complete outer wall and existing architectural aperture visible.",
+      "Both opening marks, leaders and new outlines visible with separate lineweights.",
+      "Both setting-out rows and paper reference legible inside the A4 frame."
+    ]
+  },
+  "pending": [
+    "Structural approval for wall cutting",
+    "Fire and acoustic treatment",
+    "Insulation, sleeves, installation tolerances and site verification"
+  ],
+  "design_accepted": false
+}

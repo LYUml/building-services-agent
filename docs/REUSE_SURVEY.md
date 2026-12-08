@@ -1,3 +1,22 @@
+## BIM tool selection for service opening coordination
+
+Earlier investigations covered general drawing engines, specialist Revit tools,
+open-BIM authoring and downstream review. Their executed scope determines the
+following reuse decisions.
+
+| Engineering operation | Selected upstream and role | Scope of existing evidence |
+| --- | --- | --- |
+| Editable IFC wall/service coordination | IfcOpenShell feature, geometry, placement, unit and EXPRESS APIs. Manifold3D checks reopened material and gap | The [service opening issue](bim/IFC_SERVICE_OPENINGS.md) composes these tools on metre and millimetre IFC4 models. Bonsai's documented opening workflow uses the same IFC feature concept. The executed author here is the Python API. [Bonsai opening authoring](https://docs-unstable.bonsaibim.org/guides/authoring/basic_modeling/opening.html) |
+| Setting-out elevations and DWG | textalloc, ezdxf and guarded AutoCAD Core Console | Measured native DWG and plot for the new wall elevation. ACadSharp remains available for a separate independent DWG inventory. LibreDWG's recorded JSON inconsistency limits its role. |
+| Information requirements and issues | IfcTester for issued IDS, bcf-client for BCF, isolated official IfcMCP for supported queries | Each has a separate saved-model workflow. The IfcMCP 0.9 geometry DLL was blocked in its recorded host trial. |
+| More complex fitting bodies | Existing CadQuery and native IFC geometry workers. Dodo/OSE Piping and FreeCAD MCP remain candidates | OSE shoulder/socket geometry differs from a through-wall void. FreeCAD Part failed host admission in the recorded test. |
+| Native RVT and building-services analysis | Signed Horizun for the verified two-pipe elbow. Hydro Designer for bounded cold-water calculations. HVAC-AI-Autoconnec for placement interchange. MOOSAS for space and analysis exchange | Use the host-specific adapters when their output is required. Their recorded capabilities cover different objects and engineering checks. |
+| Other drawing and collaboration candidates | U-C4N for verified AutoCAD source/schedule operations, QCAD Professional for a possible licensed plot comparison, Speckle for prospective exchange | Existing independent DWG reopening and plot checks continue to apply. Speckle deployment and concurrent drawing editing are unverified. |
+
+The new workflow reuses the existing geometry, drawing and native plotting
+engines. Project-specific work binds the authorised pair, clearance basis,
+coordinate frame, model revision and plotted mark. See the [pinned tool register](../THIRD_PARTY.md).
+
 ## NIST FDS command-line temperature probe
 
 The Windows FDS 6.11.1 / Smokeview 6.11.2 upstream package is pinned by SHA-256

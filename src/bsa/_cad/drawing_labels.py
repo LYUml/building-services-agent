@@ -11,11 +11,12 @@ from . import drawing_document as drawing,workspace
 from .cli import digest
 from .route_drawing_qa import enters
 
+PIN_FILE = Path(__file__).with_name('textalloc-1.2.4.json')
 
 def upstream():
     import textalloc
     from textalloc.non_overlapping_boxes import get_non_overlapping_boxes,find_nearest_point_on_box
-    pin=json.loads((Path(__file__).resolve().parents[3]/'third_party/textalloc-1.2.4.json').read_text())
+    pin=json.loads(PIN_FILE.read_text())
     if importlib.metadata.version('textalloc')!=pin['version']:raise ValueError('Pinned textalloc1.2.4 required')
     folder=Path(textalloc.__file__).parent
     if any(digest(folder/name)!=sha for name,sha in pin['runtime_files'].items()):raise ValueError('Pinned textalloc source changed')

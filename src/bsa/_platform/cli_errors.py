@@ -1,7 +1,7 @@
 """Actionable setup hints for known missing imports, without installing anything."""
 EXTRAS={
     'rectpack':'drawing-layout','textalloc':'drawing-labels',
-    'ifcopenshell':'bim','openstudio':'energy','fluids':'network',
+    'ifcopenshell':'bim','manifold3d':'clash','openstudio':'energy','fluids':'network',
     'shapely':'spatial','trimesh':'section','mcp':'mcp','PIL':'mcp',
     'reportlab':'reports','pypdf':'drawing','jsonschema':'modules',
     'tomlkit':'codex-setup','bcf':'bcf','xsdata':'bcf',

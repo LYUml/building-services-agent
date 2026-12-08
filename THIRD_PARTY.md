@@ -1,5 +1,13 @@
 # Attribution and upstream integration register
 
+Service opening coordination uses the pinned IfcOpenShell 0.8.5 feature and
+geometry APIs, Manifold3D 3.5.4 Mesh64 Booleans and distance, textalloc 1.2.4
+and ezdxf 1.4.5. The textalloc package fingerprints are included in the
+[installed adapter manifest](src/bsa/_cad/textalloc-1.2.4.json). Existing
+upstream licenses and authorship below apply. Native plotting uses the
+host's AutoCAD. The [coordination workflow](docs/bim/IFC_SERVICE_OPENINGS.md)
+describes the original orchestration and saved-file checks.
+
 The scoped native triangle-mesh conversion reuses the already installed pinned
 IfcOpenShell0.8.5 `geom.create_shape(..., geometry_library='cgal-simple')` API.
 The installed signature and actual native execution were checked; the original
