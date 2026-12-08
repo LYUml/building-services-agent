@@ -1,0 +1,22 @@
+{
+  "schema": "bsa.floor-network-benchmark/1",
+  "publisher": "Autodesk",
+  "lesson": "https://app.learn-one.autodesk.com/learn/ondemand/tutorial/review-and-understand-mechanical-systems",
+  "archive_url": "https://files.upskill-dev.autodesk.com/public/learn-one/revit/ModelSysDsgnTech/MechDesign/2024/ModelSysDsgn_RVT.4-01_2024-001.zip",
+  "archive_sha256": "5820b4801ee29aba7a9c9b6daa3edb9d9f45e2f70a0ba38b2ed4711e517bd92a",
+  "model_sha256": {
+    "M04_01_2024_001.rvt": "e9ea1d5341fdd5cf3e301a2952d94467e0fa3e67c65c7590fc381cfef4436b8a",
+    "Link Model 2024.rvt": "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e"
+  },
+  "work_order": "Extend the Level 1 supply-air layout into Sales 010 and Sales 011 on separate VAV branches. The airside scope runs from each new VAV primary inlet interface through its discharge to two new ceiling diffusers. Identify the primary supply tie-in and secondary induction opening. Preserve the existing building and all existing MEP systems. Provide an editable native model, editable dimensioned and tagged DWG and fixed-scale PDF.",
+  "design_basis": "Allocated terminal flows are explicit benchmark design inputs in L/s, independent of the training model's existing terminal settings. Upstream central plant selection, full load calculation and statutory approval are outside this task.",
+  "room_duties_l_s": {"010": [45, 55], "011": [50, 60]},
+  "acceptance": {
+    "space": "Read the architectural link transform, actual room boundaries and ceiling support. Verify both target areas within 0.02 m2 of the native rooms. Keep each device within its room and each terminal on its actual ceiling.",
+    "network": "Place two new editable VAV family instances and four new editable ceiling diffuser instances. Each discharge serves exactly its assigned pair by reciprocal physical HVAC connections. Account for every open port on the new supply path and preserve the existing MEP connections.",
+    "duties": "Each terminal setting and each VAV discharge total must agree with the room schedule within 0.5 L/s. Read each duct diameter or width and height from the reopened native model.",
+    "sheet": "Supply an editable DWG showing the room boundaries, VAVs, diffusers, distribution routes, stable tags, actual duct sizes, flow units, setting-out dimensions, legend, title and plotted scale. Check the saved DWG in AutoCAD and visually inspect the resulting PDF.",
+    "round_trip": "Save, close and reopen the working model. Match device IDs, branch connections, sizes, quantities and sheet annotations against the reopened documents. The architectural source and unrelated MEP systems must be preserved.",
+    "comparison": "Give stock Codex and BSA fresh independent copies of the same host and link, the same work order, native applications, time policy and acceptance tests. Record task time, operator interventions, individual pass/fail checks and outputs. Report engineering acceptance and measured comparative advantage separately."
+  }
+}
