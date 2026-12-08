@@ -105,7 +105,7 @@ def validate(spec):
     s = spec['sheet']
     if not isinstance(s, dict) or set(s) != {'paper', 'window', 'scale', 'title', 'number', 'reference_length'}:
         raise ValueError('Explicit sheet paper/window/scale/title/number/reference required')
-    if s['paper'] not in ('A4', 'A1') or not isinstance(s['window'], list) or len(s['window']) != 4:
+    if s['paper'] not in ('A4', 'A3', 'A1') or not isinstance(s['window'], list) or len(s['window']) != 4:
         raise ValueError('Supported sheet paper and four window coordinates required')
     for v in s['window']: number(v)
     x0, y0, x1, y1 = s['window']
@@ -224,7 +224,7 @@ def verify(project, output):
         if native!=result['native_audit']:raise ValueError('Native drawing audit changed')
         s=json.loads(project.read_text(encoding='utf-8-sig'))['sheet'];window=s['window']
         factor=(1 if expected.units==4 else 1000)/s['scale']
-        paper,lines=pdf_lines(output/'Drawing.pdf');target={'A4':[297,210],'A1':[841,594]}[s['paper']]
+        paper,lines=pdf_lines(output/'Drawing.pdf');target={'A4':[297,210],'A3':[420,297],'A1':[841,594]}[s['paper']]
         if any(abs(v-e)>.2 for v,e in zip(paper,target)):raise ValueError('Drawing PDF paper changed')
         width=(window[2]-window[0])*factor;height=(window[3]-window[1])*factor
         ref=expected.entitydb[reference]

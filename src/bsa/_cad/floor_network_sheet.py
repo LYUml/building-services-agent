@@ -1,0 +1,225 @@
+"""Author a dimensioned floor plan and schedule from an independently reopened native RVT."""
+import math
+from pathlib import Path
+
+from . import drawing_document, workspace
+from .cli import digest
+from .floor_branches import read, write
+from .floor_network_check import check
+
+
+def size_text(port):
+    sizes=" x ".join(f"{v:.1f}" for v in port["size_mm"])
+    return ("D" if port["shape"]=="Round" else "")+sizes
+
+
+def recipe(native, checked):
+    from shapely.geometry import Point, Polygon
+    elements={e["id"]:e for e in native["elements"]}
+    all_rooms=native["architecture"]["rooms"]
+    rooms={r["number"]:r for r in all_rooms}
+    selected=[rooms[b["room"]] for b in checked["branches"]]
+    bounds=[Polygon([p[:2] for p in r["loops_mm"][0]]).bounds for r in selected]
+    west,south=min(b[0] for b in bounds),min(b[1] for b in bounds)
+    east,north=max(b[2] for b in bounds),max(b[3] for b in bounds)
+    if east-west>12500 or north-south>4400 or len(selected)!=2:
+        raise ValueError("This 1:50 A3 two-bay detail needs adjacent bays within 12500 by 4400 mm")
+    x0,y0=west-1050,south-5250
+    x1,y1=x0+20000,y0+13850
+    layers={k:dict(color=c,lineweight=w) for k,c,w in [
+        ("A-ROOM",8,25),("A-OPENING",8,13),("M-DUCT",5,35),("M-FLEX",4,25),("M-CL",4,13),
+        ("M-EQUIP",3,35),("M-TEXT",7,18),("M-DIM",7,13),("M-TABLE",8,13),("A-KEY",8,13)]}
+    rows=[]
+    sheet_source="Native RVT SHA-256 "+checked["model_sha256"]
+    def add(kind,layer,source,**fields):
+        rows.append(dict(id="HV-"+str(len(rows)+1),kind=kind,layer=layer,classification="given",source=source,**fields))
+    def line(a,b,layer="M-TABLE",source=sheet_source):
+        if a!=b:add("line",layer,source,start=list(a),end=list(b))
+    def poly(points,layer,source,closed=True):
+        add("polyline",layer,source,points=[list(p) for p in points],closed=closed)
+    def label(x,y,value,h=110,layer="M-TEXT",source=sheet_source):
+        add("text",layer,source,insert=[x,y],text=value,height=h,rotation=0)
+    def dimension(a,b,d,src):
+        add("dimension","M-DIM",src,p1=list(a),p2=list(b),distance=d,text_height=95)
+    def rect(ax,ay,bx,by,layer,src):
+        poly([(ax,ay),(bx,ay),(bx,by),(ax,by)],layer,src)
+    def tube(path,width,src,layer):
+        pts=[]
+        for p in path:
+            if not pts or math.dist(p[:2],pts[-1])>.01:pts.append(p[:2])
+        if len(pts)<2:return
+        poly(pts,"M-CL",src,False)
+        for a,b in zip(pts,pts[1:]):
+            length=math.dist(a,b)
+            nx,ny=-(b[1]-a[1])/length,(b[0]-a[0])/length
+            for s in (-1,1):
+                off=width*s/2
+                line((a[0]+nx*off,a[1]+ny*off),(b[0]+nx*off,b[1]+ny*off),layer,src)
+            if layer=="M-FLEX":
+                for i in range(1,max(1,round(length/95))):
+                    f=i/max(1,round(length/95))
+                    cx,cy=a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f
+                    line((cx-nx*width/2,cy-ny*width/2),(cx+nx*width/2,cy+ny*width/2),layer,src)
+    for b in checked["branches"]:
+        room=rooms[b["room"]]
+        ring=[p[:2] for p in room["loops_mm"][0]]
+        shape=Polygon(ring)
+        left,low,right,high=shape.bounds
+        src=room["uid"]
+        poly(ring,"A-ROOM",src)
+        for op in native["architecture"].get("openings",[]):
+            x,y=op["xyz_mm"][:2]
+            if shape.boundary.distance(Point(x,y))<220 and shape.buffer(220).contains(Point(x,y)):
+                nx,ny=op["axis"][:2]
+                w=op["width_mm"]/2
+                line((x-nx*w,y-ny*w),(x+nx*w,y+ny*w),"A-OPENING",op["uid"])
+        label(left+170,high-240,room["name"].upper()+" "+b["room"],140,source=src)
+        vav=elements[b["vav"]]
+        terms=[elements[k] for k in b["terminals"]]
+        for k in b["element_ids"]:
+            e=elements[k]
+            ports=e["ports"]
+            if e.get("path_mm"):
+                tube(e["path_mm"],ports[0]["size_mm"][0],e["uid"],
+                     "M-FLEX" if e["category"]=="OST_FlexDuctCurves" else "M-DUCT")
+            elif "takeoff" in e.get("family","").lower():
+                trunk=next((elements[n] for p in ports for n,_ in p["peers"] if elements[n]["category"]=="OST_DuctCurves"
+                            and len(elements[n]["ports"])>2),None)
+                p=next((p for p in trunk["ports"] if any(n==k for n,_ in p["peers"])),None) if trunk else None
+                if p:
+                    ends=sorted(ports,key=lambda c:math.dist(c["xyz_mm"],p["xyz_mm"]))
+                    tube([p["xyz_mm"],ends[-1]["xyz_mm"]],ends[-1]["size_mm"][0],e["uid"],"M-DUCT")
+            elif "endcap" in e.get("family","").lower():
+                x,y=e["xyz_mm"][:2];w=ports[0]["size_mm"][0]
+                line((x,y-w/2),(x,y+w/2),"M-EQUIP",e["uid"])
+        vlo,vhi=vav["bounds_mm"]
+        rect(vlo[0],vlo[1],vhi[0],vhi[1],"M-EQUIP",vav["uid"])
+        label(vlo[0],vhi[1]+105,vav["mark"],115,source=vav["uid"])
+        for t in terms:
+            x,y=t["xyz_mm"][:2]
+            lo,hi=t["bounds_mm"]
+            rect(lo[0],lo[1],hi[0],hi[1],"M-EQUIP",t["uid"])
+            line(lo[:2],hi[:2],"M-EQUIP",t["uid"])
+            line((lo[0],hi[1]),(hi[0],lo[1]),"M-EQUIP",t["uid"])
+            tx,ty=(hi[0]+95,y+60) if y>(low+high)/2 else (x-380,lo[1]-145)
+            label(tx,ty,t["mark"],110,source=t["uid"])
+            label(tx,ty-145,f'{t["flow_l_s"]:g} L/s',102,source=t["uid"])
+        main_port=next(p for p in vav["ports"] if p["direction"]=="Out")
+        anchor=main_port["xyz_mm"]
+        first_x=min(t["xyz_mm"][0] for t in terms)
+        label(first_x+155,anchor[1]+240,size_text(main_port)+"   "+f'{vav["flow_l_s"]:g} L/s',96,source=vav["uid"])
+        chain=[left,*sorted(t["xyz_mm"][0] for t in terms),right]
+        for a,c in zip(chain,chain[1:]):
+            dimension((a,high),(c,high),360,src)
+        dimension((left,low),(right,low),-460,src)
+        sy=y1-2800
+        label(left,sy+620,vav["mark"]+"    /    AIRFLOW DIAGRAM    /    NTS",115,source=vav["uid"])
+        box=(left+85,sy-125,left+1280,sy+145)
+        rect(*box,"M-EQUIP",vav["uid"])
+        label(left+180,sy-40,f'{vav["flow_l_s"]:g} L/s',110,source=vav["uid"])
+        fork=left+1890
+        line((box[2],sy),(fork,sy),"M-DUCT",vav["uid"])
+        line((fork,sy-260),(fork,sy+260),"M-DUCT",vav["uid"])
+        for t,dy in zip(terms,(260,-260)):
+            line((fork,sy+dy),(fork+520,sy+dy),"M-DUCT",t["uid"])
+            label(fork+615,sy+dy-55,f'{t["mark"]}   {t["flow_l_s"]:g} L/s',110,source=t["uid"])
+    rx=x0+13580
+    line((rx-205,y0+600),(rx-205,y1-985))
+    label(x0+500,y1-1200,"SUPPLY AIR PLAN",170)
+    label(x0+500,y1-1430,"Level 1    /    Linked architectural room boundaries    /    1:50",110)
+    label(rx,y1-1200,"AIR DISTRIBUTION SCHEDULE",170)
+    label(rx,y1-1430,"Dimensions in mm   |   Design supply flow in L/s",104)
+    y=y1-1870
+    for b in checked["branches"]:
+        room=rooms[b["room"]]
+        rmin=Polygon([p[:2] for p in room["loops_mm"][0]]).bounds
+        vav=elements[b["vav"]]
+        label(rx,y,room["name"].upper()+" "+b["room"]+f'   |   {b["area_m2"]:.2f} m2',134)
+        y-=230
+        line((rx,y),(x1-520,y));y-=230
+        cols=(rx,rx+1420,rx+3110,rx+4080,rx+4940)
+        for col,title in zip(cols,("MARK","DUCT / NECK","L/s","EAST*","NORTH*")):label(col,y,title,100)
+        y-=230
+        for e in [vav,*[elements[k] for k in b["terminals"]]]:
+            p=next((p for p in e["ports"] if p["direction"]=="Out"),e["ports"][0])
+            x,yy=e["xyz_mm"][:2]
+            for col,val in zip(cols,(e["mark"],size_text(p),f'{e["flow_l_s"]:g}',f'{x-rmin[0]:.0f}',f'{yy-rmin[1]:.0f}')):
+                label(col,y,val,100,source=e["uid"])
+            y-=240
+        label(rx,y,"* From the inside southwest room corner.",92)
+        y-=490
+    label(rx,y,"CONNECTIONS AND LEVELS",140);y-=255
+    for desc in ("Main duct and flex sizes follow the saved RVT.",
+                 "Each VAV supply discharge feeds two diffusers.",
+                 "Each round branch takes off from the main.",
+                 "The main terminates at its native end cap."):
+        label(rx,y,desc,99);y-=195
+    y-=120
+    for b in checked["branches"]:
+        v=elements[b["vav"]];term=elements[b["terminals"][0]]
+        ip=next(p for p in b["interfaces"] if p["shape"]=="Round")
+        label(rx,y,v["mark"]+f'  |  primary inlet {size_text(ip)}, {ip["flow_l_s"]:g} L/s',100);y-=185
+        label(rx,y,f'Supply CL {v["xyz_mm"][2]:.0f}  /  ceiling {term["xyz_mm"][2]:.0f} above level',100);y-=280
+    for desc in ("Primary inlets are upstream tie-in points.",
+                 "Rectangular secondary inlets draw plenum air.",
+                 "Central plant and balancing are outside this issue."):
+        label(rx,y,desc,98);y-=190
+    y-=250
+    label(rx,y,"DUCT SIZE AND VELOCITY CHECK",138);y-=260
+    for col,title in zip((rx,rx+1590,rx+3250,rx+4410),("DUCT","SIZE (mm)","L/s","m/s")):label(col,y,title,103)
+    y-=125;line((rx,y),(x1-520,y));y-=215
+    for b in checked["branches"]:
+        for k in b["element_ids"]:
+            e=elements[k]
+            if e["category"]!="OST_DuctCurves":continue
+            p=e["ports"][0]
+            a=p["size_mm"]
+            area=(math.pi*a[0]**2/4 if p["shape"]=="Round" else a[0]*a[1])/1e6
+            speed=e["flow_l_s"]/1000/area
+            for col,val in zip((rx,rx+1590,rx+3250,rx+4410),(e["mark"],size_text(p),f'{e["flow_l_s"]:g}',f'{speed:.2f}')):
+                label(col,y,val,100,source=e["uid"])
+            y-=205
+        y-=90
+    label(rx,y-70,"Mean velocity = saved flow / nominal duct area.",99)
+    line((rx,y0+1550),(x1-520,y0+1550))
+    label(rx,y0+1230,"MECHANICAL    /    COORDINATION ISSUE",140)
+    label(rx,y0+940,"HV-01    |    LEVEL 1     |    A3     |    1:50",114)
+    label(rx,y0+670,"Source RVT  "+checked["model_sha256"][:16],102)
+    label(x0+500,y0+4300,"LEVEL 1 KEY PLAN",135)
+    key_pts=[p for r in all_rooms for ring in r["loops_mm"] for p in ring]
+    kx,ky=min(p[0] for p in key_pts),min(p[1] for p in key_pts)
+    for r in all_rooms:
+        for ring in r["loops_mm"]:
+            pts=[[x0+550+(p[0]-kx)*0.21,y0+1280+(p[1]-ky)*0.21] for p in ring]
+            poly(pts,"A-KEY",r["uid"])
+            if r in selected:
+                rect(min(p[0] for p in pts)+32,min(p[1] for p in pts)+32,
+                     max(p[0] for p in pts)-32,max(p[1] for p in pts)-32,"M-EQUIP",r["uid"])
+                label(min(p[0] for p in pts)+100,min(p[1] for p in pts)+160,r["number"],100)
+    lx=x0+6500;ly=y0+4200
+    label(lx,ly,"PLAN LEGEND",135)
+    for i,(name,layer) in enumerate((("Rigid supply duct","M-DUCT"),("Flexible final connection","M-FLEX"))):
+        cy=ly-370-i*310;tube([[lx,cy],[lx+580,cy]],120,sheet_source,layer)
+        label(lx+720,cy-42,name,110)
+    label(lx,ly-1150,"VAV  Variable air volume unit",105)
+    label(lx,ly-1380,"SA    Ceiling supply diffuser",105)
+    label(lx,ly-1610,"D     Circular duct diameter",105)
+    label(lx,ly-1840,"CL   Duct centreline",105)
+    return dict(schema="bsa.drawing-document/1",source=sheet_source,units="mm",layers=layers,blocks={},
+                entities=rows,sheet=dict(paper="A3",window=[x0,y0,x1,y1],scale=50,title="LEVEL 1    /    SALES OFFICES    /    SUPPLY AIR",
+                number="HV-01",reference_length=1000))
+
+
+def run(inventory,reopened,brief,model,out,*,autocad=None):
+    out=Path(out).resolve()
+    if not workspace.intake_output(out):
+        raise ValueError("Expected a new project drawing output")
+    verified=check(inventory,reopened,brief,model)
+    spec=recipe(read(reopened),verified)
+    out.mkdir(parents=True,exist_ok=False)
+    project=out/"drawing.json"
+    write(project,spec)
+    drawing=drawing_document.run(project,out/"sheet",autocad=autocad)
+    result=dict(model=verified,drawing=drawing,source_readback_sha256=digest(Path(reopened)))
+    write(out/"floor-sheet.json",result)
+    return result

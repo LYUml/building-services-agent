@@ -22,6 +22,10 @@ def catalogue():
         ('IFC port issues','bsa ifc-port-bcf','bsa_export_ifc_port_bcf','saved IFC and positional tolerance','BCF 3 archive, components and camera views'),
         ('air terminal placement','bsa revit-prepare-hvac-placement','bsa_review_revit_hvac_placement','floor export, point proposals and optional RVT/type mapping','placement review and model-bound native rehearsal'),
         ('native Revit air terminal and duct','bsa coordination revit-terminal','bsa_connect_revit_terminal','reviewed working RVT, placement and approved straight duct basis','native family, duct and reciprocal connector readback'),
+        ('native floor inventory and VAV branches','bsa coordination floor-graph','bsa_prepare_native_floor_graph','working RVT, selected architectural link, optional reviewed branch plan','manual native Dynamo graph and saved room, host-face and connector readback'),
+        ('linked rooms to two-outlet VAV branches','bsa coordination floor-plan','bsa_plan_native_floor_branches','native floor inventory, issued room duties and native family mapping','MOOSAS boundary checks and source-bound device and route plan'),
+        ('reopened native floor verification','bsa coordination floor-check','bsa_check_native_floor','original native inventory, reopened inventory, source duties and saved RVT','preserved elements, reciprocal HVAC topology, linked ceiling support, sizes and flow reconciliation'),
+        ('native duct sizes and flows to DWG','bsa coordination floor-sheet','bsa_draw_native_floor_sheet','original and reopened floor records, issued duties and saved RVT','editable 1:50 HVAC plan, native duct and diffuser schedule and measured AutoCAD plot'),
         ('native electrical connections','bsa delivery verify-three-phase-contacts','bsa_verify_three_phase_contacts','saved schematic, network and electrical study','bus and circuit contact report'),
         ('residential water sizing','bsa hydro-cold-water','bsa_estimate_residential_water','reviewed fixture inventory, criteria and catalogue','tank, meter and branch diameters'),
         ('source network drawings','bsa workflow','bsa_run_tagged_network_delivery','verified network issue and model-linked schedule','native drawing, traceable labels and component schedule'),
@@ -81,6 +85,21 @@ def configure(sub):
     for name in ('review','route','model'):native.add_argument(name,type=Path)
     native.add_argument('--out',type=Path,required=True);native.add_argument('--horizun',type=Path,required=True)
     native.add_argument('--saved-model',type=Path,help='Verify a separately saved and opened native RVT revision')
+    floor=commands.add_parser('floor-graph',help='Prepare the manual Dynamo operation for an explicitly selected active RVT')
+    floor.add_argument('action',choices=('inventory','author','inspect'))
+    for name in ('model','link'):floor.add_argument(name,type=Path)
+    floor.add_argument('--plan',type=Path)
+    floor.add_argument('--out',type=Path,required=True)
+    plan=commands.add_parser('floor-plan',help='Recognise linked ceiling bays and plan native VAV branches')
+    for name in ('inventory','model','brief','mapping'):plan.add_argument(name,type=Path)
+    plan.add_argument('--out',type=Path,required=True)
+    for name in ('moosas-upstream','moosas-deps'):plan.add_argument('--'+name,type=Path)
+    check=commands.add_parser('floor-check',help='Reconcile the reopened native floor against the original and issued duties')
+    for name in ('inventory','reopened','brief','model'):check.add_argument(name,type=Path)
+    sheet=commands.add_parser('floor-sheet',help='Draw the reviewed native supply branches with actual duct sizes and terminal flows')
+    for name in ('inventory','reopened','brief','model'):sheet.add_argument(name,type=Path)
+    sheet.add_argument('--out',type=Path,required=True)
+    sheet.add_argument('--autocad',type=Path,help='AutoCAD Core Console for native save, reopen and fixed-scale plot')
 
 
 def dispatch(args):
@@ -95,6 +114,18 @@ def dispatch(args):
     elif args.operation=='revit-terminal':
         from .revit_terminal_link import run
         result=run(args.review,args.route,args.model,args.out,args.horizun,verify=args.action=='verify',saved_model=args.saved_model)
+    elif args.operation=='floor-graph':
+        from .revit_floor import graph
+        result=graph(args.model,args.link,args.out,action=args.action,plan=args.plan)
+    elif args.operation=='floor-plan':
+        from .floor_branches import plan
+        result=plan(args.inventory,args.model,args.brief,args.mapping,args.out,upstream=args.moosas_upstream,deps=args.moosas_deps)
+    elif args.operation=='floor-check':
+        from .floor_network_check import check
+        result=check(args.inventory,args.reopened,args.brief,args.model)
+    elif args.operation=='floor-sheet':
+        from .floor_network_sheet import run
+        result=run(args.inventory,args.reopened,args.brief,args.model,args.out,autocad=args.autocad)
     else:
         from .fitting_detail import process
         if args.autocad and args.action!='run':

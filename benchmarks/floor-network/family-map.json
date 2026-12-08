@@ -1,0 +1,10 @@
+{
+  "level_id": 30,
+  "system_duct_id": 1006482,
+  "type_ids": {
+    "vav": 549032, "terminal": 1006102, "rect": 139185, "round": 139187,
+    "flex": 139193, "cap": 580869
+  },
+  "plenum_centre_above_ceiling_mm": 304.8,
+  "basis": "Loaded Level 1 teaching-model VAV, ceiling diffuser, supply duct routing preferences, flex and rectangular cap. Match the original teaching-model branch centreline elevation above this level's ACT ceiling."
+}

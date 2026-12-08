@@ -2995,3 +2995,12 @@ contract. See the [scope matrix and actual trial](../adapters/revit/README.md#hv
 ### Agent selection in two synthetic project tasks
 
 Fresh Sol sessions received project inputs and requested outputs without tool names. In Windows workspace-write mode one ran the cold-water CLI and selected a 2,000 L tank against a 1,500 L requirement at 0.342 L/s. The other ran the HVAC placement CLI and flagged the return terminal 1.524 m beyond the outline, while accepting the supply terminal and VAV positions. The failed placement check returned exit 2 and produced its review as designed. The earlier cold-water run needed a temporary-directory workaround. After the staging fix a new session used the normal CLI successfully. The [independent output checks](evidence/hydro-hvac-tool-adoption.json) cover input preservation and the two expected results. These trials did not measure comparative drafting performance.
+# Native sales-office floor
+
+The Level 1 supply branch workflow composes the pinned MOOSAS surface recognizer with the
+Revit 2027.3 native Dynamo PythonNet3 host, linked ceiling references, Autodesk family and MEP
+creation APIs, and the existing ezdxf and AutoCAD plotting path. The native model preflight found
+the actual discharge, diffuser neck and routing types in the selected sample. An unqualified
+native flex creation selected 304.8 mm and inserted eight reducers across four outlets.
+Sizing from the terminal connector before connection gave 152.4 mm throughout the four branches
+and removed the redundant reducers. [Native evidence](evidence/native-sales-floor.json).

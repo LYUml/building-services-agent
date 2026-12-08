@@ -1,5 +1,11 @@
 # Attribution and upstream integration register
 
+The sales-floor benchmark obtains two hash-pinned RVTs from Autodesk's public
+mechanical-systems training lesson. The ZIP, RVTs, licensed Revit/Dynamo host and AutoCAD
+engine remain external. BSA's original native adapter calls the installed Revit API and the
+existing pinned MOOSAS, ezdxf and AutoCAD adapters. The BSA repository distributes the
+work order, adapter and derived measurements. [Publisher and source hashes](benchmarks/floor-network/brief.json)
+
 Service opening coordination uses the pinned IfcOpenShell 0.8.5 feature and
 geometry APIs, Manifold3D 3.5.4 Mesh64 Booleans and distance, textalloc 1.2.4
 and ezdxf 1.4.5. The textalloc package fingerprints are included in the

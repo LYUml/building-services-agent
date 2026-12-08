@@ -25,6 +25,7 @@ OPERATIONS=frozenset('bsa.'+module+'.'+name for module,names in {
     'ifc_opening_sections':'check', 'ifc_opening_ids':'run',
     'coordination_tools':'rooms providers run_provider', 'hydro_estimate':'estimate', 'fitting_detail':'process',
     'revit_hvac_placement':'run','revit_terminal_link':'run',
+    'revit_floor':'graph','floor_branches':'plan','floor_network_check':'check','floor_network_sheet':'run',
     'project_start':'start', 'engineering_handoff':'template run verify',
     'workflow':'execute', 'workflow_status':'diagnose', 'source_page':'run',
     'visual_transcription':'prepare', 'source_review':'run',

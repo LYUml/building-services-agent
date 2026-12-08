@@ -107,6 +107,30 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
                       model=local(model) if model else None,mapping=local(mapping) if mapping else None)
 
     @server.tool(annotations=write)
+    def bsa_prepare_native_floor_graph(action:str,model:str,link:str,out:str,plan:str|None=None)->dict[str,Any]:
+        """Prepare a manual Revit Dynamo operation for the selected host copy and loaded architectural link."""
+        return invoke('bsa.revit_floor.graph',local(model),local(link),local(out),action=action,
+                      plan=local(plan) if plan else None)
+
+    @server.tool(annotations=write)
+    def bsa_plan_native_floor_branches(inventory:str,model:str,brief:str,mapping:str,out:str)->dict[str,Any]:
+        """Recognise actual linked room and ceiling bays and plan two-terminal VAV branches with design flows."""
+        runtime=options.get('module_runtime') or {}
+        return invoke('bsa.floor_branches.plan',local(inventory),local(model),local(brief),local(mapping),local(out),
+                      upstream=runtime.get('upstream'),deps=runtime.get('deps'))
+
+    @server.tool(annotations=read)
+    def bsa_check_native_floor(inventory:str,reopened:str,brief:str,model:str)->dict[str,Any]:
+        """Check native device hosts, downstream connections, sizes, airflow and preservation against a saved RVT."""
+        return invoke('bsa.floor_network_check.check',local(inventory),local(reopened),local(brief),local(model))
+
+    @server.tool(annotations=write)
+    def bsa_draw_native_floor_sheet(inventory:str,reopened:str,brief:str,model:str,out:str)->dict[str,Any]:
+        """Draw the reopened supply network, actual duct sizes, terminal duties and native setting-out in CAD."""
+        return invoke('bsa.floor_network_sheet.run',local(inventory),local(reopened),local(brief),local(model),local(out),
+                      autocad=options.get('autocad'))
+
+    @server.tool(annotations=write)
     def bsa_connect_revit_terminal(review:str,route:str,model:str,out:str)->dict[str,Any]:
         """Create a reviewed air terminal and a straight duct on the active project RVT working copy. Re-read both connectors."""
         return invoke('bsa.revit_terminal_link.run',local(review),local(route),local(model),local(out),horizun)

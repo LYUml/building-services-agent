@@ -1,5 +1,15 @@
 # BIM and CAD coordination tools
 
+The linked-floor workflow connects Revit room boundaries, MOOSAS recognition, native
+ceiling-mounted supply diffusers, fan-powered VAVs and duct routing to a reopened dimensioned
+DWG. Start with `bsa coordination floor-graph inventory` and `floor-plan`. Use the host's
+manual Dynamo Run on the selected RVT for `floor-graph author` and a fresh `floor-graph inspect`
+after Save, Close and Open. `floor-check` reconciles the original inventory, reciprocal physical
+peers, host faces and issued flows. `floor-sheet` uses measured geometry to draw the plan,
+schematics and schedules. The public teaching-floor brief specifies both room pairs and the
+upstream interfaces. [Work order and reproducible inputs](../../benchmarks/floor-network)
+and [native run measurements](../evidence/native-sales-floor.json).
+
 `bsa coordination list` shows each task's CLI, MCP tool, input files and output. `bsa coordination providers` discovers the 17 installed provider adapters from the Python package and checks their identities against BSA's existing registry. The MCP equivalents are `bsa_list_coordination_tools` and `bsa_list_coordination_providers`. Results carry source identities and can be passed to the next operation.
 
 | Engineering task | Formal entry and upstream | Observed issue or drawing |

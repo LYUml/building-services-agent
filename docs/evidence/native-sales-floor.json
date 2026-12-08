@@ -1,0 +1,22 @@
+{
+  "scope": "Development run on the pinned Autodesk Level 1 floor. Revit native save, close, reopen and AutoCAD DWG reopen and plot.",
+  "source": "benchmarks/floor-network/brief.json",
+  "reopened_model_sha256": "0092cc07cb1d0962faa89f93adfc3090c865698904c593e62066fe1f6b3f91ba",
+  "link_sha256": "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e",
+  "model_modified_at_reopen_check": false,
+  "rooms_in_link": 16,
+  "ceilings_in_link": 11,
+  "existing_mep_elements_preserved": 44,
+  "new_native_mep_elements": 22,
+  "new_reciprocal_peer_pairs": 20,
+  "branches": [
+    {"room":"010","moosas_area_m2":22.705464795,"native_area_m2":22.705464796,"vav_id":1059057,"terminals":[1059063,1059076],"ceiling":372662,"diffuser_l_s":[45,55],"vav_discharge_l_s":100},
+    {"room":"011","moosas_area_m2":22.555727177,"native_area_m2":22.555727174,"vav_id":1059086,"terminals":[1059091,1059103],"ceiling":372670,"diffuser_l_s":[50,60],"vav_discharge_l_s":110}
+  ],
+  "trunk_mm":[355.6,279.4],
+  "round_branch_and_flex_mm":152.4,
+  "open_airside_interfaces_per_vav":["primary supply inlet","secondary plenum induction"],
+  "rejected_controls":["altered diffuser flow","missing reciprocal peer","enlarged port","wrong linked ceiling","altered original connector","unsaved document"],
+  "sheet":{"number":"HV-01","paper":"A3","scale":50,"reopened_entities":266,"native_dimensions":8,"reference_expected_mm":20,"reference_measured_mm":20.023667,"plot_sha256":"aa1d3b454d2e4904df5898007d9ce0e8e120735068d808b3cd9034c56c4bfcea","review":"Rendered the issued plot and checked both terminal schedules, branch diagrams, dimension chains, labels, key plan, velocity table, units and title."},
+  "comparison":"Separate controlled submissions are required to measure the Codex comparison."
+}

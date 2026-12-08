@@ -1,0 +1,117 @@
+"""Independently reconcile the issued Revit floor with its original native inventory."""
+from collections import Counter
+from math import dist
+from pathlib import Path
+
+from .cli import digest
+from .floor_branches import read
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def compare(before, after, work):
+    from shapely.geometry import Point, Polygon
+    require(before["link_sha256"] == after["link_sha256"], "Architectural link changed")
+    require(after["action"]=="inspect" and after.get("model_modified") is False,
+            "Read the saved, unmodified working model through the native inspect operation")
+    old = {e["id"]:e for e in before["elements"]}
+    all_rows = {e["id"]:e for e in after["elements"]}
+    for key, original in old.items():
+        fresh = all_rows.get(key)
+        require(fresh and fresh["uid"]==original["uid"], "Original element disappeared")
+        for name in ("type_id","category","mark","xyz_mm","path_mm","host_face","flow_l_s"):
+            require(original.get(name)==fresh.get(name), f"Original element {key} changed its {name}")
+        require(sorted(original["ports"],key=lambda p:p["id"])==sorted(fresh["ports"],key=lambda p:p["id"]),
+                f"Original physical connections or port measurements changed on {key}")
+    for name in ("rooms","ceilings"):
+        require(before["architecture"][name]==after["architecture"][name],f"Original architectural {name} changed")
+    new = {k:e for k,e in all_rows.items() if k not in old}
+    require(new, "No native MEP additions")
+    nodes = {k:set() for k in new}
+    for key,e in new.items():
+        require(e["ports"],f"No physical HVAC ports on {key}")
+        for p in e["ports"]:
+            for target,port_id in p["peers"]:
+                require(target in new,f"Unexpected external neighbour on {key}")
+                other = next((v for v in new[target]["ports"] if v["id"]==port_id),None)
+                require(other and [key,p["id"]] in other["peers"],f"One-way physical link on {key}")
+                separation = dist(p["xyz_mm"],other["xyz_mm"])
+                is_tap = (e["category"]=="OST_DuctCurves" and p["id"]>1 or
+                          new[target]["category"]=="OST_DuctCurves" and port_id>1)
+                if is_tap:
+                    trunk_port=p if e["category"]=="OST_DuctCurves" else other
+                    residual=min(abs(separation-v/2) for v in trunk_port["size_mm"])
+                    require(separation<=0.5 or residual<=0.5,"Takeoff is displaced from the trunk face")
+                else:
+                    require(separation<=0.5,"Connected end frames are displaced")
+                    require(p["shape"]==other["shape"] and len(p["size_mm"])==len(other["size_mm"])
+                            and all(abs(a-b)<=0.5 for a,b in zip(sorted(p["size_mm"]),sorted(other["size_mm"]))),
+                            "Connected duct ends have unequal sizes")
+                nodes[key].add(target)
+    issued=[]
+    assigned=set()
+    for number,duties in work["room_duties_l_s"].items():
+        room=next(r for r in after["architecture"]["rooms"] if r["number"]==number)
+        poly=Polygon([p[:2] for p in room["loops_mm"][0]],[[p[:2] for p in ring] for ring in room["loops_mm"][1:]])
+        require(abs(poly.area/1e6-room["area_m2"])<=0.02,"Room area disagrees with the native polygon")
+        devices=[e for e in new.values() if e.get("xyz_mm") and poly.contains(Point(e["xyz_mm"][:2]))]
+        vavs=[e for e in devices if e["category"]=="OST_MechanicalEquipment" and "vav" in e.get("family","").lower()]
+        terms=[e for e in devices if e["category"]=="OST_DuctTerminal"]
+        require(len(vavs)==1 and len(terms)==len(duties),f"Wrong device count in room {number}")
+        vav=vavs[0]
+        require(all(e.get("mark") for e in [vav,*terms]),"Missing editable equipment or terminal mark")
+        q=[e["flow_l_s"] for e in terms]
+        require(all(abs(a-b)<=0.5 for a,b in zip(sorted(q),sorted(duties))),"Terminal flow differs from the duty schedule")
+        outlets=[p for p in vav["ports"] if p["direction"]=="Out"]
+        require(len(outlets)==1 and len(outlets[0]["peers"])==1 and abs(outlets[0]["flow_l_s"]-sum(q))<=0.5
+                and abs(vav["flow_l_s"]-sum(q))<=0.5,"VAV discharge must carry its terminal sum")
+        reached=set()
+        pending=[vav["id"]]
+        while pending:
+            key=pending.pop()
+            if key not in reached:
+                reached.add(key)
+                pending.extend(nodes[key]-reached)
+        require(not reached.intersection(assigned),"The two downstream branches are cross-connected")
+        require({k for k in reached if new[k]["category"]=="OST_DuctTerminal"}=={e["id"] for e in terms},
+                "Wrong terminal identities on the VAV discharge")
+        caps=[]
+        for key in reached:
+            e=new[key]
+            if "endcap" in e.get("family","").lower():
+                caps.append(e["mark"])
+            if key!=vav["id"]:
+                require(all(p["peers"] for p in e["ports"]),f"Open downstream connector on {key}")
+            if e.get("path_mm"):
+                require(all(poly.buffer(0.5).covers(Point(p[:2])) for p in e["path_mm"]),"Duct exits its assigned room")
+            if e["category"] in ("OST_FlexDuctCurves","OST_DuctCurves"):
+                require(all(all(n>0 for n in p["size_mm"]) for p in e["ports"]),"Missing native duct dimensions")
+        interfaces=[p for p in vav["ports"] if not p["peers"]]
+        require(sorted((p["direction"],p["shape"]) for p in interfaces)==[("In","Rectangular"),("In","Round")],
+                "Unexpected open VAV interfaces")
+        for e in terms:
+            linked=e.get("host_face")
+            require(linked and linked[0]==after["architecture"]["link_id"],"Diffuser lacks its actual linked ceiling host")
+            ceiling=next((c for c in after["architecture"]["ceilings"] if c["id"]==linked[1] and
+                         Polygon([p[:2] for p in c["loops_mm"][0]]).covers(Point(e["xyz_mm"][:2]))),None)
+            require(ceiling and abs(ceiling["loops_mm"][0][0][2]-e["xyz_mm"][2])<=0.5,"Incorrect ceiling support or height")
+        assigned.update(reached)
+        issued.append(dict(room=number,area_m2=room["area_m2"],vav=vav["id"],discharge_l_s=vav["flow_l_s"],
+                           terminals=[e["id"] for e in sorted(terms,key=lambda r:r["mark"])],
+                           element_ids=sorted(reached),end_caps=caps,interfaces=interfaces))
+    require(assigned==set(new),"Unassigned new MEP elements")
+    tags=[e["mark"] for e in new.values() if e["mark"]]
+    require(max(Counter(tags).values())==1,"Duplicate new element mark")
+    return dict(original_elements_preserved=len(old),new_elements=len(new),physical_links=sum(map(len,nodes.values()))//2,
+                branches=issued,model_sha256=after["model_sha256"],link_sha256=after["link_sha256"])
+
+
+def check(inventory, reopened, brief, model):
+    saved=read(reopened)
+    model=Path(model).resolve()
+    require(Path(saved["document"]).resolve()==model and digest(model)==saved["model_sha256"],
+            "Readback does not match the selected saved RVT")
+    return compare(read(inventory),saved,read(brief))
