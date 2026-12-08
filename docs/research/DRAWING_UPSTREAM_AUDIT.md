@@ -6,6 +6,12 @@ The public floor trial used MOOSAS, native Revit/Dynamo, Shapely, ezdxf, AutoCAD
 
 ## Source maintenance at the audited revision
 
+The beta.3 release was installed from its ZIP with an empty local application-data
+directory and no Git or Python on PATH. The shipped MOOSAS module recognized Sales
+010 and 011. Revit reopened the authored model with ten editable plan labels, and
+the AutoCAD plot and eight native dimensions were checked against the saved model.
+[Release, source identities and measurements](../evidence/windows-floor-release-beta3.json)
+
 The 88 entries are the upstreams in the drawing inventory at BSA commit `305359a5e941dccafc09e534081ecf0996b5674c`. BSA itself and the commercial Revit, AutoCAD, K-Select and DIALux applications are outside this count. Two repository origins belong to LYUml and 86 belong to other publishers. Each row below counts once by the location of the selected implementation or resource. The CLI and MCP return this as `source_boundary` and link its basis in `source_evidence`. The existing `status` and `evidence` fields describe execution or research.
 
 | Source boundary | Repositories | What BSA maintains or needs |

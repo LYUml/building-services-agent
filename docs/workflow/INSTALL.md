@@ -69,6 +69,8 @@ than deleting user data. Do not move an installed Python virtual environment.
 The source ZIP includes the runtime, contracts, samples and project skills.
 Native checks cover the declared two-room work order. Inspect the plot and
 apply the project's engineering criteria before issuing a drawing.
+The [beta.3 installation and native acceptance record](../evidence/windows-floor-release-beta3.json)
+identifies the tested download, model, plots, room areas and measured branch flows.
 ## Historical CAD evidence in source archives
 
 Source archives omit the historical CAD artifacts marked `export-ignore` in
