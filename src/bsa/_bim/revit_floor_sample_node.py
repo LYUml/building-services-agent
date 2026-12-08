@@ -1,0 +1,55 @@
+"""Appended to the normal Revit floor graph for the isolated public training model."""
+import time
+
+
+def sample():
+    host = active_copy()
+    app = host.Application
+    root = os.path.dirname(JOB["output"])
+    if os.path.exists(JOB["output"]) or os.path.exists(os.path.join(root, "inventory.json")):
+        raise ValueError("This sample has already started. Preserve its results and select a fresh run.")
+    with open(JOB["model"], "rb") as stream:
+        if hashlib.sha256(stream.read()).hexdigest() != JOB["original_sha256"]:
+            raise ValueError("Working model differs from the public training model")
+    doc = app.OpenDocumentFile(JOB["model"])
+    before = run_floor(doc, "inventory")
+    publish_native(os.path.join(root, "inventory.json"), before)
+    # Setup plans in its own Python runtime while Revit holds this private document.
+    deadline = time.monotonic() + 180
+    plan_file = os.path.join(root, "reviewed-plan.json")
+    while not os.path.isfile(plan_file):
+        if time.monotonic() >= deadline or os.path.exists(os.path.join(root, "planning-error.txt")):
+            raise RuntimeError("The installer did not return a source-checked public floor plan")
+        time.sleep(0.25)
+    with open(plan_file, encoding="utf-8") as stream:
+        plan = json.load(stream)
+    written = run_floor(doc, "author", plan)
+    publish_native(os.path.join(root, "authored.json"), written)
+    active_copy()
+    doc.Save()
+    if doc.IsModified or not doc.Close(False):
+        raise RuntimeError("Could not close the saved sample for independent reopening")
+    reopened = app.OpenDocumentFile(JOB["model"])
+    measured = run_floor(reopened, "inspect")
+    if reopened.IsModified:
+        raise ValueError("Reopened sample has unsaved changes")
+    publish_native(os.path.join(root, "reopened.json"), measured)
+    if not reopened.Close(False):
+        raise RuntimeError("Could not close the verified, saved document")
+    return dict(action="sample", model=JOB["model"], model_sha256=measured["model_sha256"],
+                saved_closed_reopened=True, application=measured["application"])
+
+
+if "JOB" in globals() and JOB["action"] == "sample":
+    try:
+        import clr
+        clr.AddReference("RevitServices")
+        clr.AddReference("RevitAPI")
+        from Autodesk.Revit import DB
+        from RevitServices.Persistence import DocumentManager
+        from System.Collections.Generic import List
+        report = sample()
+    except Exception:
+        report = dict(error=traceback.format_exc(), action="sample")
+    publish_native(JOB["output"], report)
+    OUT = report.get("error", JOB["output"])

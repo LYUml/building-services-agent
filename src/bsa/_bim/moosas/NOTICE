@@ -1,0 +1,12 @@
+MOOSAS room geometry
+
+Derived from KLEGB/MOOSAS, commit dbf4eb6ed955a1ba9d5052ed0e1d4a9f3411a66c.
+Authors listed by the upstream project include Jun Xiao, Yihui Li, and Hongzhong Chen.
+The original files retain their notices. Their original paths under MoosasPy and
+SHA-256 fingerprints are recorded in upstream.json. See LICENSE (Apache-2.0).
+
+BSA maintains the selected geometry transform, space model and XML/GEO readback
+inside its own package. BSA supplies the package entry, a geometry-only model
+dispatcher and an empty template catalogue. In model/metadata.py BSA rejects
+external thermal metadata during geometry-only readback. Engineering design values come from
+the selected project. BSA does not distribute upstream simulations or binaries.

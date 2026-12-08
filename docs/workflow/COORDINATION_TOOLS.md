@@ -58,7 +58,7 @@ Use a source checkout and the optional engines for the task. Set `BSA_PROJECT_RO
 ```powershell
 bsa coordination fitting run benchmarks/fitting-detail/source.json --out runs/fitting-issue --cadquery-python C:/envs/cadquery/Scripts/python.exe
 bsa coordination fitting verify benchmarks/fitting-detail/source.json --out runs/fitting-issue --cadquery-python C:/envs/cadquery/Scripts/python.exe
-bsa coordination rooms examples/moosas-transform/l-shaped-room.request.json --moosas-upstream tools/moosas-review --moosas-deps tools/moosas-exchange-deps --out runs/room-issue
+bsa coordination rooms examples/moosas-transform/l-shaped-room.request.json --out runs/room-issue
 bsa coordination module examples/modular/water-graph.json --provider wntr.epanet-steady --out runs/water-issue
 bsa ifc-openings sections source.ifc requests.csv --out issued-openings --tolerance-mm 0.5
 ```
@@ -69,7 +69,7 @@ For an end-to-end room example, use `examples/moosas-transform/build_workflow.py
 
 ```powershell
 python examples/moosas-transform/build_workflow.py --out runs/hv01-input --sources C:/host/regulatory-sources --air-balance --terminal-allocation --drawing-settings examples/moosas-transform/terminal-sheet-title.json --native-settings examples/moosas-transform/terminal-native-sheet.json
-bsa workflow runs/hv01-input/plan.json --out runs/hv01 --moosas-upstream tools/moosas-review --moosas-deps tools/moosas-exchange-deps --autocad "C:/Program Files/Autodesk/AutoCAD 2027/accoreconsole.exe"
+bsa workflow runs/hv01-input/plan.json --out runs/hv01 --autocad "C:/Program Files/Autodesk/AutoCAD 2027/accoreconsole.exe"
 ```
 
 ## Revit model and connection

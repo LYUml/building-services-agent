@@ -4,8 +4,11 @@ Source-backed tools for a host AI: requirements, engineering calculations,
 editable CAD/BIM, iteration and checked deliverables across building services.
 The host interprets sources and assumptions; tool success is not design approval.
 
-Windows source prerelease: [v0.1.0-beta.2](https://github.com/LYUml/building-services-agent/releases/tag/v0.1.0-beta.2).
-Extract the source ZIP and run `Setup.cmd`; see the installation guide below.
+Download the named source ZIP from [GitHub Releases](https://github.com/LYUml/building-services-agent/releases).
+On Windows x64, extract it and run **Setup.cmd**. The HVAC installation provisions Python,
+the room-recognition dependencies and the project skills. With Revit 2027 and AutoCAD installed
+it opens an isolated copy of the public sales floor and issues an editable RVT, DWG and PDF.
+The [installation guide](docs/workflow/INSTALL.md) describes the native host prompts and output locations.
 
 ## Start here
 

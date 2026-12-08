@@ -1,31 +1,35 @@
 # Install the prerelease
 
-Windows CPython 3.12 and Git are prerequisites. AutoCAD is separately licensed
-and installed; this setup never installs native applications, changes system
-PATH, grants project trust or changes global MCP settings.
-
-Download the named source asset from GitHub Releases (for beta.2,
-`building-services-agent-0.1.0b2-source.zip`) and extract it into a writable
-folder, or use a Git clone. Setup uses the release asset's manifest or the
-clone's Git history. GitHub's automatic **Code → Download ZIP** archive omits
-both. Individual `SKILL.md` files provide instructions for the BSA runtime.
-Double-click **Setup.cmd** (or run it in a terminal to retain its output).
-The launcher can reuse an existing Codex-managed Python 3.12. If Python is
-missing, install CPython 3.12 and retry. Internet access is required for pinned
-Python packages and Git source history. Keep the installed source folder in place.
+On Windows x64, download `building-services-agent-0.1.0b3-source.zip` from the
+[release assets](https://github.com/LYUml/building-services-agent/releases). Extract
+it into a writable folder and double-click **Setup.cmd**. Keep that folder in place.
+The first run needs internet access for Python packages and the public Autodesk
+sample. Setup reuses a compatible Python 3.12 or downloads and verifies a private
+copy under `%LOCALAPPDATA%\BSA\runtimes`. The archive includes the room engine
+and immutable reference library. You can install it on a PC without Git.
 
 ```powershell
 .\Setup.cmd
 .\Setup.cmd --profile hvac --project-root "C:\Projects\My building" --autocad "C:\Program Files\Autodesk\AutoCAD 2027\accoreconsole.exe"
 ```
 
-The default CAD profile includes drawing, MCP, project configuration, document
-intake, modules and reports. HVAC adds the existing network and spatial extras.
-The native two-room Revit floor workflow was added to `main` after beta.2.
-Use a Git clone containing the floor commands and select the HVAC profile.
-Room recognition also requires the pinned MOOSAS sources and their separate
-geometry dependencies. The verified RVT workflow runs in Revit 2027.3 with
-Dynamo/PythonNet3, and DWG reopening and plotting use AutoCAD Core Console.
+The default HVAC profile includes drawing, rooms, networks, MCP, project skills
+and reports. The installer creates a small editable DXF under `.bsa`. With Revit
+2027 and AutoCAD Core Console detected, it downloads the hash-checked Autodesk
+floor and starts a separate Revit session. If the host shows its initial Dynamo
+welcome screen, select **Launch Dynamo**. If it asks to open the generated **Issue
+floor.dyn**, review the named file and open it for this run. The manual Run button
+is available if your host opens the graph in manual mode. Keep Setup open until
+the new floor and sheet paths appear in `.bsa/setup-result.json`.
+
+The floor outputs are under `runs/Sales Level 1 …` in the selected project.
+`model/M04_01_2024_001.rvt` is the issued model. Keep the architectural link
+beside it. `issue/sheet/Drawing.dwg` and `Drawing.pdf` carry the measured
+sizes and flows. The planning and readback files remain available for review.
+Use `--skip-floor` to install without opening the Autodesk sample, or
+`--profile cad` for just the drawing profile. Use `--revit` to select a Revit
+2027 executable outside its usual location. The package uses the user's licensed
+Revit, built-in Dynamo/PythonNet3 and AutoCAD installations.
 The optional manufacturer schedule adds the K-Select toolkit interpreter.
 [Floor workflow and host settings](COORDINATION_TOOLS.md)
 Other optional solvers remain opt-in; see [capabilities](CANDIDATE_SUPPORT.md).
@@ -54,18 +58,15 @@ Open that project in Codex and review normal project trust; other MCP hosts can
 reuse the saved command, args, cwd and environment. Host UI connection is a
 separate check. Never select an archived workspace.
 
-An extracted release restores its exact commit's Git objects for immutable
-reference retrieval without checking out or overwriting source files. Existing
-Git checkouts are reused. Rerunning setup reuses its isolated environment and
+Current release archives include committed-file identities and the reference bytes.
+Setup verifies them locally. Git checkouts use their own history. Rerunning setup reuses its isolated environment and
 refreshes pinned dependencies; logs and historical engineering runs are retained.
 No existing `.venv` is changed. To start over, extract into a fresh folder rather
 than deleting user data. Do not move an installed Python virtual environment.
 
-The ZIP is a complete source-layout distribution, not a standalone wheel or
-bundled AutoCAD. Native save/reopen, visual plots and engineering applicability
-still need project-specific review. Revit native authoring and whole-project
-statutory certification are not release claims. Software prerelease publication
-does not mean the user has accepted an engineering deliverable.
+The source ZIP includes the runtime, contracts, samples and project skills.
+Native checks cover the declared two-room work order. Inspect the plot and
+apply the project's engineering criteria before issuing a drawing.
 ## Historical CAD evidence in source archives
 
 Source archives omit the historical CAD artifacts marked `export-ignore` in

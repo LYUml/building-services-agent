@@ -19,8 +19,9 @@ Preserve an end-to-end building-services workflow:
 5. Reconcile drawings, calculations, equipment information and reports.
 6. Verify native reopening/plots and return explicit engineering review items.
 
-Measured values, assumptions and targets stay separate. Reuse pinned verified
-upstream engines and preserve their attribution; do not replace them gratuitously.
+Measured values, assumptions and targets stay separate. Bring feasible licensed engineering
+algorithms into BSA as attributed source modules with native drawing regression checks. Pin and
+provision larger shared engines. Use the user's installed Revit and AutoCAD for their native formats.
 
 ## Required architecture and reuse
 

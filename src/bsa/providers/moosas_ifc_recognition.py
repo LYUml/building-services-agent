@@ -29,9 +29,10 @@ def execute(request,paths,runtime,out):
     def outcome(status,code,message):return dict(status=status,diagnostics=[dict(code=code,message=message)],payload=None,pins=pins)
     try:values=settings(paths['settings'])
     except (ValueError,OSError,KeyError) as exc:return outcome('failed','invalid_source_settings',str(exc))
-    if not runtime.get('upstream') or not runtime.get('deps'):return outcome('unavailable','runtime_missing','Explicit pinned MOOSAS upstream/dependencies required')
     if not allowed(out) or any(not allowed(p) for p in paths.values()):
         return outcome('unavailable','runtime_incompatible','Explicitly host-selected source/output workspace required')
+    if bool(runtime.get('upstream')) != bool(runtime.get('deps')):
+        return outcome('unavailable','runtime_missing','An external comparison requires both upstream and deps')
     try:
         intake(paths['ifc'],out/'intake',**values)
         nested=out/'intake/request.json';data=read_json(nested)

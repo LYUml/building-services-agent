@@ -4,11 +4,41 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
-from tempfile import TemporaryDirectory
+import io
+import sys
 import tomllib
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from bsa import reference_library, release_source
+
+
+def add_release_references(archive, commit, version):
+    """Package Git blob identities and readable reference bytes before publication."""
+    buffer = io.BytesIO()
+    files = {}
+    included = set()
+    with zipfile.ZipFile(archive) as tree, zipfile.ZipFile(buffer, "w") as pack:
+        for item in tree.infolist():
+            if item.is_dir():
+                continue
+            data = tree.read(item)
+            oid = release_source.blob(data, commit)
+            files[item.filename] = [oid, len(data)]
+            if (oid not in included and reference_library.category(item.filename)
+                    and len(data) <= reference_library.MAX_BYTES):
+                pack.writestr(zipfile.ZipInfo("blobs/" + oid), data, zipfile.ZIP_DEFLATED)
+                included.add(oid)
+        pack.writestr(zipfile.ZipInfo("index.json"), json.dumps({"commit": commit, "files": files},
+                      sort_keys=True, separators=(",", ":")), zipfile.ZIP_DEFLATED)
+    content = buffer.getvalue()
+    manifest = (json.dumps(dict(schema="bsa.release-source/2", commit=commit, version=version,
+                 reference_pack_sha256=hashlib.sha256(content).hexdigest()), sort_keys=True) + "\n").encode("ascii")
+    with zipfile.ZipFile(archive, "a") as tree:
+        tree.writestr(zipfile.ZipInfo(release_source.PACK), content)
+        tree.writestr(zipfile.ZipInfo(release_source.MANIFEST), manifest)
+    return manifest
 
 
 def verify_committed_bytes(saved, commit, release_manifest):
@@ -39,6 +69,12 @@ def verify_committed_bytes(saved, commit, release_manifest):
             or saved.read(manifests[0]) != release_manifest):
         raise ValueError('Candidate release manifest differs from the selected commit')
     files.remove(manifests[0])
+    info = json.loads(release_manifest)
+    if info.get("schema") == "bsa.release-source/2":
+        packs = [item for item in files if item.filename == release_source.PACK]
+        if len(packs) != 1 or hashlib.sha256(saved.read(packs[0])).hexdigest() != info["reference_pack_sha256"]:
+            raise ValueError("Candidate reference pack differs from the release manifest")
+        files.remove(packs[0])
     if len(files) != len(expected) or {item.filename for item in files} != expected.keys():
         raise ValueError('Candidate file inventory differs from the committed archive scope')
     algorithm = subprocess.check_output(['git', 'rev-parse', '--show-object-format'], cwd=ROOT, text=True).strip()
@@ -62,14 +98,9 @@ def build(out):
     archive=out/'building-services-agent-source.zip'
     project = subprocess.check_output(['git','show',commit+':pyproject.toml'],cwd=ROOT,text=True)
     version = tomllib.loads(project)['project']['version']
-    release_manifest = (json.dumps(dict(schema='bsa.release-source/1', commit=commit, version=version),
-                                   sort_keys=True) + '\n').encode('ascii')
-    with TemporaryDirectory(dir=out) as temporary:
-        manifest = Path(temporary) / '.bsa-release.json'
-        manifest.write_bytes(release_manifest)
-        subprocess.run(['git','-c','core.autocrlf=false','-c','core.eol=lf',
-                        'archive','--format=zip','--output',str(archive),
-                        '--add-file='+str(manifest),commit],cwd=ROOT,check=True)
+    subprocess.run(['git','-c','core.autocrlf=false','-c','core.eol=lf',
+                    'archive','--format=zip','--output',str(archive),commit],cwd=ROOT,check=True)
+    release_manifest = add_release_references(archive, commit, version)
     with zipfile.ZipFile(archive) as saved:
         entries=saved.infolist()
         forbidden={'runs','tools','.git','.codex','.venv','.bsa','build','dist','__pycache__'}

@@ -1,5 +1,10 @@
 ## Repository-level drawing inventory
 
+BSA maintains the MOOSAS surface-to-room algorithm, space objects and XML/GEO readback
+in its Python package. The provider and native floor planner use this module by default.
+The upstream checkout is optional for independent comparison. NumPy, SciPy, Shapely and
+NetworkX remain pinned numerical dependencies installed by Setup. [Source and upstream hashes](../src/bsa/_bim/moosas/upstream.json)
+
 The [drawing upstream audit](research/DRAWING_UPSTREAM_AUDIT.md) maps the named
 repositories to operations, source records and specific gaps. Run
 `bsa coordination upstreams` for the same catalogue from an installed BSA checkout.

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import zipfile
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +13,33 @@ SPEC.loader.exec_module(setup)
 
 
 class BootstrapTests(unittest.TestCase):
+    def test_reference_pack_works_without_git_and_detects_changed_sources(self):
+        from bsa import reference_library, release_source
+        spec = importlib.util.spec_from_file_location('candidate', setup.ROOT / 'scripts/build_candidate.py')
+        candidate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(candidate)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = root / 'source.zip'
+            with zipfile.ZipFile(archive, 'w') as bundle:
+                bundle.writestr('README.md', b'Initial reference')
+            commit = '1' * 40
+            candidate.add_release_references(archive, commit, 'test')
+            with zipfile.ZipFile(archive) as bundle:
+                bundle.extractall(root)
+            with patch.object(setup, 'ROOT', root), patch.object(reference_library, 'ROOT', root), \
+                    patch.object(reference_library, 'git', side_effect=AssertionError('Unexpected Git call')):
+                setup.restore_source_git()
+                row = reference_library.catalogue()['references'][0]
+                (root / 'README.md').write_text('Revised', encoding='utf-8')
+                self.assertEqual(reference_library.read(commit, row['id'])['content_utf8'], 'Initial reference')
+                with self.assertRaisesRegex(ValueError, 'changed release source'):
+                    setup.restore_source_git()
+                with (root / release_source.PACK).open('ab') as stream:
+                    stream.write(b'altered')
+                with self.assertRaisesRegex(ValueError, 'reference pack differs'):
+                    reference_library.catalogue()
+
     def test_release_restore_allows_only_committed_export_exclusions(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()

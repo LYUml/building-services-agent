@@ -82,7 +82,7 @@ def configure(sub):
     for name in ('moosas-upstream','moosas-deps','sources'):module.add_argument('--'+name,type=Path)
     room = commands.add_parser('rooms',help='Recognise room boundaries using the pinned MOOSAS provider')
     room.add_argument('request',type=Path);room.add_argument('--out',type=Path,required=True)
-    room.add_argument('--moosas-upstream',type=Path,required=True);room.add_argument('--moosas-deps',type=Path,required=True)
+    room.add_argument('--moosas-upstream',type=Path);room.add_argument('--moosas-deps',type=Path)
     fitting=commands.add_parser('fitting',help='Build or reopen a CadQuery fitting and its editable collar sections')
     fitting.add_argument('action',choices=('run','verify'));fitting.add_argument('source',type=Path)
     fitting.add_argument('--out',type=Path,required=True);fitting.add_argument('--cadquery-python',type=Path,required=True)

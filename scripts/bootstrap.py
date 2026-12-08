@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://github.com/LYUml/building-services-agent.git'
 PROFILES = {
     'cad': ['drawing', 'mcp', 'codex-setup', 'documents', 'modules', 'reports'],
-    'hvac': ['drawing', 'mcp', 'codex-setup', 'documents', 'modules', 'reports', 'network', 'spatial'],
+    'hvac': ['drawing', 'mcp', 'codex-setup', 'documents', 'modules', 'reports', 'network', 'spatial', 'rooms'],
 }
 
 
@@ -33,10 +33,12 @@ def validate_root(root):
 
 
 def restore_source_git():
-    """A source ZIP needs Git objects for immutable library references.
-
-    Populate the index only: never checkout/reset/delete working files.
-    """
+    """Verify the shipped snapshot, or restore immutable references for legacy releases."""
+    from bsa import release_source
+    snapshot = release_source.metadata(ROOT)
+    if snapshot:
+        release_source.verify(ROOT, snapshot)
+        return
     manifest = ROOT / '.bsa-release.json'
     if (ROOT / '.git').exists() and not manifest.exists():
         return
@@ -69,7 +71,9 @@ def restore_source_git():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', choices=PROFILES, default='cad')
+    parser.add_argument('--profile', choices=PROFILES, default='hvac')
+    parser.add_argument('--revit', type=Path, help='Existing Revit 2027 executable for the public floor')
+    parser.add_argument('--skip-floor', action='store_true', help='Install the profile and draw only the small CAD example')
     parser.add_argument('--project-root', type=Path, help='Existing user project; defaults to this source checkout')
     parser.add_argument('--autocad', type=Path, help='Existing accoreconsole.exe; no native software is installed')
     parser.add_argument('--dwg-dotnet', type=Path, help='Absolute .NET host path for an existing DWG worker')
@@ -89,6 +93,8 @@ def main(argv=None):
         raise ValueError('Completed historical project is read-only')
     if args.autocad and not args.autocad.resolve().is_file():
         raise ValueError('Existing AutoCAD Core Console executable required')
+    if args.revit and not args.revit.resolve().is_file():
+        raise ValueError('Existing Revit executable required')
     dwg_options = []
     if args.dwg_dotnet is not None or args.dwg_worker is not None:
         if args.dwg_dotnet is None or args.dwg_worker is None:
@@ -139,14 +145,36 @@ def main(argv=None):
     config = (selected or ROOT) / '.codex/config.toml'
     run([python, ROOT / 'scripts/probe_setup_transport.py', '--config', config,
          '--out', owned / 'transport-check.json'])
+    sample = owned / 'example'
+    if sample.exists():
+        sample = owned / 'examples' / uuid.uuid4().hex
+    run([python, '-m', 'bsa.drawing_document', ROOT/'examples/drawing-document.json', '--out', sample],
+        env={**os.environ, 'BSA_PROJECT_ROOT': str(owned)})
+    print(f'Editable example drawing: {sample / "Drawing.dxf"}')
     receipt = dict(schema='bsa.setup/1', profile=args.profile, python=str(python),
-                   skills_installed=True,
+                   skills_installed=True, example_dxf=str(sample/'Drawing.dxf'),
                    skill_count=skills_result['skill_count'],
                    project=str(selected or ROOT), mcp_contract_verified=True, stdio_transport_verified=True,
                    autocad_path_present=bool(autocad), dwg_readback_paths_supplied=bool(dwg_options),
                    native_execution_verified=False,
                    host_connection_verified=False, design_accepted=False)
-    (owned / 'setup-result.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+    revit = args.revit
+    if revit is None and os.name == 'nt':
+        installed = Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Autodesk/Revit 2027/Revit.exe'
+        if installed.is_file():
+            revit = installed
+    receipt['revit_path_present'] = bool(revit)
+    receipt_path = owned / 'setup-result.json'
+    receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+    if args.profile == 'hvac' and not args.skip_floor and revit and autocad:
+        output = (selected or ROOT) / 'runs' / ('Sales Level 1 ' + uuid.uuid4().hex[:8])
+        print(f'Revit and AutoCAD floor output: {output}', flush=True)
+        run([python, '-m', 'bsa.public_floor', '--out', output, '--revit', revit, '--autocad', autocad],
+            env={**os.environ, 'BSA_PROJECT_ROOT': str(selected or ROOT)})
+        receipt.update(floor_model=str(output/'model/M04_01_2024_001.rvt'),
+                       floor_dwg=str(output/'issue/sheet/Drawing.dwg'), floor_plot=str(output/'issue/sheet/Drawing.pdf'),
+                       floor_evidence=str(output/'issue/floor-sheet.json'), native_execution_verified=True)
+        receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')
     print(json.dumps(receipt, indent=2))
     print('Open the selected project in your MCP host. Review project trust normally. Native drawing acceptance still requires reopening and visual plot review.')
     return receipt

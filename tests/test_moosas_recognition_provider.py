@@ -1,5 +1,6 @@
 import copy
 import json
+from importlib.util import find_spec
 import os
 from pathlib import Path
 import tempfile
@@ -11,11 +12,11 @@ from bsa.module_contract import validate
 ROOT=Path(__file__).resolve().parents[1]
 
 
-@unittest.skipUnless(os.environ.get('BSA_TEST_MOOSAS_TRANSFORM')=='1','Explicit pinned MOOSAS runtime trial required')
+@unittest.skipUnless(all(find_spec(p) for p in ('shapely','scipy','numpy','networkx')), 'Install the rooms extra')
 class MoosasRecognitionProviderTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(dir=ROOT/'runs');self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
-        self.runtime=dict(upstream=ROOT/'tools/moosas-review',deps=ROOT/'tools/moosas-exchange-deps')
+        self.runtime={}
 
     def request(self,fixture):
         path=self.root/(fixture+'-request.json')
@@ -29,6 +30,9 @@ class MoosasRecognitionProviderTests(unittest.TestCase):
             result=run(self.request(fixture),'moosas.surface-room-recognition',output,runtime=self.runtime)
             self.assertEqual(result['execution']['status'],'completed',result['execution'])
             verify_result(output/'result.json')
+            probe=json.loads((output/'recognition/probe.json').read_text())
+            self.assertEqual(probe['implementation'],'bsa.moosas')
+            self.assertTrue(probe['saved_reload_matches'])
             self.assertEqual(result['payload']['spaces'][0]['id'],fixture)
             self.assertEqual(result['payload']['spaces'][0]['floor_elevation_m'],0)
             self.assertEqual(result['acceptance']['status'],'pending')
@@ -36,7 +40,7 @@ class MoosasRecognitionProviderTests(unittest.TestCase):
 
     def test_disabled_missing_runtime_and_wrong_source_expectation(self):
         request=self.request('l-shaped-room')
-        for label,kwargs in [('disabled',dict(disabled=True)),('missing',{})]:
+        for label,kwargs in [('disabled',dict(disabled=True)),('missing',dict(runtime={'upstream':self.root}))]:
             r=run(request,'moosas.surface-room-recognition',self.root/label,**kwargs)
             self.assertEqual(r['execution']['status'],'unavailable');verify_result(self.root/label/'result.json')
         changed=json.loads((ROOT/'examples/moosas-transform/l-shaped-room.expected.json').read_text())
@@ -45,6 +49,15 @@ class MoosasRecognitionProviderTests(unittest.TestCase):
         data=json.loads(request.read_text());data['sources']['expectations']=dict(path=expectation.name,sha256=digest(expectation));request.write_text(json.dumps(data))
         r=run(request,'moosas.surface-room-recognition',self.root/'wrong',runtime=self.runtime)
         self.assertEqual(r['execution']['status'],'failed');self.assertIsNone(r['payload'])
+
+    def test_interior_ring_is_rejected_before_projecting_the_exterior(self):
+        from types import SimpleNamespace
+        from shapely.geometry import Polygon
+        from bsa.room_recognition import spaces
+        region = Polygon([(0,0),(5,0),(5,5),(0,5)], holes=[[(1,1),(2,1),(2,2),(1,2)]])
+        model = SimpleNamespace(spaceList=[SimpleNamespace(force_2d=lambda: region)])
+        with self.assertRaisesRegex(ValueError, 'single exterior ring'):
+            spaces(model)
 
     def test_common_payload_change_rejects_source_check(self):
         output=self.root/'mutated';r=run(self.request('rotated-room'),'moosas.surface-room-recognition',output,runtime=self.runtime)

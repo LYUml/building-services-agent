@@ -19,7 +19,7 @@ class MoosasIfcWorkflowTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory(dir=ROOT/'runs');self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
         source=runpy.run_path(str(ROOT/'examples/moosas-transform/build_ifc.py'))['build'](self.root/'source')
         self.plan=runpy.run_path(str(ROOT/'examples/moosas-transform/build_workflow.py'))['build'](self.root/'inputs',ifc_source=source,tolerances=dict(length_tolerance_m=1e-6,area_tolerance_m2=1e-8))
-        self.runtime=dict(upstream=ROOT/'tools/moosas-review',deps=ROOT/'tools/moosas-exchange-deps')
+        self.runtime={}
         # Unit rule-source control only;retained actual trials use pinned official bytes.
         pdf=self.plan.parent/'sources/emsd-bec-2024.pdf';pdf.write_bytes(b'SYNTHETIC RULE-SOURCE CONTROL')
         pack=self.plan.parent/'lighting-pack.json';data=json.loads(pack.read_text());data['sources']['emsd_bec_2024']['sha256']=digest(pdf);pack.write_text(json.dumps(data))
@@ -42,7 +42,7 @@ class MoosasIfcWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'verified nested result'):verify_result(out/'recognition/result.json')
 
     def test_disabled_and_missing_runtime_gate_dependents_only(self):
-        for name,kwargs in [('disabled',dict(disabled_module_providers=['moosas.ifc-room-recognition'])),('missing',dict(runtime={}))]:
+        for name,kwargs in [('disabled',dict(disabled_module_providers=['moosas.ifc-room-recognition'])),('missing',dict(runtime={'upstream':self.root}))]:
             r,out=self.execute(name,**kwargs)
             self.assertEqual(r['tasks']['recognition']['status'],'pending');self.assertEqual(r['tasks']['lighting-rules']['status'],'pending')
             self.assertEqual(r['tasks']['independent-electrical']['status'],'pass')

@@ -12,7 +12,7 @@ def same_path(left, right):
 
 def active_copy():
     ui = DocumentManager.Instance.CurrentUIApplication.ActiveUIDocument
-    if ui is None or not same_path(ui.Document.PathName, JOB["model"]):
+    if ui is None or not same_path(ui.Document.PathName, JOB.get("anchor", JOB["model"])):
         raise ValueError("The selected standalone RVT must be the active Revit document")
     return ui.Document
 
@@ -245,7 +245,9 @@ def author(doc, link, plan):
     level = doc.GetElement(DB.ElementId(plan["level_id"]))
     sample = doc.GetElement(DB.ElementId(plan["system_duct_id"]))
     system_id = sample.get_Parameter(DB.BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM).AsElementId()
-    active_copy()
+    active = active_copy()
+    if not same_path(doc.PathName, JOB["model"]) or (doc != active and JOB["action"] != "sample"):
+        raise ValueError("Incorrect target for this native transaction")
     tx = DB.Transaction(doc, "Build reviewed supply-air branches")
     tx.Start()
     try:
@@ -263,10 +265,14 @@ def author(doc, link, plan):
         raise
 
 
-def run_floor():
-    doc = active_copy()
-    if not same_path(doc.PathName, JOB["model"]) or doc.IsFamilyDocument or doc.IsWorkshared:
-        raise ValueError("The selected standalone working model must be active")
+def run_floor(doc=None, action=None, plan=None):
+    active = active_copy()
+    if doc is None:
+        doc = active
+    action = action or JOB["action"]
+    if (not same_path(doc.PathName, JOB["model"]) or doc.IsFamilyDocument or doc.IsWorkshared
+            or doc.IsLinked or (doc != active and JOB["action"] != "sample")):
+        raise ValueError("Expected the selected standalone working model")
     links = [l for l in DB.FilteredElementCollector(doc).OfClass(DB.RevitLinkInstance)
              if l.GetLinkDocument() and same_path(l.GetLinkDocument().PathName, JOB["link"])]
     if len(links) != 1:
@@ -274,29 +280,33 @@ def run_floor():
     with open(JOB["link"], "rb") as stream:
         if hashlib.sha256(stream.read()).hexdigest() != JOB["link_sha256"]:
             raise ValueError("Architectural source changed after graph preparation")
-    result = dict(schema="bsa.native-floor/1", action=JOB["action"], document=doc.PathName,
+    result = dict(schema="bsa.native-floor/1", action=action, document=doc.PathName,
                   link_sha256=JOB["link_sha256"], application=doc.Application.VersionBuild,
                   model_modified=doc.IsModified,architecture=architecture(links[0]))
     with open(doc.PathName, "rb") as stream:
         result["model_sha256"] = hashlib.sha256(stream.read()).hexdigest()
-    if JOB["action"] == "author":
-        result["created"] = author(doc, links[0], JOB["plan"])
+    if action == "author":
+        result["created"] = author(doc, links[0], plan if plan is not None else JOB["plan"])
     result["elements"] = native_elements(doc)
     return result
 
 
-if "IN" in globals():
-    import clr
-    clr.AddReference("RevitServices")
-    clr.AddReference("RevitAPI")
-    from Autodesk.Revit import DB
-    from RevitServices.Persistence import DocumentManager
-    from System.Collections.Generic import List
+def publish_native(path, report):
+    with open(path + ".tmp", "w", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2, allow_nan=False)
+    os.replace(path + ".tmp", path)
+
+
+if "JOB" in globals() and JOB["action"] != "sample":
     try:
+        import clr
+        clr.AddReference("RevitServices")
+        clr.AddReference("RevitAPI")
+        from Autodesk.Revit import DB
+        from RevitServices.Persistence import DocumentManager
+        from System.Collections.Generic import List
         report = run_floor()
     except Exception:
         report = dict(error=traceback.format_exc(), action=JOB["action"])
-    with open(JOB["output"] + ".tmp", "w", encoding="utf-8") as stream:
-        json.dump(report, stream, indent=2, allow_nan=False)
-    os.replace(JOB["output"] + ".tmp", JOB["output"])
+    publish_native(JOB["output"], report)
     OUT = report.get("error", JOB["output"])

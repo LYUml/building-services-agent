@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "building-services-agent"
-version = "0.1.0b2"
+version = "0.1.0b3"
 description = "Source-backed MEP workflows from requirements to drawings and analysis"
 requires-python = ">=3.11"
 dependencies = ["ezdxf==1.4.5"]
@@ -37,6 +37,7 @@ ids = ["ifctester==0.8.5", "ifcopenshell==0.8.5"]
 preview = ["ifcopenshell==0.8.5", "matplotlib==3.11.2", "numpy==2.5.4"]
 gis = ["shapely==2.2.0", "matplotlib==3.11.2", "numpy==2.5.4"]
 spatial = ["shapely==2.2.0", "numpy==2.5.4"]
+rooms = ["networkx==3.7", "scipy==1.18.1", "shapely==2.2.0", "numpy==2.5.4"]
 section = ["trimesh==5.2.0", "shapely==2.2.0", "ifcopenshell==0.8.5", "numpy==2.5.4", "pypdf==7.0.0"]
 
 [project.scripts]
@@ -46,6 +47,7 @@ bsa-mcp = "bsa.mcp_server:main"
 [tool.setuptools.package-data]
 "bsa" = ["_cad/textalloc-1.2.4.json", "_bim/wall-sections.cjs"]
 "bsa._water.hydro_vendor" = ["*.json", "LICENSE"]
+"bsa._bim.moosas" = ["upstream.json", "LICENSE", "NOTICE", "db/template/library.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -60,7 +62,7 @@ automation = ["scripts", ".agents", ".github"]
 root-files = [".gitattributes", ".gitignore", "AGENTS.md", "README.md", "THIRD_PARTY.md", "Setup.cmd", "pyproject.toml", "conftest.py"]
 # Private host state may remain even in a minimal working directory.
 local-dirs = [".codex", ".venv", ".bsa", "tools", "runs"]
-local-files = [".env", ".bsa-release.json"]
+local-files = [".env", ".bsa-release.json", ".bsa-references.zip"]
 # Reproducible workspace residue, permitted only at the workspace level.
 cache-roots = ["build", "dist", "adapters/revit/bin", "adapters/revit/obj", "adapters/web-ifc/node_modules"]
 cache-names = ["__pycache__", ".pytest_cache", "*.egg-info"]

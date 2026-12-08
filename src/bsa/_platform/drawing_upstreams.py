@@ -14,7 +14,7 @@ def catalogue():
     freecad="docs/cad/OSE_FREECAD_TRIAL.md"
     fittings="docs/air/FITTING_UPSTREAM_SCREEN.md"
     add("KLEGB/MOOSAS","callable","bsa coordination rooms / floor-plan","Boundary recognition, area and height in the source frame","docs/evidence/native-sales-floor.json",
-        source_boundary="external_source", source_evidence="scripts/probe_moosas_transform.py")
+        source_boundary="vendored_source", source_evidence="src/bsa/_bim/moosas/upstream.json")
     add("DynamoDS/DynamoRevit","hosted","bsa coordination floor-graph","Revit's installed manual Dynamo host runs the reviewed native room, family, duct and connector operations","docs/evidence/native-sales-floor.json",
         source_boundary="external_runtime", source_evidence="src/bsa/_bim/revit_floor_node.py")
     add("HorizunGroup/horizun-revit-mcp","callable","bsa coordination revit-terminal","Signed bridge for native family, straight duct and physical peer checks",coord,

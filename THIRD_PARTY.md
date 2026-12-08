@@ -3,7 +3,7 @@
 The sales-floor benchmark obtains two hash-pinned RVTs from Autodesk's public
 mechanical-systems training lesson. The ZIP, RVTs, licensed Revit/Dynamo host and AutoCAD
 engine remain external. BSA's original native adapter calls the installed Revit API and the
-existing pinned MOOSAS, ezdxf and AutoCAD adapters. The BSA repository distributes the
+in-package MOOSAS room module, ezdxf and AutoCAD adapters. The BSA repository distributes the
 work order, adapter and derived measurements. [Publisher and source hashes](benchmarks/floor-network/brief.json)
 
 Service opening coordination uses the pinned IfcOpenShell 0.8.5 feature and
@@ -80,14 +80,14 @@ recorded below. The source mapping, explicit prism construction and independent
 QA adapter are local code; no new upstream engine or dependency was copied.
 See docs/air/SOURCE_CROSS_CANDIDATES.md for references and executed scope.
 
-- KLEGB/MOOSAS, Apache-2.0, https://github.com/KLEGB/MOOSAS, fixed commit
-  dbf4eb6ed955a1ba9d5052ed0e1d4a9f3411a66c. Direct transform/model API calls in
-  scripts/probe_moosas_transform.py use an unmodified external checkout. Upstream
-  license retained at third_party/licenses/moosas.txt;no upstream geometry source
-  copied into the wrapper. Explicit empty geometry-only catalogue compatibility
-  override is documented in examples/moosas-transform/README.md. No thermal or
-  jurisdiction template applied. Existing exchange attribution remains in
-  docs/workflow/MOOSAS_MODULE_MAP.md.
+- KLEGB/MOOSAS, Apache-2.0. BSA ships and maintains the selected surface transformation,
+  space model and XML/GEO persistence sources from commit
+  `dbf4eb6ed955a1ba9d5052ed0e1d4a9f3411a66c`. Per-file upstream hashes,
+  the licence and BSA geometry-only changes are recorded alongside the module.
+  [Source manifest](src/bsa/_bim/moosas/upstream.json) · [Notice](src/bsa/_bim/moosas/NOTICE)
+- Windows setup uses the Astral python-build-standalone CPython 3.12.16 distribution
+  when a tested interpreter is unavailable. The pinned archive retains its Python
+  and bundled-library licences in the installed runtime. [Distribution and checksums](https://github.com/astral-sh/python-build-standalone/releases/tag/20261201)
 
 Ideal equal-section rectangular tee authoring is original source/frame/volume
 binding around already pinned IfcOpenShell0.8.5 extrusion/Boolean/system APIs and

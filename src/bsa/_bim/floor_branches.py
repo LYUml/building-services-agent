@@ -101,10 +101,6 @@ def reviewed_points(binding,model,source,work):
 
 def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None, placement_input=None):
     from shapely.geometry import Point, Polygon
-    upstream=upstream or workspace.ROOT/"tools/moosas-review"
-    if deps is None:
-        installed=workspace.ROOT/"tools/moosas-geometry-deps"
-        deps=installed if installed.is_dir() else workspace.ROOT/"tools/moosas-exchange-deps"
     source, work, family = (read(p) for p in (inventory, brief, mapping))
     out = Path(out).resolve()
     model = Path(model).resolve()

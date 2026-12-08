@@ -1,6 +1,7 @@
 .venv/
 .bsa/
 /.bsa-release.json
+/.bsa-references.zip
 __pycache__/
 *.egg-info/
 .pytest_cache/

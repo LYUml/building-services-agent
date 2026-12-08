@@ -20,11 +20,9 @@ adapters do not become accepted simply because their module exists.
 
 ## Installation and platforms
 
-Use an actual source Git checkout at the selected commit and install the needed
-pyproject extras into its dedicated environment. The source ZIP retains resources
-but lacks immutable reference Git objects; the wheel does not yet retain the
-complete source-relative runtime layout. Neither is a full replacement for that
-checkout. Source candidate artifacts are for inspection and scoped execution.
+Use the named source ZIP with its immutable reference pack, or a source Git
+checkout. The Windows launcher creates a dedicated environment and installs the
+selected profile. The standalone Python wheel covers a smaller resource set.
 
 Core Python/MCP checks run on Python 3.12, Windows and Ubuntu. Metadata permits
 Python >=3.11, but that declaration alone is not executed 3.11/3.13 acceptance.

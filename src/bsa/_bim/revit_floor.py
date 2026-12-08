@@ -28,6 +28,12 @@ def graph(model, link, out, *, action="inventory", plan=None):
     job = dict(action=action, model=str(model), link=str(link), link_sha256=link_digest,
                output=str(out / "native.json"), plan=plan_data)
     source = Path(__file__).with_name("revit_floor_node.py").read_text(encoding="utf-8")
+    output = write_graph(job, source, out / (action + ".dyn"))
+    return {"graph": str(output), "native_report": job["output"], "action": action}
+
+
+def write_graph(job, source, output, *, automatic=False):
+    title = "Floor network " + job["action"]
     script = "JOB = " + repr(job) + "\n" + source
     node_id = uuid4().hex
     port = dict(Name="IN[0]", Description="Host-selected project", UsingDefaultValue=False,
@@ -36,14 +42,12 @@ def graph(model, link, out, *, action="inventory", plan=None):
                 Engine="PythonNet3", VariableInputPorts=True, Id=node_id, NodeType="PythonScriptNode",
                 Inputs=[dict(port, Id=uuid4().hex)], Outputs=[dict(port, Id=uuid4().hex, Name="OUT")],
                 Replication="Disabled")
-    title = "Floor network " + action
     content = dict(Uuid=str(uuid4()), IsCustomNode=False, Name=title, Description=title,
                    ElementResolver={"ResolutionMap": {}}, Inputs=[], Outputs=[], Nodes=[node],
                    Connectors=[], Dependencies=[], NodeLibraryDependencies=[], Bindings=[],
-                   ExtensionWorkspaceData=[], View=dict(Dynamo=dict(Version="4.2.1.5887", RunType="Manual",
+                   ExtensionWorkspaceData=[], View=dict(Dynamo=dict(Version="4.2.1.5887", RunType="Automatic" if automatic else "Manual",
                    ScaleFactor=1, RunPeriod="100", HasRunWithoutCrash=False), NodeViews=[
                    dict(Id=node_id, Name=title, IsSetAsInput=False, IsSetAsOutput=True,
                         Excluded=False, ShowGeometry=False, X=0, Y=0)], Annotations=[], X=0, Y=0, Zoom=1))
-    output = out / (action + ".dyn")
     output.write_text(json.dumps(content, indent=2), encoding="utf-8")
-    return {"graph": str(output), "native_report": job["output"], "action": action}
+    return output

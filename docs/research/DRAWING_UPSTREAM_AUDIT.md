@@ -10,23 +10,23 @@ The 88 entries are the upstreams in the drawing inventory at BSA commit `305359a
 
 | Source boundary | Repositories | What BSA maintains or needs |
 | --- | ---: | --- |
-| `vendored_source` | 2 | A pinned algorithm subset, its licence, source fingerprints and BSA tests live in this Git tree. Both imports match the upstream Git blobs. |
+| `vendored_source` | 3 | BSA maintains selected MOOSAS, Hydro Designer and plot digitizer code with upstream revisions and licences. |
 | `same_owner_repo` | 2 | LYUml maintains the toolkit in a separate repository. BSA invokes its interpreter for the report-reading step. |
 | `bsa_implementation` | 1 | BSA implements the placement-file interface itself and owns the downstream placement and connector checks. |
-| `external_source` | 3 | The engineering task loads a checkout, portable source tree or helper file supplied outside BSA. |
+| `external_source` | 2 | The engineering task loads a checkout, portable source tree or helper file supplied outside BSA. |
 | `external_runtime` | 39 | Supported tasks use third-party packages, hosts, executables or bundled model weights. Includes transitive runtime dependencies. |
 | `external_producer` | 3 | Gmsh, SU2 and OpenFOAM 12 produce meshes or solver results outside BSA. BSA can check the retained output without rerunning that producer. |
 | `data_or_standard` | 6 | One schema, one coefficient-table source, three sample repositories and one benchmark reference. |
 | `research_or_trial` | 31 | Screened alternatives, separate trials, host-blocked attempts or conditional services outside the supported engineering path. |
 | `dev_only` | 1 | PyYAML belongs to the development skill validator. |
 
-For the supported engineering entries, **42** third-party sources supply implementation or runtime resources (3 external sources and 39 runtimes). Including the separate native mesh and CFD producers brings that number to **45**. These counts span disciplines and optional tasks. The review found no whole third-party project whose development BSA has taken over.
+For the supported engineering entries, **41** third-party sources supply implementation or runtime resources (2 external sources and 39 runtimes). Including the separate native mesh and CFD producers brings that number to **44**. These counts span disciplines and optional tasks.
 
 BSA already maintains the public floor's placement rules, creation of terminal and duct elements through the installed Revit host, physical connector checks, and conversion of reopened dimensions and flows into sheet HV-01. The retained two-room issue contains two VAVs, four diffusers and eight editable DWG dimensions. The two upstream VAV interfaces per unit are explicit in the issued scope. [Floor authoring code](../../src/bsa/_bim/revit_floor_node.py) · [native floor and sheet readback](../evidence/native-sales-floor.json)
 
 ### Which sources ship
 
-Each of the two vendored directories has one import commit. The algorithm files still match the upstream revisions byte for byte. BSA can change and test these copies. The Hydro Designer cold-water script and fixture table are in both the Git tree and the ordinary Python wheel. [Hydro source manifest](../../src/bsa/_water/hydro_vendor/upstream.json) · [digitizer source manifest](../../third_party/scientific-plot-digitizer/upstream.json)
+The three source manifests identify the imported files and upstream revisions. MOOSAS geometry has a BSA-owned persistence dispatcher and geometry-only adaptation. Hydro Designer and the digitizer retain their original algorithm bytes. [MOOSAS source manifest](../../src/bsa/_bim/moosas/upstream.json) · [Hydro source manifest](../../src/bsa/_water/hydro_vendor/upstream.json) · [digitizer source manifest](../../third_party/scientific-plot-digitizer/upstream.json)
 
 The scientific-plot-digitizer script is present in the Git tree and BSA's source-release ZIP. A wheel built from a clean Git archive of the audited revision contained `raster_chart_points.py` and omitted `digitize_plot.py`, which that module loads from the checkout by path. Package the helper and its licence, then run calibration from an installed wheel outside the checkout to verify the repair. [Source-release builder](../../scripts/build_candidate.py) · [runtime lookup](../../src/bsa/_workflow/raster_chart_points.py) · [wheel configuration](../../pyproject.toml)
 
@@ -36,7 +36,7 @@ The first three proposals remove separate source trees or toolkit environments f
 
 | Priority | Source | Scope to maintain in BSA | Acceptance on existing inputs |
 | --- | --- | --- | --- |
-| 1 | MOOSAS | Surface-to-room recognition with explicit rings, elevation, units and source-frame mapping. The current provider loads the external MoosasPy transform. | Reprocess the public floor without the MOOSAS checkout, reconcile both room areas and ceiling associations, and test a concave boundary and a room with a hole. [Provider](../../src/bsa/providers/moosas_recognition.py) · [floor evidence](../evidence/native-sales-floor.json) |
+| 1 | MOOSAS | BSA ships the transform, space model and native XML/GEO persistence. The spatial exchange supports one exterior ring per room. | Check concave, rotated and notched rooms through the default packaged provider. Compare the two linked room areas, ceiling associations and issued terminal duties on the public floor. [Provider](../../src/bsa/providers/moosas_recognition.py) · [floor evidence](../evidence/native-sales-floor.json) |
 | 2 | K-Select Agent Toolkit | The LYUml selection request and native PDF parsing and verification used by the BSA terminal schedule. | Read the two existing 112 and 300 CFM reports without the toolkit interpreter. Reopen the editable schedule and match duty, pressure, throw and the missing versus numeric noise criterion. [BSA caller](../../src/bsa/_air/terminal_product.py) · [toolkit source](https://github.com/LYUml/k-select-agent-toolkit/blob/3eecd3710e976927c4b7c639900e833d12150453/cli_anything/kselect/core.py) · [schedule evidence](../air/KSELECT_MCP_REUSE.md) |
 | 3 | U-C4N/Autocad-MCP | The entity inventory, bound schedule-cell edits and flow-arrow operations currently imported from the separate backend. Retain ezdxf and native AutoCAD for their respective read/write and plot operations. | Replay the 47-section schedule without the U-C4N checkout. Compare original handles, layers, blocks and paper space, reopen the DWG and check the plotted table. [Inventory worker](../../scripts/probe_uc4n_inventory.py) · [schedule worker](../../scripts/write_uc4n_schedule.py) · [issued A1 evidence](../cad/AUTOCAD_SCHEDULE_PROVIDER.md) |
 | 4 | pdf2plot | The vector-path axis calibration and its contract with BSA's existing path splitting and manufacturer fan-curve checks. | Reproduce six curves with 201 source-derived points each and replay the calibration checks without the separate helper checkout. [Pinned helper and dependencies](../../adapters/pdf2plot/lock.json) · [curve evidence](../evidence/rectangular-air/tcf-vector-extraction.json) |
@@ -52,7 +52,7 @@ The source-boundary link in each row leads to the implementation, pin or researc
 
 | Upstream | Status | Source boundary | Entry | Engineering use or outstanding condition | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| [KLEGB/MOOSAS](https://github.com/KLEGB/MOOSAS) | callable | [external source](../../scripts/probe_moosas_transform.py) | `bsa coordination rooms / floor-plan` | Boundary recognition, area and height in the source frame | [record](../../docs/evidence/native-sales-floor.json) |
+| [KLEGB/MOOSAS](https://github.com/KLEGB/MOOSAS) | callable | [vendored source](../../src/bsa/_bim/moosas/upstream.json) | `bsa coordination rooms / floor-plan` | Boundary recognition, area and height in the source frame | [record](../../docs/evidence/native-sales-floor.json) |
 | [DynamoDS/DynamoRevit](https://github.com/DynamoDS/DynamoRevit) | hosted | [external runtime](../../src/bsa/_bim/revit_floor_node.py) | `bsa coordination floor-graph` | Revit's installed manual Dynamo host runs the reviewed native room, family, duct and connector operations | [record](../../docs/evidence/native-sales-floor.json) |
 | [HorizunGroup/horizun-revit-mcp](https://github.com/HorizunGroup/horizun-revit-mcp) | callable | [external runtime](../../src/bsa/_bim/revit_terminal_link.py) | `bsa coordination revit-terminal` | Signed bridge for native family, straight duct and physical peer checks | [record](../../docs/workflow/COORDINATION_TOOLS.md) |
 | [SurajCCtech/HVAC-AI-Autoconnec](https://github.com/SurajCCtech/HVAC-AI-Autoconnec) | interchange | [bsa implementation](../../src/bsa/_bim/revit_hvac_placement.py) | `bsa revit-prepare-hvac-placement / bsa coordination floor-plan --placement-input` | Model-bound VAV and diffuser point interchange, native connections and saved 70 mm relocation. The producer licence is unverified | [record](../../docs/evidence/floor-placement-and-product.json) |
