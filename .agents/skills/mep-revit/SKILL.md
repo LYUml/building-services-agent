@@ -6,7 +6,9 @@ description: Develop and validate native Revit MEP adapters, inspect saved pipe 
 # Revit MEP integration
 
 For adjacent rectangular rooms served by two-outlet VAV branches, discover the operations with
-`bsa coordination list`. Use `floor-graph inventory` to read the active mechanical RVT and its
+`bsa coordination list`. On Windows, the default `Setup.cmd` issues the public Level 1
+example with the installed Revit and AutoCAD. The editable RVT opens on HV-01. For a
+separately selected working model, use `floor-graph inventory` to read the active mechanical RVT and its
 selected architectural link. Run `bsa coordination floor-plan` on that native inventory, the
 working RVT, issued room duties and a reviewed family palette. It checks MOOSAS recognition
 against the native boundaries and selects the actual linked ceiling for each bay.

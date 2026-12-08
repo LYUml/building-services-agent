@@ -1,6 +1,6 @@
 """Measured labels and editable Revit plan for the native two-room floor issue."""
 
-VIEW_NAME = "HV-01 - Level 1 Supply Air"
+VIEW_PREFIX = "HV-01 - "
 
 
 def labels(architecture, elements, branches):
@@ -31,13 +31,21 @@ def labels(architecture, elements, branches):
 
 def create_plan_view(doc, plan, architecture, elements):
     # DB is Autodesk.Revit.DB in the generated Dynamo graph.
-    source = [v for v in DB.FilteredElementCollector(doc).OfClass(DB.ViewPlan)
-              if not v.IsTemplate and v.Name == "1 - Mech" and v.GenLevel.Id.Value == plan["level_id"]]
-    if len(source) != 1:
-        raise ValueError("Expected the selected Level 1 mechanical plan to issue HV-01")
-    view = doc.GetElement(source[0].Duplicate(DB.ViewDuplicateOption.Duplicate))
-    view.Name = VIEW_NAME
+    level = doc.GetElement(DB.ElementId(plan["level_id"]))
+    plans = [v for v in DB.FilteredElementCollector(doc).OfClass(DB.ViewPlan)
+             if not v.IsTemplate and v.ViewType == DB.ViewType.FloorPlan and v.GenLevel and v.GenLevel.Id == level.Id]
+    if plans:
+        source = min(plans, key=lambda v: (v.Discipline != DB.ViewDiscipline.Mechanical,
+                                           v.Name != "1 - Mech", v.Id.Value))
+        view = doc.GetElement(source.Duplicate(DB.ViewDuplicateOption.Duplicate))
+    else:
+        view_type = next(v for v in DB.FilteredElementCollector(doc).OfClass(DB.ViewFamilyType)
+                         if v.ViewFamily == DB.ViewFamily.FloorPlan)
+        view = DB.ViewPlan.Create(doc, view_type.Id, level.Id)
+    level_name = "Level " + level.Name if level.Name.isdecimal() else level.Name
+    view.Name = VIEW_PREFIX + level_name + " Supply Air"
     view.ViewTemplateId = DB.ElementId.InvalidElementId
+    view.Discipline = DB.ViewDiscipline.Mechanical
     view.Scale = 50
     for category in (DB.BuiltInCategory.OST_MEPSpaceTags, DB.BuiltInCategory.OST_RoomTags):
         cat = DB.Category.GetCategory(doc, category)
@@ -61,14 +69,14 @@ def create_plan_view(doc, plan, architecture, elements):
 
 
 def inspect_plan_view(doc):
-    views = [v for v in DB.FilteredElementCollector(doc).OfClass(DB.ViewPlan) if not v.IsTemplate and v.Name == VIEW_NAME]
-    if not views:
+    start = DB.StartingViewSettings.GetStartingViewSettings(doc).ViewId
+    view = doc.GetElement(start)
+    if not isinstance(view,DB.ViewPlan) or not view.Name.startswith(VIEW_PREFIX) or not view.Name.endswith(" Supply Air"):
         return None
-    view = views[0]
     notes = [dict(text=e.Text.strip().replace("\r\n","\n").replace("\r","\n"), xy_mm=xyz(e.Coord)[:2], id=e.Id.Value)
              for e in DB.FilteredElementCollector(doc, view.Id).OfClass(DB.TextNote) if e.OwnerViewId == view.Id]
     return dict(id=view.Id.Value, name=view.Name, scale=view.Scale, notes=notes,
-                starting_view=DB.StartingViewSettings.GetStartingViewSettings(doc).ViewId == view.Id)
+                starting_view=start == view.Id)
 
 
 def verify_plan_view(native, plan):

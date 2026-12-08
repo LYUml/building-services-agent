@@ -97,7 +97,7 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
 
     @server.tool(annotations=write)
     def bsa_recognise_room_boundaries(request:str,out:str)->dict[str,Any]:
-        """Run and reopen a MOOSAS surface/IFC room recognition request with the host's pinned runtime."""
+        """Recognise and reopen source-bound rooms with the packaged MOOSAS geometry module."""
         runtime=options.get('module_runtime',{})
         return invoke('bsa.coordination_tools.rooms',local(request),local(out),upstream=runtime.get('upstream'),deps=runtime.get('deps'),
                       disabled=options.get('disabled_module_providers',[]))

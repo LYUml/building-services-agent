@@ -242,8 +242,10 @@ ordinary gaps; verification is evidence correspondence, not design approval.
 Generate the exact review with bsa handoff-template EFFECTIVE_PLAN --out a fresh
 sibling JSON; then explicitly fill every binding, acceptance and note from source
 inspection. Blank templates cannot execute and do not clear ordinary input gaps.
-For MOOSAS replacement through shared workflow/handoff commands, pass explicit
-host --moosas-upstream and --moosas-deps directories plus --module-provider.
+For surface or IFC room recognition, use BSA's packaged MOOSAS provider. Select
+the provider with --module-provider when replacing a workflow step. The default
+HVAC Setup installs its geometry dependencies. Supply --moosas-upstream and
+--moosas-deps together only for a comparison with a separate source checkout.
 Do not infer annual performance from matching spatial/thermal inputs: current
 annual attempts can fail OpenStudio import under host Application Control.
 
