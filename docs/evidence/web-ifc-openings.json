@@ -1,0 +1,193 @@
+{
+  "engine": "web-ifc",
+  "version": "0.0.81",
+  "distribution_integrity": "sha512-1RV6EGpny6im7USgSXMn0HYavy4VCNZCp9UV+zfy1xffku3OBLL5DxQR475HMgs1CCfMvxG41dqGtQYAkGS5lw==",
+  "wasm_sha256": "6636f2668572fa70a434b3720feb47bd87b0bf773007821df851f5575af5145e",
+  "node": "v26.13.0",
+  "synthetic": {
+    "engine": "web-ifc",
+    "version": "0.0.81",
+    "input_sha256": "c8f3476faa6dbf418afde1a4ec46ab4cdf6a22f16da402e1ed599c9fb47b217e",
+    "issue_sha256": "d083f812cd0a40c1d880f07ddd1ca477254d06adc727085ea18125c5b0e78b7a",
+    "requests_sha256": "ab56a95894643c299a1338fe134a63d643535627fb2ddef41691d85a994eb71f",
+    "tolerance_mm": 0.5,
+    "original_voids_preserved": true,
+    "sections": [
+      {
+        "host_guid": "3RzJt_gVj92OMlTCT2nfY9",
+        "depth_fraction": 0.01,
+        "before_loops": 2,
+        "after_loops": 4,
+        "removed_section_m2": 0.2695306051175024,
+        "expected_section_m2": 0.2695470355077583,
+        "material_difference_m2": 1.643737639632659e-05,
+        "contour_error_mm": {
+          "BW-01": 4.242156220644677e-12,
+          "BW-02": 0.03550154816403309
+        }
+      },
+      {
+        "host_guid": "3RzJt_gVj92OMlTCT2nfY9",
+        "depth_fraction": 0.5,
+        "before_loops": 2,
+        "after_loops": 4,
+        "removed_section_m2": 0.2695306051300008,
+        "expected_section_m2": 0.2695470355077583,
+        "material_difference_m2": 1.643754652557326e-05,
+        "contour_error_mm": {
+          "BW-01": 4.242156220644677e-12,
+          "BW-02": 0.03550991313593251
+        }
+      },
+      {
+        "host_guid": "3RzJt_gVj92OMlTCT2nfY9",
+        "depth_fraction": 0.99,
+        "before_loops": 2,
+        "after_loops": 4,
+        "removed_section_m2": 0.26953059514150013,
+        "expected_section_m2": 0.2695470355077583,
+        "material_difference_m2": 1.6447255207477062e-05,
+        "contour_error_mm": {
+          "BW-01": 4.242156220644677e-12,
+          "BW-02": 0.035501548164239
+        }
+      }
+    ],
+    "section_checks_pass": true,
+    "design_accepted": false,
+    "issued_ids": {
+      "source_ifc_sha256": "c8f3476faa6dbf418afde1a4ec46ab4cdf6a22f16da402e1ed599c9fb47b217e",
+      "requests_sha256": "ab56a95894643c299a1338fe134a63d643535627fb2ddef41691d85a994eb71f",
+      "requested_openings": 2,
+      "ids_sha256": "c0a124b130eb65faeb7925be16faeda71dd909f7b967eadd46e7cc88b704f8a5",
+      "audited_ifc_sha256": "d083f812cd0a40c1d880f07ddd1ca477254d06adc727085ea18125c5b0e78b7a",
+      "ifctester_version": "0.8.5",
+      "engine_exit_code": 0,
+      "calculated_checks_pass": true,
+      "requirements_checked": 14,
+      "requirements_failed": 0,
+      "audit_sha256": "7d2b03c0516f988e0dd7b5c35af65a58582c53b08465e77e5ff35a63c49e3960",
+      "design_accepted": false,
+      "regulatory_compliance": "not_established",
+      "scope": "Upstream IDS information requirements only; geometry, engineering physics and regulatory applicability remain separate"
+    }
+  },
+  "buildingSMART": {
+    "source_sha256": "73b0e45d931d5dc13bfee5fdc7bd80f796526445458b2de74c4168d209097832",
+    "source_attribution": "buildingSMART International Ltd., CC BY 4.0, Certification-datasets 5030f652e85d3e679b392fcb38bfa3328d6d9f79",
+    "changes": "Original wall/window preserved; added one synthetic 160 mm OD pipe and authorised a separate circular opening at 20 mm per-side clearance.",
+    "declared_length_unit": "mm",
+    "unisolated_0_8_5_wall_bounds_reported_m": [
+      3000,
+      300,
+      2000
+    ],
+    "correct_wall_dimensions_m": [
+      3,
+      0.3,
+      2
+    ],
+    "source_project_library_retained": true,
+    "authoring": {
+      "BW-P1": {
+        "removed_m3": 0.009424621222099805,
+        "residual_m3": 1.7618285302889447e-19,
+        "measured_clearance_mm": 19.99975054193305
+      }
+    },
+    "original_step_records_preserved": true,
+    "schema_errors": 0,
+    "independent": {
+      "engine": "web-ifc",
+      "version": "0.0.81",
+      "input_sha256": "621d4430dfeafccaea608ca8153e518c6459813679b2e38b1af59609f7c8e36b",
+      "issue_sha256": "7e032c0d2a232d061545e9cb532ae2f0307587bb032447911f62d3c9562429c4",
+      "requests_sha256": "7cd3aa9c00e379d4f42d3a9a6ae5efa8db80ff981e1d85bd0a9a482edc947a6a",
+      "tolerance_mm": 0.5,
+      "original_voids_preserved": true,
+      "sections": [
+        {
+          "host_guid": "3ZYW59sxj8lei475l7EhLU",
+          "depth_fraction": 0.01,
+          "before_loops": 2,
+          "after_loops": 3,
+          "removed_section_m2": 0.03140313354099966,
+          "expected_section_m2": 0.031415527794146116,
+          "material_difference_m2": 1.2400928920926284e-05,
+          "contour_error_mm": {
+            "BW-P1": 0.031000000000780403
+          }
+        },
+        {
+          "host_guid": "3ZYW59sxj8lei475l7EhLU",
+          "depth_fraction": 0.5,
+          "before_loops": 2,
+          "after_loops": 3,
+          "removed_section_m2": 0.0314031295839996,
+          "expected_section_m2": 0.031415527794146116,
+          "material_difference_m2": 1.2405157682604811e-05,
+          "contour_error_mm": {
+            "BW-P1": 0.031079527720732136
+          }
+        },
+        {
+          "host_guid": "3ZYW59sxj8lei475l7EhLU",
+          "depth_fraction": 0.99,
+          "before_loops": 2,
+          "after_loops": 3,
+          "removed_section_m2": 0.031403130118,
+          "expected_section_m2": 0.031415527794146116,
+          "material_difference_m2": 1.240424954145852e-05,
+          "contour_error_mm": {
+            "BW-P1": 0.031000000000780403
+          }
+        }
+      ],
+      "section_checks_pass": true,
+      "design_accepted": false
+    },
+    "native_sheet": {
+      "pdf_sha256": "2d8b81ee9668f42e47d98d68900392447ff5dbf3a80eddfcf5174ded10771feb",
+      "dwg_unchanged": true,
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "scale_denominator": 20,
+      "reference_handle": "A4",
+      "reference_expected_mm": 40.0,
+      "reference_measured_mm": 40.004999999999995,
+      "pdf_reference_pass": true,
+      "visual_review": "pending",
+      "design_accepted": false
+    },
+    "visual_review": {
+      "inspected_pdf_sha256": "2d8b81ee9668f42e47d98d68900392447ff5dbf3a80eddfcf5174ded10771feb",
+      "status": "reviewed",
+      "observations": [
+        "The original window aperture and the new circular opening appear separately.",
+        "BW-P1 has a clear leader, diameter, two setting-out coordinates and clearance.",
+        "A4 frame, note and scale reference visible."
+      ]
+    },
+    "issued_ids": {
+      "source_ifc_sha256": "621d4430dfeafccaea608ca8153e518c6459813679b2e38b1af59609f7c8e36b",
+      "requests_sha256": "7cd3aa9c00e379d4f42d3a9a6ae5efa8db80ff981e1d85bd0a9a482edc947a6a",
+      "requested_openings": 1,
+      "ids_sha256": "e51a8d4e60ad0d7db95c92e4c09954827f8dc3cbbded920010bf292b05340015",
+      "audited_ifc_sha256": "7e032c0d2a232d061545e9cb532ae2f0307587bb032447911f62d3c9562429c4",
+      "ifctester_version": "0.8.5",
+      "engine_exit_code": 0,
+      "calculated_checks_pass": true,
+      "requirements_checked": 7,
+      "requirements_failed": 0,
+      "audit_sha256": "d1b62497066b7bd58fead0b165c47e3816440dab5b0396f026a79ec237f5aaab",
+      "design_accepted": false,
+      "regulatory_compliance": "not_established",
+      "scope": "Upstream IDS information requirements only; geometry, engineering physics and regulatory applicability remain separate"
+    }
+  },
+  "control": "An 80 mm lateral displacement with the same circular area and original void host is rejected by the independent section comparison.",
+  "scope": "Coordination geometry at the declared stations, depths and numerical tolerance. Structural approval, building regulations and site installation require project review.",
+  "ids_control": "Removing one required opening while retaining another valid opening fails the IfcTester audit."
+}

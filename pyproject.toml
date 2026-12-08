@@ -62,7 +62,7 @@ root-files = [".gitattributes", ".gitignore", "AGENTS.md", "README.md", "THIRD_P
 local-dirs = [".codex", ".venv", ".bsa", "tools", "runs"]
 local-files = [".env", ".bsa-release.json"]
 # Reproducible workspace residue, permitted only at the workspace level.
-cache-roots = ["build", "dist", "adapters/revit/bin", "adapters/revit/obj"]
+cache-roots = ["build", "dist", "adapters/revit/bin", "adapters/revit/obj", "adapters/web-ifc/node_modules"]
 cache-names = ["__pycache__", ".pytest_cache", "*.egg-info"]
 
 [tool.bsa.workspace.levels.source]

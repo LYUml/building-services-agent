@@ -103,6 +103,55 @@ class ServiceOpeningTests(unittest.TestCase):
             self.adapter.run(source, requests, out)
         self.assertFalse(out.exists())
 
+    def test_project_library_geometry_keeps_millimetre_scale_and_library_records(self):
+        import ifcopenshell
+        import ifcopenshell.api as api
+        source, requests, out = self.issue()
+        model = ifcopenshell.open(str(source))
+        library = api.run('root.create_entity', model, ifc_class='IfcProjectLibrary', name='Catalogue')
+        api.run('project.assign_declaration', model, definitions=[library], relating_context=model.by_type('IfcProject')[0])
+        model.write(str(source))
+        report = self.adapter.run(source, requests, out)
+        self.assertAlmostEqual(report['openings']['BW-01']['removed_m3'], .6*.38*.23)
+        saved = ifcopenshell.open(str(out/'revised.ifc'))
+        self.assertEqual(saved.by_guid(library.GlobalId).Name, 'Catalogue')
+        self.assertTrue(report['original_records_preserved'])
+
+    @unittest.skipUnless(importlib.util.find_spec('ifctester'), 'Optional IDS extra')
+    def test_issued_ids_requires_each_mark_even_if_another_opening_passes(self):
+        import ifcopenshell
+        import ifcopenshell.api as api
+        from bsa import ifc_opening_ids
+        source, requests, out = self.issue()
+        self.adapter.run(source, requests, out)
+        result = ifc_opening_ids.run(source, requests, out, self.root/'passed-ids')
+        self.assertTrue(result['calculated_checks_pass'])
+        self.assertEqual(result['requirements_checked'], 14)
+        saved = ifcopenshell.open(str(out/'revised.ifc'))
+        hole = next(o for o in saved.by_type('IfcOpeningElement') if o.Name=='BW-02')
+        api.run('feature.remove_feature', saved, feature=hole)
+        saved.write(str(out/'revised.ifc'))
+        failed = ifc_opening_ids.run(source, requests, out, self.root/'failed-ids')
+        self.assertFalse(failed['calculated_checks_pass'])
+
+    @unittest.skipUnless((ROOT/'adapters/web-ifc/node_modules/web-ifc').is_dir(), 'Optional web-ifc runtime')
+    def test_independent_web_ifc_catches_displaced_equal_area_cut(self):
+        import ifcopenshell
+        import ifcopenshell.api as api
+        import ifcopenshell.util.placement as placement
+        source, requests, out = self.issue(millimetres=False, rotation=0)
+        self.adapter.run(source, requests, out)
+        check = runpy.run_path(str(ROOT/'adapters/web-ifc/check_openings.py'))['check']
+        self.assertEqual(len(check(source, requests, out, 'node', .5)['sections']), 3)
+        model = ifcopenshell.open(str(out/'revised.ifc'))
+        hole = next(o for o in model.by_type('IfcOpeningElement') if o.Name=='BW-02')
+        matrix = placement.get_local_placement(hole.ObjectPlacement)
+        matrix[0,3] += .08
+        api.run('geometry.edit_object_placement', model, product=hole, matrix=matrix)
+        model.write(str(out/'revised.ifc'))
+        with self.assertRaisesRegex(ValueError, 'Independent wall section differs'):
+            check(source, requests, out, 'node', .5)
+
     @unittest.skipUnless(importlib.util.find_spec('mcp'), 'MCP extra required')
     def test_real_stdio_author_and_inspect(self):
         import asyncio

@@ -12,6 +12,21 @@ from .circular_geometry import configure
 from .solid_clash import from_mesh
 
 
+def geometry_model(model):
+    """Give 0.8.5's metre converter a single project context on a private mesh copy."""
+    libraries = model.by_type('IfcProjectLibrary')
+    if not libraries:
+        return model
+    import ifcopenshell.api.project
+    geometry = ifcopenshell.file.from_string(model.to_string())
+    for library in geometry.by_type('IfcProjectLibrary'):
+        for rel in list(library.Declares):
+            ifcopenshell.api.project.unassign_declaration(geometry, definitions=list(rel.RelatedDefinitions),
+                                                          relating_context=library)
+        geometry.remove(library)
+    return geometry
+
+
 def pose(product, unit):
     if not product.ObjectPlacement or not product.ObjectPlacement.is_a('IfcLocalPlacement'):
         raise ValueError(f'{product.GlobalId} needs a local placement')
@@ -41,15 +56,16 @@ class Wall:
     material: object
 
     @classmethod
-    def read(cls, element, unit):
+    def read(cls, element, unit, *, geometry_element=None):
         if not element.is_a('IfcWall'):
             raise ValueError('The requested host must be an IfcWall')
         frame = pose(element, unit)
         if not np.allclose(frame[:3, 2], [0, 0, 1], atol=1e-8, rtol=0):
             raise ValueError('A vertical wall with local Z upwards is required')
-        lower, size, _ = box_mesh(*mesh_in_frame(element, frame, gross=True))
+        native = geometry_element if geometry_element is not None else element
+        lower, size, _ = box_mesh(*mesh_in_frame(native, frame, gross=True))
         frame[:3, 3] += frame[:3, :3] @ lower
-        return cls(element, frame, size, from_mesh(mesh_in_frame(element, frame)))
+        return cls(element, frame, size, from_mesh(mesh_in_frame(native, frame)))
 
     def elevation_rings(self):
         section = self.material.rotate([-90, 0, 0]).slice(-self.size[1] / 2)

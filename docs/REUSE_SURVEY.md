@@ -17,6 +17,16 @@ The new workflow reuses the existing geometry, drawing and native plotting
 engines. Project-specific work binds the authorised pair, clearance basis,
 coordinate frame, model revision and plotted mark. See the [pinned tool register](../THIRD_PARTY.md).
 
+For separate implementation readback, That Open's web-ifc 0.0.81 WASM kernel
+parsed and sectioned both the synthetic issue and a buildingSMART wall/window
+with an additional declared test service. Its distinct tessellation and void
+subtraction expose cross-engine contour differences. Sections and exact pins
+are in the [readback record](evidence/web-ifc-openings.json).
+
+IfcTester 0.8.5 executed the issued-pair IDS against the saved models, with
+14 requirements on the synthetic pair and seven on the public-model issue.
+The missing-opening control exercises the minimum occurrence of its exact GUID.
+
 ## NIST FDS command-line temperature probe
 
 The Windows FDS 6.11.1 / Smokeview 6.11.2 upstream package is pinned by SHA-256

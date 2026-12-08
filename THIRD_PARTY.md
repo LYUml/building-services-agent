@@ -8,6 +8,17 @@ upstream licenses and authorship below apply. Native plotting uses the
 host's AutoCAD. The [coordination workflow](docs/bim/IFC_SERVICE_OPENINGS.md)
 describes the original orchestration and saved-file checks.
 
+The optional [web-ifc readback](adapters/web-ifc/README.md) executes the
+unmodified MPL-2.0 web-ifc 0.0.81 distribution from That Open. The npm lock
+contains the registry integrity and the [license](third_party/licenses/web-ifc-0.0.81.txt)
+is retained. The buildingSMART International Ltd. wall/window input used for
+its external-model trial is CC BY 4.0. The [source and modifications](docs/bim/IFC_SERVICE_OPENINGS.md#independent-engine-and-public-model)
+identify the new synthetic pipe and clearance.
+
+The issued-pair IDS uses IfcTester's `ids` and `facet` APIs to author a
+buildingSMART IDS 1.0 document. The existing pinned IfcTester CLI audits the
+saved IFC. The [IfcTester attribution](#adopted-ifctester-cli) applies to both.
+
 The scoped native triangle-mesh conversion reuses the already installed pinned
 IfcOpenShell0.8.5 `geom.create_shape(..., geometry_library='cgal-simple')` API.
 The installed signature and actual native execution were checked; the original

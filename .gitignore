@@ -10,5 +10,6 @@ runs/
 tools/
 /build/
 /dist/
+/adapters/web-ifc/node_modules/
 adapters/revit/bin/
 adapters/revit/obj/

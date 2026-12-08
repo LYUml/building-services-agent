@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
-from tempfile import TemporaryDirectory
+import shutil
 import uuid
 
 import ifcopenshell
@@ -16,7 +16,7 @@ import numpy as np
 
 from . import drawing_document, workspace
 from .ifc_drawing import open_drawing_model
-from .ifc_opening_geometry import Wall, mesh_in_frame, reservation, verify_cut
+from .ifc_opening_geometry import Wall, geometry_model, mesh_in_frame, reservation, verify_cut
 from .ifc_opening_elevation import elevation
 from .solid_clash import from_mesh
 from .source_refs import file_hash
@@ -52,6 +52,7 @@ def load_issue(source, requests):
     if model.schema != 'IFC4' or len(model.by_type('IfcProject')) != 1 or not units.get_project_unit(model, 'LENGTHUNIT'):
         raise ValueError('One IFC4 project with explicit length units is required')
     unit = units.calculate_unit_scale(model)
+    native = geometry_model(model)
     namespace = uuid.UUID(hex=ifcopenshell.guid.expand(model.by_type('IfcProject')[0].GlobalId))
     walls, crossings, marks, pairs = {}, [], set(), set()
     with requests.open(encoding='utf-8-sig', newline='') as stream:
@@ -76,7 +77,7 @@ def load_issue(source, requests):
             except RuntimeError as exc:
                 raise ValueError('Requested IFC host or service GUID is absent') from exc
             if wall_id not in walls:
-                walls[wall_id] = Wall.read(host, unit)
+                walls[wall_id] = Wall.read(host, unit, geometry_element=native.by_guid(wall_id))
             wall = walls[wall_id]
             section = reservation(service, wall, unit, row['shape'], gap)
             guid = ifcopenshell.guid.compress(uuid.uuid5(namespace, 'service opening/'+wall_id+'/'+service_id).hex)
@@ -104,6 +105,7 @@ def add_opening(model, crossing, unit):
         raise ValueError('The host wall needs one Body representation context')
     rep = api.run('geometry.add_profile_representation', model, context=contexts[0],
                   profile=profile, depth=s.y_max-s.y_min, cardinal_point=None)
+    rep.RepresentationIdentifier = 'Body'
     api.run('geometry.assign_representation', model, product=obj, representation=rep)
     local = np.eye(4)
     local[:3, :3] = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]
@@ -128,9 +130,10 @@ def check_model(source_model, revised, walls, crossings, unit):
     extra = {o.GlobalId for o in revised.by_type('IfcRoot')} - original_roots
     expected_roots = set()
     results = {}
+    native = geometry_model(revised)
     for wid, wall in walls.items():
         revised_wall = revised.by_guid(wid)
-        after = from_mesh(mesh_in_frame(revised_wall, wall.frame))
+        after = from_mesh(mesh_in_frame(native.by_guid(wid), wall.frame))
         expected_material = wall.material
         earlier_cutters = []
         for c in (item for item in crossings if item.wall is wall):
@@ -156,7 +159,8 @@ def check_model(source_model, revised, walls, crossings, unit):
                 raise ValueError('Opening clearance must be a length in the project units')
             expected_roots.update((c.guid, opening.VoidsElements[0].GlobalId, definitions[0].GlobalId,
                                    definitions[0].RelatingPropertyDefinition.GlobalId))
-            cutter, checks = verify_cut(wall, after, opening, revised.by_guid(c.service.GlobalId), c.section, unit, c.gap)
+            cutter, checks = verify_cut(wall, after, native.by_guid(c.guid), native.by_guid(c.service.GlobalId),
+                                        c.section, unit, c.gap)
             if any(cutter.min_gap(old, .001) <= 1e-7 for old in earlier_cutters):
                 raise ValueError('Requested openings touch or overlap')
             earlier_cutters.append(cutter)
@@ -243,12 +247,16 @@ def run(source, requests, out, *, autocad=None):
     for c in crossings:
         add_opening(model, c, unit)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=out.parent, prefix='opening-') as temporary:
-        staged = Path(temporary)/'issue'
-        staged.mkdir()
+    # Inherit the project ACL so the project owner can read a sandbox-authored issue.
+    staged = out.parent/('.bsa-openings-'+uuid.uuid4().hex)
+    staged.mkdir()
+    try:
         model.write(str(staged/'revised.ifc'))
         report = _check_issue(source, requests, staged, create_sheets=True, autocad=autocad)
         if pins != (file_hash(source), file_hash(requests)):
             raise ValueError('Issued files changed during authoring')
         staged.rename(out)
+    finally:
+        if staged.exists():
+            shutil.rmtree(staged)
     return report

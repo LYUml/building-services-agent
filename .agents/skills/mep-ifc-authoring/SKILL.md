@@ -11,7 +11,11 @@ with columns `mark,wall_guid,service_guid,shape,clearance_mm,basis`. The tool de
 the outer service size and setting-out coordinates from the IFC and creates a revised
 model, CSV and editable wall elevations. Use `bsa ifc-openings verify` with the same
 inputs or `bsa_inspect_ifc_openings` for saved material/clearance and drawing checks.
-Use host AutoCAD for native sheets and inspect the actual plotted PDF. See docs/bim/IFC_SERVICE_OPENINGS.md.
+For a DXF issue, verify the saved editable elevation and review its modelspace.
+For requested DWG or plotted sheets, use host AutoCAD and inspect the actual PDF.
+See docs/bim/IFC_SERVICE_OPENINGS.md.
+For an information-delivery audit use the `ids` action with a fresh `--audit-out`.
+For separate geometry-engine verification use the pinned optional web-ifc adapter in that guide.
 
 For proposed stepped outside sleeves,see docs/air/STEPPED_CUFF_JOINTS.md. Keep
 nominal material coverage separate from tested sealing/cure/fastener approval.
