@@ -1,0 +1,159 @@
+{
+  "placement": {
+    "format_repository": "SurajCCtech/HVAC-AI-Autoconnec",
+    "producer_binary_executed": false,
+    "proposal_basis": "The original linked-room outlines and a separately prescribed 70 mm east revision to each diffuser. The source Level 1 ID is the exchange floor key.",
+    "source": {
+      "binding_sha256": "69b23f45e48458d8b787c0e93dfc8025b7f8fc404266ff57e0c62354d5fc7c83",
+      "producer_format_commit": "7ece1f83fb8e3de0dde3bfb565f825edca978a3f",
+      "floor_sha256": "c8d9979b902bcf39d6f0e31574aa2e0f5d505fe5f4df005ca16c7553c250cbb3",
+      "placement_sha256": "2522cb5a782b2417e03954e928397e70e88cbc88cf3ced0ff14897200e9d747c"
+    },
+    "model_sha256": "f99f2025b9c3c308ab88999c8ea72356765a9f58582d92f8b88d32b5c43839f3",
+    "architectural_sha256": "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e",
+    "readback_unmodified": true,
+    "rooms": 2,
+    "devices": [
+      {
+        "mark": "SA-010-1",
+        "native_id": 1058994,
+        "baseline_xy_mm": [
+          5662.30496098,
+          -2631.8690594
+        ],
+        "reopened_xyz_mm": [
+          5732.304961,
+          -2631.869059,
+          2438.4
+        ],
+        "delta_x_mm": 70.0,
+        "flow_l_s": 45.0
+      },
+      {
+        "mark": "SA-010-2",
+        "native_id": 1059007,
+        "baseline_xy_mm": [
+          7672.77821144,
+          -4628.5761406
+        ],
+        "reopened_xyz_mm": [
+          7742.778211,
+          -4628.576141,
+          2438.4
+        ],
+        "delta_x_mm": 70.0,
+        "flow_l_s": 55.0
+      },
+      {
+        "mark": "SA-011-1",
+        "native_id": 1059022,
+        "baseline_xy_mm": [
+          -352.05898614000034,
+          -2631.8690594
+        ],
+        "reopened_xyz_mm": [
+          -282.058986,
+          -2631.869059,
+          2438.4
+        ],
+        "delta_x_mm": 70.0,
+        "flow_l_s": 50.0
+      },
+      {
+        "mark": "SA-011-2",
+        "native_id": 1059034,
+        "baseline_xy_mm": [
+          1645.1556290799995,
+          -4628.5761406
+        ],
+        "reopened_xyz_mm": [
+          1715.155629,
+          -4628.576141,
+          2438.4
+        ],
+        "delta_x_mm": 70.0,
+        "flow_l_s": 60.0
+      }
+    ],
+    "new_native_elements": 22,
+    "source_elements_preserved": 44,
+    "physical_links": 20,
+    "drawn_native_paths": 10,
+    "editable_dimensions": 8,
+    "dwg_sha256": "5fdfef80261b45c075b8fa8702b16e42a7de613b8ffb41991ddbe24232c39543",
+    "drawing_entities": 278,
+    "plotted_pdf_sha256": "a33efa4eaa458ace952a0b530fc1158110be8cad72199e037c74e35d23065b84",
+    "reference_measured_mm": 20.023666666666667,
+    "visual_review": "Passed for the revised 1:50 plot, both branch diagrams, tag and flow columns, plan coordinates and dimension chains.",
+    "cli_and_stdio_mcp_executed": true,
+    "rejected_proposals": [
+      "different source model hash",
+      "duplicate VAV assignment",
+      "different source floor"
+    ]
+  },
+  "product_schedule": {
+    "upstream_commit": "3eecd3710e976927c4b7c639900e833d12150453",
+    "marks": [
+      {
+        "mark": "CAT-112",
+        "native_pdf_sha256": "0dee7660b2aecd148e5e62dfdf39cb0e30ca9af595594e536db04bca8a1a3234",
+        "checks": {
+          "model": true,
+          "neck": true,
+          "module": true,
+          "border": true,
+          "airflow": true,
+          "terminal_velocity": true,
+          "throw_pattern": true
+        },
+        "selected": {
+          "airflow_cfm": 112.0,
+          "throw_ft": 8.0,
+          "pressure_in_wc": 0.01,
+          "nc": null
+        },
+        "si": {
+          "airflow_lps": 52.85811363840001,
+          "throw_m": 2.4384,
+          "pressure_pa": 2.4908891
+        }
+      },
+      {
+        "mark": "CAT-300",
+        "native_pdf_sha256": "e1038b0fda46440e026be54009ccf6fcc9f73e1ee2f35226645af2b96b2b11cc",
+        "checks": {
+          "model": true,
+          "neck": true,
+          "module": true,
+          "border": true,
+          "airflow": true,
+          "terminal_velocity": true,
+          "throw_pattern": true
+        },
+        "selected": {
+          "airflow_cfm": 300.0,
+          "throw_ft": 14.0,
+          "pressure_in_wc": 0.11,
+          "nc": 22.0
+        },
+        "si": {
+          "airflow_lps": 141.58423296000004,
+          "throw_m": 4.2672,
+          "pressure_pa": 27.3997801
+        }
+      }
+    ],
+    "native_pdf_reader": true,
+    "native_gui_rerun": false,
+    "cli_and_stdio_mcp_executed": true,
+    "rejected_controls": [
+      "changed airflow",
+      "changed neck"
+    ],
+    "native_dwg_sha256": "642f36189a56813a07e7ec8de91b5b609816cf92d17a0ec32a6c968f5da6ad04",
+    "editable_entities": 35,
+    "a4_plot_sha256": "a1038bccd63de5a0b53d60de229c71db126dc18cc7b3eaaf457ecc3a79ab7e9e",
+    "visual_review": "Passed for product identity, model/module, border, neck, both flow units, pressure, throw and NC."
+  }
+}

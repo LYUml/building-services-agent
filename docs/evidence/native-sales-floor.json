@@ -18,5 +18,5 @@
   "open_airside_interfaces_per_vav":["primary supply inlet","secondary plenum induction"],
   "rejected_controls":["altered diffuser flow","missing reciprocal peer","enlarged port","wrong linked ceiling","altered original connector","unsaved document"],
   "sheet":{"number":"HV-01","paper":"A3","scale":50,"reopened_entities":266,"native_dimensions":8,"reference_expected_mm":20,"reference_measured_mm":20.023667,"plot_sha256":"aa1d3b454d2e4904df5898007d9ce0e8e120735068d808b3cd9034c56c4bfcea","review":"Rendered the issued plot and checked both terminal schedules, branch diagrams, dimension chains, labels, key plan, velocity table, units and title."},
-  "comparison":"Separate controlled submissions are required to measure the Codex comparison."
+  "comparison":"Paired controlled submissions and native grades are available in docs/evidence/floor-network-comparison.json."
 }

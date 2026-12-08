@@ -14,6 +14,18 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class CoordinationTests(unittest.TestCase):
+    def test_drawing_upstreams_cover_the_reference_list_and_link_existing_evidence(self):
+        from bsa.drawing_upstreams import catalogue as references
+        rows=references()
+        names={r["repository"].lower() for r in rows}
+        self.assertEqual(len(names),len(rows))
+        surveyed=json.loads((ROOT/"docs/research/reuse-candidates-2026-11-09.json").read_text())
+        self.assertTrue({r["repo"].lower() for r in surveyed}<=names)
+        for row in rows:
+            with self.subTest(repository=row["repository"]):
+                self.assertTrue(row["evidence"].startswith("https://") or (ROOT/row["evidence"]).is_file())
+                if row["status"]=="callable":
+                    self.assertTrue(row["entry"])
     def test_terminal_title_matches_native_sheet_scale(self):
         from bsa.spatial_terminal_native import check_title_scale
         report={'settings':str(ROOT/'examples/moosas-transform/terminal-sheet-title.json')}

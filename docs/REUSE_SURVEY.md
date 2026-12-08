@@ -1,3 +1,11 @@
+## Repository-level drawing inventory
+
+The [drawing upstream audit](research/DRAWING_UPSTREAM_AUDIT.md) maps the named
+repositories to operations, source records and specific gaps. Run
+`bsa coordination upstreams` for the same catalogue from an installed BSA checkout.
+The [paired native floor trial](../benchmarks/floor-network) records the measured
+Revit/DWG result with stock Codex and BSA on identical public source models.
+
 ## Composing the researched drawing and engineering tools
 
 The [engineering task catalogue and replay guide](workflow/COORDINATION_TOOLS.md)

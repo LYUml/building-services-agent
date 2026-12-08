@@ -1,5 +1,22 @@
 # Existing K-Select MCP consumption
 
+`bsa coordination terminal-product` and `bsa_verify_terminal_product` now check one
+to ten scheduled marks through the pinned 0.1.1 upstream report verifier and generate
+an editable product schedule. Configure `--kselect-python` with the toolkit's isolated
+interpreter. The CLI also accepts `--autocad` for DWG creation, a separate native
+reopen and fixed-scale plot. MCP receives the executable paths at server startup.
+The input schema is `bsa.terminal-product/1`. Each entry in `terminals` supplies a
+unique `mark`, project PDF path and `request` with model, neck_in, module, border,
+airflow and airflow_unit. The upstream verifier checks all seven selection conditions.
+
+The two public 8-inch regression PDFs produced CAT-112 at 52.86 L/s, 2.49 Pa and
+2.44 m throw, and CAT-300 at 141.58 L/s, 27.40 Pa and 4.27 m throw. Their numeric
+NC entries are unavailable and 22 respectively. AutoCAD reopened all 35 editable
+entities on the A4 schedule. A 20 mm reference measured 20.024 mm. The plotted
+marks, border, units, duties, pressure, throw and NC were visually checked. A
+wrong neck and a wrong airflow were both rejected. The public floor uses a different
+152.4 mm neck. Its schedule retains the values from its own native families.
+
 The user-owned [K-Select Agent Toolkit](https://github.com/LYUml/k-select-agent-toolkit)
 0.1.1 at commit `3eecd3710e976927c4b7c639900e833d12150453` is consumed through
 its existing MCP stdio server. No duplicate MCP, GUI backend or catalogue engine

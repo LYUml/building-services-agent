@@ -200,6 +200,8 @@ def author_branch(doc, link, row, types, level, system_id):
         if not room.IsPointInRoom(inverse.OfPoint(neck.Origin)):
             raise ValueError("Diffuser neck is outside the assigned native room")
         x = neck.Origin.X
+        if not root.X < x < end.X or abs(neck.Origin.Y-root.Y)<=400/304.8:
+            raise ValueError("The proposed terminal cannot connect to this trunk with the reviewed 400 mm flex approach")
         sign = 1 if neck.Origin.Y > root.Y else -1
         start = DB.XYZ(x, root.Y, root.Z)
         finish = DB.XYZ(x, neck.Origin.Y-sign*400/304.8, root.Z)

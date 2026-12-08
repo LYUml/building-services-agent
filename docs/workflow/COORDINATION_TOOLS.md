@@ -10,6 +10,29 @@ schematics and schedules. The public teaching-floor brief specifies both room pa
 upstream interfaces. [Work order and reproducible inputs](../../benchmarks/floor-network)
 and [native run measurements](../evidence/native-sales-floor.json).
 
+The [upstream inventory](../research/DRAWING_UPSTREAM_AUDIT.md) gives a disposition
+for each recovered repository. `bsa coordination upstreams` and
+`bsa_list_drawing_references` return the same table to an agent.
+The [paired native floor grades](../../benchmarks/floor-network) include the
+actual reopened sheets and single-run comparative measurements.
+
+For an outside HVAC placement proposal, supply `--placement-input binding.json`
+to `floor-plan`. Use schema `bsa.floor-placement/1`, `coordinate_frame` set to
+`revit_internal_origin`, the host and link SHA-256 values, the exchange floor name,
+and relative `floor_export` and `placement` records containing `path` and `sha256`.
+For each scheduled room set `vav` to its zero-based VAVUnits index and `supply`
+to its ordered SupplyDiffusers indices. An external floor key is used to review
+exchange coordinates. The signed source model and actual linked ceilings determine
+the native hosts. The [public revision fixture](../../benchmarks/floor-network/placement_case.py)
+uses the two real room outlines and moves the four proposed points east by 70 mm.
+Revit retained all four displacements and all 20 reciprocal connections after
+save, close and reopen. The regenerated 278-entity DWG carries the updated dimension
+chains and schedules. [Executed handoff and selection records](../evidence/floor-placement-and-product.json)
+
+`bsa coordination terminal-product` verifies native manufacturer PDFs against
+explicit diffuser marks and selection duties and produces an editable catalogue
+schedule. Use the separate [K-Select input and output contract](../air/KSELECT_MCP_REUSE.md).
+
 `bsa coordination list` shows each task's CLI, MCP tool, input files and output. `bsa coordination providers` discovers the 17 installed provider adapters from the Python package and checks their identities against BSA's existing registry. The MCP equivalents are `bsa_list_coordination_tools` and `bsa_list_coordination_providers`. Results carry source identities and can be passed to the next operation.
 
 | Engineering task | Formal entry and upstream | Observed issue or drawing |

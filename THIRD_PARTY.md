@@ -430,3 +430,14 @@ BCF XML library and does not vendor its source or binaries.
 [Upstream BCF documentation](https://docs.ifcopenshell.org/bcf.html)
 
 The residential cold-water estimator includes the M2/M3/M4 script and fixture catalogue from [Revit Hydro Designer](https://github.com/Thaynabarreiro/revit-hydro-designer/tree/c08b5a0f12e40110e230338fce3e55c6781f302b), copyright 2026 Thayna Barreiro, MIT. See the [original license](src/bsa/_water/hydro_vendor/LICENSE) and [source fingerprints](src/bsa/_water/hydro_vendor/upstream.json).
+
+## Manufacturer report schedules and HVAC point exchange
+
+The terminal product adapter invokes `verify_report` from the externally installed
+LYUml/k-select-agent-toolkit 0.1.1, Apache-2.0, at commit
+`3eecd3710e976927c4b7c639900e833d12150453`. The isolated worker checks the verifier's
+source hash and version. The two GRD sample PDFs and the proprietary manufacturer
+software remain external. HVAC point import reads the data format studied at
+SurajCCtech/HVAC-AI-Autoconnec `7ece1f83fb8e3de0dde3bfb565f825edca978a3f`
+using the existing BSA review code. The floor adapter consumes coordinates and
+checks them in Revit. [Measurements](docs/evidence/floor-placement-and-product.json)

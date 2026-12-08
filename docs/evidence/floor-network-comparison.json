@@ -435,5 +435,42 @@
     }
   ],
   "time_basis": "Agent seconds include the two model submissions and drawing phase. Elapsed observations include other work and the shared operator queue. Product development and the two exploratory runs are recorded separately.",
-  "scope_limit": "Primary supply tie-ins and secondary plenum openings are documented. No upstream plant balancing or design approval is claimed."
+  "scope_limit": "Primary supply tie-ins and secondary plenum openings are documented. No upstream plant balancing or design approval is claimed.",
+  "negative_drawing_controls": [
+    [
+      "a",
+      "row-flow",
+      "Missing or inconsistent flow and XY schedule row for SD-010-1"
+    ],
+    [
+      "a",
+      "native-dimension",
+      "Dimension witness points differ from native room or device coordinates"
+    ],
+    [
+      "d",
+      "row-flow",
+      "Missing or inconsistent flow and XY schedule row for SA-010-1"
+    ],
+    [
+      "d",
+      "native-dimension",
+      "Dimension witness points differ from native room or device coordinates"
+    ],
+    [
+      "d",
+      "wall-width",
+      "DWG duct sides disagree with the native duct width"
+    ],
+    [
+      "d",
+      "velocity",
+      "Duct mark, size, flow or velocity is missing from the reopened DWG"
+    ]
+  ],
+  "delivered_copy": {
+    "opened_from_delivery_directory": true,
+    "adjacent_architectural_link_loaded": true,
+    "native_room_count": 16
+  }
 }

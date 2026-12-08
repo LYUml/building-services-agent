@@ -7,6 +7,6 @@ PATH_ARGUMENTS={
     'ifcmcp-python':'file','three-phase-python':'file','graphviz':'file',
     'pdf2plot-python':'file','honeybee-python':'file','report-font':'file',
     'fds-release':'file',
-    'web-ifc-runtime':'directory','cadquery-python':'file','horizun':'file','module-sources':'directory',
+    'web-ifc-runtime':'directory','cadquery-python':'file','kselect-python':'file','horizun':'file','module-sources':'directory',
     'radiance-bin':'directory','moosas-upstream':'directory','moosas-deps':'directory',
 }

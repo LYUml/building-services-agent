@@ -45,6 +45,20 @@ def schedule_row(texts, mark, expected):
     raise ValueError("Missing or inconsistent flow and XY schedule row for "+mark)
 
 
+def verify_export(dwg, exported):
+    dwg,exported=dwg.resolve(),exported.resolve()
+    issue=exported.parent.parent
+    receipt=issue/"operator.json"
+    if receipt.is_file():
+        data=json.loads(receipt.read_text(encoding="utf-8"))
+        exported_hash=data["export_sha256"]
+    else:
+        data=json.loads((issue/"drawing-result.json").read_text(encoding="utf-8"))
+        exported_hash=data["native_export_sha256"]
+    require(data["dwg_sha256"]==digest(dwg)==digest(exported.parent/"source-copy.dwg") and
+            exported_hash==digest(exported),"The issued DWG and native DXF export must match the recorded AutoCAD reopen")
+
+
 def grade(before, after, brief, model, drawing, export, route_layers, room_layers):
     require(digest(model)==after["model_sha256"],"Saved RVT hash differs from independent native readback")
     branch_check=compare(before,after,brief)
@@ -112,6 +126,7 @@ if __name__=="__main__":
     parser.add_argument("--route-layers",nargs="+",required=True)
     parser.add_argument("--room-layers",nargs="+",required=True)
     args=parser.parse_args()
+    verify_export(args.dwg,args.export)
     inputs=[json.loads(p.read_text(encoding="utf-8")) for p in (args.before,args.reopened,args.brief)]
     result=grade(*inputs,args.model,args.dwg,args.export,args.route_layers,args.room_layers)
     print(json.dumps(result,indent=2))

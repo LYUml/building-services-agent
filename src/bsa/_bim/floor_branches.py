@@ -66,7 +66,40 @@ def recognise(room, directory, upstream, deps):
     return result["payload"]["spaces"][0]
 
 
-def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None):
+def reviewed_points(binding,model,source,work):
+    from .revit_hvac_placement import inspect, load, PRODUCER_COMMIT
+    path=Path(binding).resolve()
+    spec=read(path)
+    if (spec.get("schema")!="bsa.floor-placement/1" or spec.get("coordinate_frame")!="revit_internal_origin"
+            or spec["model_sha256"]!=digest(model) or spec["link_sha256"]!=source["link_sha256"]
+            or set(spec["rooms"])!=set(work["room_duties_l_s"])):
+        raise ValueError("Placement data must be bound to the selected RVT, link, coordinate frame and scheduled rooms")
+    data=[]
+    for role in ("floor_export","placement"):
+        item=spec[role]
+        file=(path.parent/item["path"]).resolve()
+        if not workspace.allowed(file) or digest(file)!=item["sha256"]:
+            raise ValueError("Changed or out-of-project placement input")
+        data.append(load(file))
+    review=inspect(*data,0.0005)
+    if review["status"]!="pass":
+        raise ValueError("Resolve the placement proposal's floor, role or coordinate issues")
+    points={(p["role"],p["source_index"]):[v*1000 for v in p["point_m"]]
+            for p in review["placements"] if p["floor"]==spec["floor"]}
+    assigned={}
+    used=set()
+    for room,ids in spec["rooms"].items():
+        indices=[("VAV",ids["vav"]),*(("SupplyDiffuser",i) for i in ids["supply"])]
+        if (len(indices)!=3 or len(set(indices))!=3 or used.intersection(indices)
+                or any(type(i) is not int or (role,i) not in points for role,i in indices)):
+            raise ValueError("Select one unique VAV and an ordered pair of unique supply diffuser indices per room")
+        used.update(indices)
+        assigned[room]=[points[key] for key in indices]
+    return assigned,dict(binding_sha256=digest(path),producer_format_commit=PRODUCER_COMMIT,
+                         floor_sha256=spec["floor_export"]["sha256"],placement_sha256=spec["placement"]["sha256"])
+
+
+def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None, placement_input=None):
     from shapely.geometry import Point, Polygon
     upstream=upstream or workspace.ROOT/"tools/moosas-review"
     if deps is None:
@@ -79,6 +112,9 @@ def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None):
         raise ValueError("Select a project output and native working model")
     if source.get("schema") != "bsa.native-floor/1" or Path(source["document"]).resolve() != model:
         raise ValueError("The native inventory must describe the selected model")
+    if source.get("model_sha256") and source["model_sha256"]!=digest(model):
+        raise ValueError("Working model changed since its native inventory")
+    proposals,provenance=reviewed_points(placement_input,model,source,work) if placement_input else ({},None)
     out.mkdir(parents=True,exist_ok=False)
     architecture = source["architecture"]
     rows = []
@@ -108,11 +144,23 @@ def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None):
         tag = "VAV-"+number
         terms = [dict(tag=f"SA-{number}-{i+1}",xy_mm=[x0+(x1-x0)*f,ymid+s*(y1-y0)*0.26],flow_l_s=q)
                  for i,(f,s,q) in enumerate(zip((0.42,0.76),(1,-1),flows))]
+        vav=[x0+800,ymid,z+family["plenum_centre_above_ceiling_mm"]]
+        if number in proposals:
+            equipment,*points=proposals[number]
+            if abs(equipment[2]-vav[2])>0.5 or any(abs(p[2]-z)>0.5 for p in points):
+                raise ValueError("Placement elevations must agree with the ceiling and reviewed VAV datum")
+            if not all(polygon.contains(Point(p[:2])) for p in proposals[number]):
+                raise ValueError("Proposed device lies outside its assigned native room")
+            vav=equipment
+            for terminal,p in zip(terms,points):
+                terminal["xy_mm"]=p[:2]
         rows.append(dict(tag=tag,room_uid=room["uid"],room_number=number,area_m2=recognised["floor_area_m2"],
-                    ceiling_id=ceilings[0]["id"],ceiling_z_mm=z,vav_mm=[x0+800,ymid,z+family["plenum_centre_above_ceiling_mm"]],
+                    ceiling_id=ceilings[0]["id"],ceiling_z_mm=z,vav_mm=vav,
                     main_end_x_mm=x1-450,terminals=terms))
     result = dict(schema="bsa.floor-branches/1",model_sha256=digest(model),link_sha256=source["link_sha256"],
                   inventory_sha256=digest(Path(inventory)),brief_sha256=digest(Path(brief)),mapping_sha256=digest(Path(mapping)),
                   level_id=family["level_id"],system_duct_id=family["system_duct_id"],type_ids=family["type_ids"],branches=rows)
+    if provenance:
+        result["placement_source"]=provenance
     write(out/"plan.json",result)
     return result

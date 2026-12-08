@@ -15,7 +15,7 @@ from .host_runtime import OPTIONS,PATH_ARGUMENTS
 SDK_VERSION='1.30.0'
 
 
-def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_release=None,web_ifc_runtime=None,cadquery_python=None,horizun=None):
+def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_release=None,web_ifc_runtime=None,cadquery_python=None,horizun=None,kselect_python=None):
     from mcp.server.fastmcp import FastMCP
     from mcp.types import ToolAnnotations,CallToolResult,ImageContent,TextContent
     from pydantic import BaseModel, ConfigDict, Field
@@ -66,6 +66,20 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
         return catalogue()
 
     @server.tool(annotations=read)
+    def bsa_list_drawing_references()->list[dict[str,Any]]:
+        """List each surveyed source repository, its callable entry or limiting condition, and the evidence record."""
+        from .drawing_upstreams import catalogue
+        return catalogue()
+
+    @server.tool(annotations=write)
+    def bsa_verify_terminal_product(schedule:str,out:str,native_sheet:bool=False)->dict[str,Any]:
+        """Verify saved native diffuser reports against scheduled marks and draw their measured performance."""
+        if native_sheet and not options.get('autocad'):
+            raise ValueError('Configure AutoCAD for native product sheets')
+        return invoke('bsa.terminal_product.run',local(schedule),local(out),kselect_python,
+                      autocad=options.get('autocad') if native_sheet else None)
+
+    @server.tool(annotations=read)
     def bsa_list_coordination_providers()->list[dict[str,Any]]:
         """List the registered engineering providers, upstream identifiers and exchange payloads."""
         return invoke('bsa.coordination_tools.providers')
@@ -113,11 +127,11 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
                       plan=local(plan) if plan else None)
 
     @server.tool(annotations=write)
-    def bsa_plan_native_floor_branches(inventory:str,model:str,brief:str,mapping:str,out:str)->dict[str,Any]:
+    def bsa_plan_native_floor_branches(inventory:str,model:str,brief:str,mapping:str,out:str,placement_input:str|None=None)->dict[str,Any]:
         """Recognise actual linked room and ceiling bays and plan two-terminal VAV branches with design flows."""
         runtime=options.get('module_runtime') or {}
         return invoke('bsa.floor_branches.plan',local(inventory),local(model),local(brief),local(mapping),local(out),
-                      upstream=runtime.get('upstream'),deps=runtime.get('deps'))
+                      upstream=runtime.get('upstream'),deps=runtime.get('deps'),placement_input=local(placement_input) if placement_input else None)
 
     @server.tool(annotations=read)
     def bsa_check_native_floor(inventory:str,reopened:str,brief:str,model:str)->dict[str,Any]:
@@ -615,7 +629,7 @@ def main():
     options.update(disabled_module_providers=a.disable_module_provider,module_runtime={key:value.resolve() for key,value in dict(upstream=a.moosas_upstream,deps=a.moosas_deps,sources=a.module_sources).items() if value is not None})
     create_server(execute_options=options,pdftoppm=a.pdftoppm.resolve() if a.pdftoppm else None,
                   report_font=a.report_font.resolve() if a.report_font else None,
-                  web_ifc_runtime=a.web_ifc_runtime, cadquery_python=a.cadquery_python, horizun=a.horizun,
+                  web_ifc_runtime=a.web_ifc_runtime, cadquery_python=a.cadquery_python, horizun=a.horizun,kselect_python=a.kselect_python,
                   fds_release=a.fds_release.resolve() if a.fds_release else None).run(transport='stdio')
 
 

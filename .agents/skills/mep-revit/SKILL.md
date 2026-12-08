@@ -15,6 +15,24 @@ copy, save, close and reopen it. Run a fresh `floor-graph inspect` bound to the 
 then `floor-check` and `floor-sheet --autocad` for the checked native network and dimensioned
 DWG. See benchmarks/floor-network for the public source, input schema and work order.
 
+When the operator supplies the native inventory, start at `floor-plan`. Both `--out`
+arguments are fresh directories. The authoring command returns the path of the
+finished, manual PythonNet3 graph. Submit that graph directly. To hand it to an
+operator under a prescribed filename, copy the returned graph to that filename
+in the same project. Its native report path stays bound to the original output directory.
+
+```powershell
+bsa coordination floor-plan floor.json input/host.rvt brief.json family-map.json --out layout
+bsa coordination floor-graph author input/host.rvt input/link.rvt --plan layout/plan.json --out native
+Copy-Item native/author.dyn author.dyn
+```
+
+For source placement data in the HVAC Autoconnec exchange format, pass
+`--placement-input binding.json` to `floor-plan`. The binding identifies the two
+source files, saved model, architectural link, floor and which ordered diffuser
+indices carry each room's design duties. The host places them on their actual
+linked ceiling faces and connects their VAV branch.
+
 Use `bsa coordination revit-terminal connect` for a separately authorised single
 terminal and straight duct in an active standalone project copy. Use `verify`
 after saving and reopening the native issue. Read the working-copy, runtime,

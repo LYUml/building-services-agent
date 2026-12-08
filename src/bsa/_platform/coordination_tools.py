@@ -19,6 +19,7 @@ def catalogue():
         ('independent DWG inventory','bsa dwg-readback','bsa_read_dwg_inventory','saved DWG and optional reference DXF','ACadSharp entity identities, supported geometry and difference report'),
         ('sheet layouts, labels and system schematics','bsa drawing run','bsa_draw_document','drawing-layout, drawing-labels or drawing-graph recipe','packed views, allocated callouts or editable topology drawing'),
         ('airflow annotation','bsa delivery verify-duct-flow-labels','bsa_verify_duct_flow_labels','saved DXF, flow source and layer binding','tag-to-centreline and flow audit'),
+        ('diffuser product schedules','bsa coordination terminal-product','bsa_verify_terminal_product','native manufacturer PDFs and requested marks, model, neck and duties','verified flow, pressure, throw and reported NC in an editable schedule'),
         ('IFC port issues','bsa ifc-port-bcf','bsa_export_ifc_port_bcf','saved IFC and positional tolerance','BCF 3 archive, components and camera views'),
         ('air terminal placement','bsa revit-prepare-hvac-placement','bsa_review_revit_hvac_placement','floor export, point proposals and optional RVT/type mapping','placement review and model-bound native rehearsal'),
         ('native Revit air terminal and duct','bsa coordination revit-terminal','bsa_connect_revit_terminal','reviewed working RVT, placement and approved straight duct basis','native family, duct and reciprocal connector readback'),
@@ -70,6 +71,12 @@ def configure(sub):
     commands = group.add_subparsers(dest='operation',required=True)
     commands.add_parser('list',help='List task, CLI, MCP tool and file exchange for each operation')
     commands.add_parser('providers',help='List the registered engineering providers with their capabilities and payload contracts')
+    commands.add_parser('upstreams',help='List reviewed upstream repositories, usable BSA entries and evidence')
+    product=commands.add_parser('terminal-product',help='Verify native K-Select PDFs and draw a diffuser product schedule')
+    product.add_argument('schedule',type=Path)
+    product.add_argument('--out',type=Path,required=True)
+    product.add_argument('--kselect-python',type=Path,required=True)
+    product.add_argument('--autocad',type=Path,help='AutoCAD Core Console for native save, reopen and plot')
     module=commands.add_parser('module',help='Run a source-bound request with a selected registered provider and verify its result')
     module.add_argument('request',type=Path);module.add_argument('--provider',required=True);module.add_argument('--out',type=Path,required=True)
     for name in ('moosas-upstream','moosas-deps','sources'):module.add_argument('--'+name,type=Path)
@@ -94,6 +101,7 @@ def configure(sub):
     for name in ('inventory','model','brief','mapping'):plan.add_argument(name,type=Path)
     plan.add_argument('--out',type=Path,required=True)
     for name in ('moosas-upstream','moosas-deps'):plan.add_argument('--'+name,type=Path)
+    plan.add_argument('--placement-input',type=Path,help='Model-bound floor export and point proposal with ordered diffuser indices')
     check=commands.add_parser('floor-check',help='Reconcile the reopened native floor against the original and issued duties')
     for name in ('inventory','reopened','brief','model'):check.add_argument(name,type=Path)
     sheet=commands.add_parser('floor-sheet',help='Draw the reviewed native supply branches with actual duct sizes and terminal flows')
@@ -105,6 +113,12 @@ def configure(sub):
 def dispatch(args):
     if args.operation=='list':
         result=catalogue()
+    elif args.operation=='upstreams':
+        from .drawing_upstreams import catalogue as upstreams
+        result=upstreams()
+    elif args.operation=='terminal-product':
+        from .terminal_product import run
+        result=run(args.schedule,args.out,args.kselect_python,autocad=args.autocad)
     elif args.operation=='providers':
         result=providers()
     elif args.operation=='module':
@@ -119,7 +133,8 @@ def dispatch(args):
         result=graph(args.model,args.link,args.out,action=args.action,plan=args.plan)
     elif args.operation=='floor-plan':
         from .floor_branches import plan
-        result=plan(args.inventory,args.model,args.brief,args.mapping,args.out,upstream=args.moosas_upstream,deps=args.moosas_deps)
+        result=plan(args.inventory,args.model,args.brief,args.mapping,args.out,upstream=args.moosas_upstream,deps=args.moosas_deps,
+                    placement_input=args.placement_input)
     elif args.operation=='floor-check':
         from .floor_network_check import check
         result=check(args.inventory,args.reopened,args.brief,args.model)
