@@ -71,7 +71,7 @@ def configure(sub):
     commands = group.add_subparsers(dest='operation',required=True)
     commands.add_parser('list',help='List task, CLI, MCP tool and file exchange for each operation')
     commands.add_parser('providers',help='List the registered engineering providers with their capabilities and payload contracts')
-    commands.add_parser('upstreams',help='List reviewed upstream repositories, usable BSA entries and evidence')
+    commands.add_parser('upstreams',help='List upstreams, source maintenance boundaries, BSA entries and evidence')
     product=commands.add_parser('terminal-product',help='Verify native K-Select PDFs and draw a diffuser product schedule')
     product.add_argument('schedule',type=Path)
     product.add_argument('--out',type=Path,required=True)

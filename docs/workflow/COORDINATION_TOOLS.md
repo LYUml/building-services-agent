@@ -10,9 +10,10 @@ schematics and schedules. The public teaching-floor brief specifies both room pa
 upstream interfaces. [Work order and reproducible inputs](../../benchmarks/floor-network)
 and [native run measurements](../evidence/native-sales-floor.json).
 
-The [upstream inventory](../research/DRAWING_UPSTREAM_AUDIT.md) gives a disposition
-for each recovered repository. `bsa coordination upstreams` and
-`bsa_list_drawing_references` return the same table to an agent.
+`bsa coordination upstreams` and `bsa_list_drawing_references` report where each
+implementation lives (`source_boundary`, `source_evidence`) and how BSA uses it
+(`status`, `entry`, `evidence`). The inventory includes the per-repository counts
+and the engineering functions proposed for inclusion in BSA. [Upstream inventory](../research/DRAWING_UPSTREAM_AUDIT.md)
 The [paired native floor grades](../../benchmarks/floor-network) include the
 actual reopened sheets and single-run comparative measurements.
 

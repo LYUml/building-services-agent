@@ -1,7 +1,9 @@
 import copy
+from collections import Counter
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -26,6 +28,30 @@ class CoordinationTests(unittest.TestCase):
                 self.assertTrue(row["evidence"].startswith("https://") or (ROOT/row["evidence"]).is_file())
                 if row["status"]=="callable":
                     self.assertTrue(row["entry"])
+
+    def test_source_maintenance_matches_the_published_ledger(self):
+        from bsa.drawing_upstreams import catalogue as references
+
+        rows = references()
+        audit = (ROOT / "docs/research/DRAWING_UPSTREAM_AUDIT.md").read_text(encoding="utf-8")
+        counts = dict(re.findall(r"^\| `([a-z_]+)` \| (\d+) \|", audit, re.MULTILINE))
+        self.assertEqual({key: int(value) for key, value in counts.items()},
+                         Counter(row["source_boundary"] for row in rows))
+        ledger = {line.split("](", 1)[0][3:]: line for line in audit.splitlines() if line.startswith("| [")}
+        self.assertEqual(set(ledger), {row["repository"] for row in rows})
+        for row in rows:
+            with self.subTest(repository=row["repository"]):
+                source = row["source_evidence"]
+                href = source if source.startswith("https://") else "../../" + source
+                self.assertTrue(source.startswith("https://") or (ROOT / source).is_file())
+                label = row["source_boundary"].replace("_", " ")
+                self.assertIn(f"[{label}]({href})", ledger[row["repository"]])
+                if row["source_boundary"] == "vendored_source":
+                    path = ROOT / source
+                    manifest = json.loads(path.read_text(encoding="utf-8"))
+                    self.assertEqual(manifest["repository"], row["url"])
+                    self.assertTrue(all((path.parent / part).is_file() for part in manifest["files"]))
+
     def test_terminal_title_matches_native_sheet_scale(self):
         from bsa.spatial_terminal_native import check_title_scale
         report={'settings':str(ROOT/'examples/moosas-transform/terminal-sheet-title.json')}

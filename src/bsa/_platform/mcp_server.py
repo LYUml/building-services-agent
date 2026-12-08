@@ -67,7 +67,7 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
 
     @server.tool(annotations=read)
     def bsa_list_drawing_references()->list[dict[str,Any]]:
-        """List each surveyed source repository, its callable entry or limiting condition, and the evidence record."""
+        """List surveyed repositories, source maintenance boundaries, engineering entries and supporting evidence."""
         from .drawing_upstreams import catalogue
         return catalogue()
 
