@@ -4,8 +4,12 @@ Windows CPython 3.12 and Git are prerequisites. AutoCAD is separately licensed
 and installed; this setup never installs native applications, changes system
 PATH, grants project trust or changes global MCP settings.
 
-Download the source ZIP from GitHub Releases and extract it into a writable
-folder. Double-click **Setup.cmd** (or run it in a terminal to retain its output).
+Download the named source asset from GitHub Releases (for beta.2,
+`building-services-agent-0.1.0b2-source.zip`) and extract it into a writable
+folder, or use a Git clone. Setup uses the release asset's manifest or the
+clone's Git history. GitHub's automatic **Code → Download ZIP** archive omits
+both. Individual `SKILL.md` files provide instructions for the BSA runtime.
+Double-click **Setup.cmd** (or run it in a terminal to retain its output).
 The launcher can reuse an existing Codex-managed Python 3.12. If Python is
 missing, install CPython 3.12 and retry. Internet access is required for pinned
 Python packages and Git source history. Keep the installed source folder in place.
@@ -17,6 +21,13 @@ Python packages and Git source history. Keep the installed source folder in plac
 
 The default CAD profile includes drawing, MCP, project configuration, document
 intake, modules and reports. HVAC adds the existing network and spatial extras.
+The native two-room Revit floor workflow was added to `main` after beta.2.
+Use a Git clone containing the floor commands and select the HVAC profile.
+Room recognition also requires the pinned MOOSAS sources and their separate
+geometry dependencies. The verified RVT workflow runs in Revit 2027.3 with
+Dynamo/PythonNet3, and DWG reopening and plotting use AutoCAD Core Console.
+The optional manufacturer schedule adds the K-Select toolkit interpreter.
+[Floor workflow and host settings](COORDINATION_TOOLS.md)
 Other optional solvers remain opt-in; see [capabilities](CANDIDATE_SUPPORT.md).
 Only one detected AutoCAD installation is selected automatically. With multiple
 installations, pass `--autocad` explicitly. No detected AutoCAD means native DWG

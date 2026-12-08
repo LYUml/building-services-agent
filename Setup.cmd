@@ -24,5 +24,5 @@ if errorlevel 1 (
   echo Setup failed. See the error above. Existing files have been preserved.
   exit /b 1
 )
-echo Setup complete. See .bsa\setup-result.json and docs\INSTALL.md.
+echo Setup complete. See .bsa\setup-result.json and docs\workflow\INSTALL.md.
 exit /b 0

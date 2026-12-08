@@ -11,6 +11,15 @@ from bsa import mcp_server,workspace
 from bsa.mcp_worker import OPERATIONS
 
 
+# These tools execute in the protocol process. Only the two fixed catalogues
+# are read-only and argument-free. All engineering routes use the worker.
+DIRECT_TOOLS = {
+    'bsa_list_coordination_tools': True,
+    'bsa_list_drawing_references': True,
+    'bsa_save_json': False,
+}
+
+
 async def audit():
     source=Path(mcp_server.__file__)
     tree=ast.parse(source.read_text(encoding='utf-8'))
@@ -25,6 +34,9 @@ async def audit():
         all_operations.update(operations)
         if 'tool' in decorators:routes[node.name]=operations
     if all_operations!=OPERATIONS:raise ValueError('MCP routes and fixed worker whitelist differ')
+    direct = {name for name, operations in routes.items() if not operations}
+    if direct != DIRECT_TOOLS.keys():
+        raise ValueError(f'Direct MCP tools differ from the reviewed set: {sorted(direct ^ DIRECT_TOOLS.keys())}')
     server=mcp_server.create_server()
     tools=await server.list_tools()
     if {tool.name for tool in tools}!=set(routes):raise ValueError('SDK tool catalogue differs from source declarations')
@@ -34,8 +46,13 @@ async def audit():
         if schema.get('additionalProperties') is not False:raise ValueError('Tool permits unknown top-level fields')
         forbidden={'autocad','energyplus','radiance_bin','pdftoppm','report_font','execute_options','command','executable','python'}
         if forbidden.intersection(schema.get('properties',{})):raise ValueError('Tool accepts host executable override')
-        if not routes[tool.name] and tool.name!='bsa_save_json':raise ValueError('Unmapped direct tool needs explicit review')
         if tool.annotations is None or tool.annotations.destructiveHint is not False:raise ValueError('Tool mutation contract missing')
+        if tool.name in DIRECT_TOOLS:
+            read_only = DIRECT_TOOLS[tool.name]
+            if tool.annotations.readOnlyHint is not read_only:
+                raise ValueError(f'{tool.name} changed its reviewed mutation contract')
+            if read_only and schema.get('properties'):
+                raise ValueError(f'{tool.name} must remain an argument-free catalogue')
         try:
             await server.call_tool(tool.name,{'__bsa_contract_unknown__':True})
         except ValueError as exc:
@@ -48,6 +65,7 @@ async def audit():
         python=sys.version.split()[0],sdk_version=mcp_server.SDK_VERSION,
         tools=rows,tool_count=len(rows),worker_operation_count=len(OPERATIONS),
         exact_route_coverage=True,unknown_fields_rejected=True,host_runtime_fields_excluded=True,
+        direct_read_only_catalogues=sorted(name for name in direct if DIRECT_TOOLS[name]),
         direct_operation='bsa_save_json: fresh declarative JSON only; downstream validation required',
         scope='SDK catalogue, source routes and actual unknown-field rejection; no valid engineering calls, UI connection or native execution',
         design_accepted=False)
