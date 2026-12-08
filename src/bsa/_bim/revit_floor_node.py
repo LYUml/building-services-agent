@@ -248,22 +248,42 @@ def author(doc, link, plan):
     active = active_copy()
     if not same_path(doc.PathName, JOB["model"]) or (doc != active and JOB["action"] != "sample"):
         raise ValueError("Incorrect target for this native transaction")
+    group = DB.TransactionGroup(doc, "Issue supply-air branches and plan")
+    group.Start()
     tx = DB.Transaction(doc, "Build reviewed supply-air branches")
-    tx.Start()
     try:
+        tx.Start()
         for instance_type in types.values():
             if isinstance(instance_type,DB.FamilySymbol) and not instance_type.IsActive:
                 instance_type.Activate()
         doc.Regenerate()
         ids = [author_branch(doc,link,r,types,level,system_id) for r in rows]
-        doc.Regenerate()
-        create_plan_view(doc, plan, architecture(link), native_elements(doc))
         if tx.Commit() != DB.TransactionStatus.Committed:
             raise ValueError("Revit did not commit the supply-air branches")
+        # Revit calculates airflow on transaction commit. Read the committed connectors
+        # before writing measured values into view annotations.
+        measured = dict(architecture=architecture(link), elements=native_elements(doc))
+        by_mark = {e["mark"]: e for e in measured["elements"] if e["mark"]}
+        for row in rows:
+            duties = {t["tag"]: t["flow_l_s"] for t in row["terminals"]}
+            duties[row["tag"]+"-M"] = sum(duties.values())
+            if any(abs(by_mark[mark]["flow_l_s"]-flow)>0.01 for mark,flow in duties.items()):
+                raise ValueError("Committed Revit airflow differs from the branch plan")
+        tx = DB.Transaction(doc, "Annotate the measured supply-air plan")
+        tx.Start()
+        create_plan_view(doc, plan, measured["architecture"], measured["elements"])
+        if tx.Commit() != DB.TransactionStatus.Committed:
+            raise ValueError("Revit did not save the plan annotations")
+        measured["delivery_view"] = inspect_plan_view(doc)
+        verify_plan_view(measured, plan)
+        if group.Assimilate() != DB.TransactionStatus.Committed:
+            raise ValueError("Revit did not commit the complete model and view")
         return ids
     except Exception:
         if tx.GetStatus() == DB.TransactionStatus.Started:
             tx.RollBack()
+        if group.GetStatus() == DB.TransactionStatus.Started:
+            group.RollBack()
         raise
 
 
