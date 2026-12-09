@@ -27,6 +27,7 @@ def inspect_documents(doc, original_sheet_ids):
     for sheet in DB.FilteredElementCollector(doc).OfClass(DB.ViewSheet):
         if sheet.Id.Value in original_sheet_ids or sheet.IsPlaceholder:continue
         record = dict(number=sheet.SheetNumber,name=sheet.Name,id=sheet.Id.Value,plans=[],schedules=[],titleblocks=[],
+                      issue_date=sheet.get_Parameter(DB.BuiltInParameter.SHEET_ISSUE_DATE).AsString(),
                       text=[n.Text for n in DB.FilteredElementCollector(doc,sheet.Id).OfClass(DB.TextNote) if n.OwnerViewId==sheet.Id])
         for block in DB.FilteredElementCollector(doc,sheet.Id).OfCategory(DB.BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType():
             record["titleblocks"].append(block.UniqueId)

@@ -76,6 +76,21 @@ class StoreyTests(unittest.TestCase):
         layout.add_mtext(r"\U+2014")
         self.assertEqual(next(texts(layout))[2],"—")
 
+    def test_office_frame_must_show_actual_issue_date_on_saved_dwg(self):
+        import ezdxf
+        from bsa.storey_sheet_check import office_title
+        paper=ezdxf.new().layout()
+        work=dict(office_title="Sales Office",issue_date="2026-12-10")
+        for value in ("Sales Office","Issue Date","M04_01_2024_001","BSA","Model readback"):
+            paper.add_mtext(value)
+        with self.assertRaisesRegex(ValueError,"title fields"):
+            office_title(paper,work)
+        next(t for t in paper.query("MTEXT") if t.text=="Issue Date").text=work["issue_date"]
+        self.assertEqual(office_title(paper,work),work["issue_date"])
+        paper.add_mtext("01/01/1970 11:12:13 AM")
+        with self.assertRaisesRegex(ValueError,"title fields"):
+            office_title(paper,work)
+
     def test_source_manifest_and_full_review(self):
         root=Path(__file__).resolve().parents[1]
         rows=[v["source_review"] for v in catalogue() if "source_review" in v]

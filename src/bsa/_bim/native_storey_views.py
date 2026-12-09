@@ -155,13 +155,18 @@ def project_title_type(doc):
 
 def office_frame(doc,title_id,path):
     family=doc.EditFamily(doc.GetElement(title_id).Family)
-    tr=DB.Transaction(family,"Remove unused consultant placeholders from office issue frame")
+    tr=DB.Transaction(family,"Prepare office issue frame")
     try:
         tr.Start()
         words={"Consultant","Address","Phone"}
         for note in list(DB.FilteredElementCollector(family).OfClass(DB.TextNote)):
             lines={line.strip() for line in note.Text.splitlines() if line.strip()}
             if lines and lines.issubset(words):family.Delete(note.Id)
+        # DWG export renders Revit's automatic print clock at the Unix epoch.
+        # Retain the editable issue date and remove the separate print clock.
+        for label in list(DB.FilteredElementCollector(family).OfClass(DB.AnnotationLabel)):
+            fields=[f.GetParameterDefinition(family).BuiltInParameter for f in label.GetParameterFormatting()]
+            if fields==[DB.BuiltInParameter.SHEET_DATE]:family.Delete(label.Id)
         if tr.Commit()!=DB.TransactionStatus.Committed:raise ValueError("Could not prepare office issue frame")
         family.SaveAs(path)
     finally:
@@ -184,7 +189,8 @@ def author_storey(doc, original, work):
             if not doc.LoadFamily(frame,loaded):raise ValueError("Could not load the office sheet frame")
             title_id=next(iter(loaded.Value.GetFamilySymbolIds()))
             for key,placeholder,value in (("PROJECT_NAME","Project Name",work["office_title"]),
-                        ("PROJECT_NUMBER","Project Number","M04_01_2024_001"),("CLIENT_NAME","Owner","")):
+                        ("PROJECT_NUMBER","Project Number","M04_01_2024_001"),("CLIENT_NAME","Owner",""),
+                        ("PROJECT_ISSUE_DATE","Issue Date",work["issue_date"])):
                 p=doc.ProjectInformation.get_Parameter(getattr(DB.BuiltInParameter,key))
                 if p and not p.IsReadOnly and (p.AsString() or "") in ("",placeholder):p.Set(value)
         ids = bind_fields(doc,work["definition_file"])

@@ -59,6 +59,14 @@ def plan_labels(model, notes, scale):
     return len(notes)
 
 
+def office_title(layout,work):
+    labels={value for _,_,value in texts(layout)}
+    required={work["office_title"],work["issue_date"],"M04_01_2024_001","BSA","Model readback"}
+    if required-labels or {"Issue Date","Project Name","Author"} & labels or any("01/01/1970" in s for s in labels):
+        raise ValueError("The reopened office DWG has incomplete or stale title fields")
+    return work["issue_date"]
+
+
 def plot(dwg, layout, media, output, exe):
     quote=native_cad.lisp_string
     guard=f'(= (strcase (vl-string-translate (chr 92) "/" (strcat (getvar "DWGPREFIX") (getvar "DWGNAME")))) (strcase {quote(dwg)}))'
@@ -113,6 +121,7 @@ def verify(plots, sheets, work, out, autocad):
         layouts=[l for l in doc.layouts if l.name!="Model" and any(t==number for _,_,t in texts(l))]
         if len(layouts)!=1:raise ValueError("Cannot verify editable paper-space title "+number)
         layout=layouts[0]
+        date=office_title(layout,work) if work.get("office_title") else None
         groups=[g for g in work["groups"] if g["sheet"]==number]
         cells=schedule_cells(layout,groups)
         notes=plan_labels(doc.modelspace(),work["notes"],sheet["plans"][0]["scale"]) if number==work["plan_sheet"] else 0
@@ -124,4 +133,5 @@ def verify(plots, sheets, work, out, autocad):
         plot(path,layout.name,media,pdf,autocad)
         result.append(dict(sheet=number,dwg=str(path),dwg_sha256=file_hash(path),plot=str(pdf),plot_sha256=file_hash(pdf),
                            schedule_cells=cells,plan_notes=notes,scale=measure_paper(layout,pdf,media)))
+        if date:result[-1]["issue_date"]=date
     return result

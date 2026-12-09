@@ -215,6 +215,8 @@ def compare(before,after,sheets,work):
     plan=sheet_map[work["plan_sheet"]]
     if any(len(s["titleblocks"])!=1 for s in sheets) or len(plan["plans"])!=1:
         raise ValueError("Incomplete native title block or floor plan placement")
+    if work.get("office_title") and any(s["issue_date"]!=work["issue_date"] for s in sheets):
+        raise ValueError("The reopened office sheet issue date differs from the issue plan")
     view=plan["plans"][0]
     normal=lambda s:s.replace("\r","\n").strip()
     if (view["level"]!=before["level"] or Counter(normal(n["text"]) for n in view["notes"]) !=
