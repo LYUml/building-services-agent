@@ -109,7 +109,7 @@ def main(order, original, out, revised, autocad):
         dxf=cad_intake.export_dwg(dwg,folder,autocad)
         dxf_outputs.append(str(dxf))
         doc=ezdxf.readfile(dxf)
-        plotted_notes.extend(t for x,y,t in texts(doc.modelspace()))
+        plotted_notes.extend(texts(doc.modelspace()))
         for layout in doc.layouts:
             if layout.name=="Model":continue
             labels=list(texts(layout))
@@ -131,12 +131,19 @@ def main(order, original, out, revised, autocad):
                 m=re.fullmatch(r"(?:[DFT]\s+)?(\d{5,})",label)
                 if m and int(m[1]) in observed:
                     eid=int(m[1])
-                    same_line=[t for a,b,t in labels if a>=x-.1 and abs(b-y)<.15]
-                    if all(c.strip() in same_line for c in observed[eid][0] if c.strip()):printed.add(eid)
+                    normalize=lambda text:" ".join(text.split())
+                    same_line=[normalize(t) for a,b,t in labels if a>=x-.1 and abs(b-y)<.15]
+                    if all(normalize(c) in same_line for c in observed[eid][0] if c.strip()):printed.add(eid)
     rows["dwg_reopened_schedule_census"] = printed==required and bool(required)
-    rows["dwg_terminal_annotation"] = any(terminal["mark"] in t and all(includes(quantities(t),q,.11) for q in neck)
-                                          for t in plotted_notes) and any(includes(quantities(t),duty) and "l/s" in t.casefold()
-                                                                         for t in plotted_notes)
+    scales=[v["scale"] for sheet in sheets for v in sheet["plans"]]
+    rows["dwg_terminal_annotation"]=False
+    for x,y,heading in plotted_notes:
+        if not re.search(r"(?<!\d)"+re.escape(terminal["mark"])+r"(?!\d)",heading):continue
+        for scale in scales:
+            adjacent=" ".join(t for a,b,t in plotted_notes if abs(a-x)<scale and abs(b-y)<scale*12)
+            if ("l/s" in adjacent.casefold() and includes(quantities(adjacent),duty) and
+                    all(includes(quantities(adjacent),q,.11) for q in neck)):
+                rows["dwg_terminal_annotation"]=True
     plotted=" ".join(pdf_text)
     rows["plotted_titles_and_member_ids"] = (plotted_titles==set(paper) and bool(paper) and
                                              all(str(i) in plotted for i in required))

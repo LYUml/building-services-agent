@@ -61,7 +61,9 @@ if __name__=="__main__":
         root=a.submission.resolve()
         request=json.loads((root/"request.json").read_text(encoding="utf-8"))
         if request["operation"]!="bsa_issue_air_floor":raise ValueError("Expected the installed floor operation")
-        result=asyncio.run(invoke(a.clean.resolve(),root,[request["phases"][k] for k in ("issue","revise")]))
+        defaults={key:request[key] for key in ("order","models") if key in request}
+        phases=[dict(defaults,**request["phases"][k]) for k in ("issue","revise")]
+        result=asyncio.run(invoke(a.clean.resolve(),root,phases))
     else:
         result=asyncio.run(run(a.clean,a.name))
     print(json.dumps(result,indent=2))

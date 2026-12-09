@@ -27,7 +27,15 @@ def operate():
         if doc.IsValidObject and not doc.IsModifiable:doc.Close(False)
     doc = app.OpenDocumentFile(JOB["model"])
     try:
-        data = read_storey(doc,order["level"],JOB["link"],floor_members(doc,order["level_id"]),order["level_id"])
+        import hashlib
+        links=[e.GetLinkDocument() for e in DB.FilteredElementCollector(doc).OfClass(DB.RevitLinkInstance)
+               if e.GetLinkDocument() and os.path.basename(e.GetLinkDocument().PathName).lower()==order["link"].lower()]
+        if len(links)!=1:raise ValueError("Could not resolve the specified original architecture")
+        resolved=links[0].PathName
+        with open(resolved,"rb") as stream:
+            if hashlib.sha256(stream.read()).hexdigest()!=order["files"][order["link"]]:
+                raise ValueError("Reopened architecture differs from the original reference bytes")
+        data = read_storey(doc,order["level"],resolved,floor_members(doc,order["level_id"]),order["level_id"])
         sheets = inspect_documents(doc,set(original))
         for sheet in sheets:
             for plan in sheet["plans"]:
@@ -48,7 +56,8 @@ def operate():
             raise ValueError("The independent readback altered the saved model")
     finally:
         doc.Close(False)
-    return dict(application=app.VersionBuild,saved_closed_reopened=True,sheets=len(sheets))
+    return dict(application=app.VersionBuild,saved_closed_reopened=True,sheets=len(sheets),
+                loaded_sibling_reference=same(resolved,JOB["link"]),link_sha256=order["files"][order["link"]])
 
 
 try:
