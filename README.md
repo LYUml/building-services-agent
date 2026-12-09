@@ -1,91 +1,28 @@
 # Building Services Agent
 
-Source-backed tools for a host AI: requirements, engineering calculations,
-editable CAD/BIM, iteration and checked deliverables across building services.
-The host interprets sources and assumptions; tool success is not design approval.
+I built this becuz my BIM course made me draw BIM models by hand and I hated it.
 
-Download the named source ZIP from [GitHub Releases](https://github.com/LYUml/building-services-agent/releases).
-On Windows x64, extract it and run **Setup.cmd**. The HVAC installation provisions Python,
-the HVAC drawing dependencies, including isolated CadQuery and web-ifc engines, and the project skills. The release includes the GRD selection reader, DIALux report reader, fan-curve extraction, CAD schedule editor and view/label layout algorithms. With Revit 2027 and AutoCAD installed
-it opens an isolated copy of the public sales floor and issues an editable RVT, DWG and PDF.
-The [installation guide](docs/workflow/INSTALL.md) describes the native host prompts and output locations.
+## What it does
 
-## Start here
+- Reads the project brief and drawings, then flags missing dimensions and design assumptions.
+- Runs building services calculations for HVAC, electrical, lighting, water and energy.
+- Creates editable models and sheets, tracks revisions and checks the drawings against the calculations.
 
-- [Use the agent](docs/workflow/START_USING.md): project setup, execution and review.
-- [One-click installation](docs/workflow/INSTALL.md): Windows prerelease setup and profiles.
-- [Supported capabilities](docs/workflow/CANDIDATE_SUPPORT.md) and host requirements.
-- [Acceptance evidence](docs/workflow/ARCHITECTURE_ACCEPTANCE.md): actual results and limits.
+## Inputs and outputs
 
-Use a Git checkout and a dedicated Python environment (verified on Python3.12):
+| | What goes in or comes out |
+|---|---|
+| Inputs | A brief, floor plans or an existing model, plus the design criteria and equipment data for the job. |
+| Outputs | Depending on the workflow, an editable RVT, IFC or DWG, PDF sheets, calculation results, schedules and a record of checks still open. |
 
-```powershell
-python -m pip install -e ".[drawing,mcp,codex-setup]"
-bsa doctor --extra drawing --extra mcp
-```
+## Architecture
 
-Add only the domain extras and host engines needed by the project. Configure
-[project-scoped MCP](docs/platform/CODEX_LOCAL_SETUP.md) with actual host paths; inspect
-its saved profile with `bsa doctor --mcp-config .codex/config.toml`.
+The AI host reads the brief and calls BSA tools through MCP. The same tools are available from the command line. BSA keeps track of sources, units and assumptions, then passes each task to a calculation engine or a drawing adapter such as Revit, AutoCAD or IFC. Reviewers can trace a result back to its inputs. [Supported workflows](docs/workflow/CANDIDATE_SUPPORT.md)
 
-## Draw and check an editable sheet
+## Set it up
 
-Use `bsa coordination list` for drawing and model tasks, and `bsa coordination providers`
-for the underlying calculation, geometry and exchange providers. See the
-[tool routes and reopened engineering issues](docs/workflow/COORDINATION_TOOLS.md).
+1. On Windows x64, download the named `building-services-agent-…-source.zip` asset from [GitHub Releases](https://github.com/LYUml/building-services-agent/releases).
+2. Extract it into a writable folder and run `Setup.cmd` with internet access. For tools only, run `.\Setup.cmd --skip-floor` in PowerShell.
+3. To run the included HVAC floor example, use activated Revit 2027 and AutoCAD with Core Console. Setup records the model and sheet paths in `.bsa/setup-result.json`.
 
-For service penetrations in a saved IFC4, `bsa ifc-openings` creates an
-editable model revision, CSV schedule and wall elevations. Its verifier
-measures the actual voids and wall-to-service clearances after reopening.
-See [IFC service openings and native sheets](docs/bim/IFC_SERVICE_OPENINGS.md)
-and the [paired native Codex comparison](benchmarks/ifc-openings/README.md).
-
-Use the [general drawing workflow](docs/cad/GENERAL_DRAWING_WORKFLOW.md) or
-[drawing contracts](docs/cad/DRAWING_DOCUMENT.md). Native DWG acceptance requires
-actual AutoCAD reopening and visual plot review. Synthetic examples demonstrate
-capabilities; they are not completed building designs.
-
-## Work on a project
-
-Select the existing project through host `BSA_PROJECT_ROOT`; keep its sources
-and outputs there. Documents cannot select workspaces or executables. Without
-a project selection, development outputs use ignored `runs`.
-
-The [workflow guide](docs/workflow/START_USING.md) covers source interpretation, execution,
-saved-result inspection and separate engineering review. Shared
-[engineering data](docs/workflow/ENGINEERING_DATA.md), [knowledge retrieval](docs/workflow/KNOWLEDGE.md)
-and [change impact](docs/workflow/CHANGE_IMPACT.md) reuse existing calculation engines.
-Knowledge is a source-linked SQLite index; engineering models/results remain
-typed files, not a single all-purpose database.
-
-## Current verification and limits
-
-The architecture candidate is ready for user review; no stable release or user
-acceptance is asserted. Full regression records1949cases, zero failures/errors
-and258retained skip outcomes. Actual HVAC and lighting workflows are checked;
-scope and original evidence are in the [acceptance audit](docs/workflow/ARCHITECTURE_ACCEPTANCE.md).
-
-On a Revit 2027.3 test host with the signed Horizun 4.0.1 bridge, two new
-native pipes and an elbow retained their connections after saving and reopening
-the RVT. See the [fixture, commands and readback scope](adapters/revit/README.md#create-and-reopen-a-native-two-pipe-elbow-route).
-
-Arbitrary automatic design, complete pressure/CFD, general Revit authoring and
-whole-project statutory certification remain outside this acceptance claim.
-See the [roadmap](docs/ROADMAP.md). Upstream pins/licenses remain in
-[THIRD_PARTY.md](THIRD_PARTY.md) and the [reuse survey](docs/REUSE_SURVEY.md).
-
-## Development
-
-Consult the [module interfaces](docs/platform/MODULES.md), [architecture](docs/workflow/MODULAR_ARCHITECTURE.md), [distribution guide](docs/workflow/SOURCE_CANDIDATE.md) and [resource measurements](docs/workflow/NATIVE_IFC_RESOURCES.md).
-
-### Workspace layout
-
-Directory ownership and local exceptions are declared in the `[tool.bsa.workspace]` table of [pyproject.toml](pyproject.toml). Runtime code lives in `src/` and engine bridges in `adapters/`. Contracts and jurisdiction packs are independent inputs. Examples, benchmarks and tests exercise those interfaces. Use `docs/` for reusable guidance and `docs/evidence/` for retained verification artifacts. The module table in the same configuration maps each functional area to its implementation and guides. For example, air-system methods live in `src/bsa/_air/` and their guides in `docs/air/`. Existing imports and CLI commands continue to use `bsa.<module>`. Extend the relevant guide when a capability evolves.
-
-Run `python scripts/check_workspace.py --level source` with Python 3.11 or later in a Git checkout. The checker reports paths and returns a nonzero exit code on a layout violation. These levels concern file placement; use `git status` to review modified content.
-
-| Level | Required layout |
-| --- | --- |
-| `source` | Every Git index entry belongs to a declared source root or root file. Declared local state and caches are excluded from version control. |
-| `workspace` | Also requires all new source files to be staged and local residue to match the declared local or cache paths. |
-| `minimal` | Also rejects declared build and test caches outside private host directories. Local environments, tools and retained runs remain opaque. |
+[Installation options](docs/workflow/INSTALL.md) · [Start your own project](docs/workflow/START_USING.md)
