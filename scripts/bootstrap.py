@@ -1,10 +1,12 @@
 """Project-local source installation. No global config, trust or native installs."""
 import argparse
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import venv
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,7 +195,15 @@ def main(argv=None):
 
 if __name__ == '__main__':
     try:
-        main()
+        # pip appends a hashed wheel cache and build-backend directories under TEMP.
+        # An MSIX-redirected TEMP can already exceed 100 characters before that suffix.
+        short_temp = os.name == 'nt' and len(str(Path(tempfile.gettempdir()).resolve())) >= 80
+        scratch = tempfile.TemporaryDirectory(dir=Path.home(), prefix='bsa-') if short_temp else nullcontext()
+        with scratch as folder:
+            if folder:
+                os.environ.update(TEMP=folder, TMP=folder)
+                tempfile.tempdir = folder
+            main()
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         print('SETUP FAILED: ' + str(exc), file=sys.stderr)
         sys.exit(1)
