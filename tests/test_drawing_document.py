@@ -49,6 +49,18 @@ class DrawingDocumentTests(unittest.TestCase):
             self.assertTrue(list(d.virtual_entities()))
         a,b=self.drawings();self.assertEqual(audit(a,b)['entity_types']['DIMENSION'],3)
 
+    def test_print_typeface_and_weight_survive_reopen(self):
+        from bsa.drawing_document import compare_documents
+        self.spec["sheet"]["typeface"] = "sans"
+        item = next(e for e in self.spec["entities"] if e["kind"] == "text")
+        item["emphasis"] = "bold"
+        source, _ = author(self.spec)
+        actual, _ = author(self.spec)
+        self.assertTrue(compare_documents(source, actual)["editable_entity_correspondence"])
+        actual.styles.get("BSA_HEADING").dxf.font = "arial.ttf"
+        with self.assertRaisesRegex(ValueError, "typeface"):
+            compare_documents(source, actual)
+
     def test_symbol_and_dimension_mutation_rejected(self):
         for mutation in ('symbol','dimension','layer','hidden','units'):
             with self.subTest(mutation=mutation):

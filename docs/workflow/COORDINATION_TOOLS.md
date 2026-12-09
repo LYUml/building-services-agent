@@ -57,7 +57,7 @@ The source ZIP and wheel contain the engineering modules used by these commands.
 
 | Task | Normal entry | Result |
 | --- | --- | --- |
-| Diffuser selection | `bsa coordination terminal-product selection.json --out issue` | HV-02, editable selection cells, seven identity/duty checks and source hashes |
+| Diffuser selection | `bsa coordination terminal-product selection.json --out issue` | A4 HV-02, seven identity/duty checks, an editable indexed table and on-sheet report references. The `issue` field in `product-schedule.json` gives the DXF path relative to the output directory and the 1:1 plot window. |
 | Fan catalogue | `bsa coordination fan-curves tcf-m300.pdf --out issue` | HV-03, six editable log-scale polylines, native source paths and CSV |
 | Lighting room summary | `bsa coordination lighting-sheet report.pdf --pages 254 255 --header "exact room and light scene" --out issue` | EL-01, named surfaces, reported values, physical pages and source hash. Select the actual pages of the supplied report. |
 | Bound duct schedule | `bsa autocad-sheet run --help` | Recalculated TEXT cells, independent replay, source-preserving flow arrows and optional native A1 plot |

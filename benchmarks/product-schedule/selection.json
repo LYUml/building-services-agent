@@ -1,0 +1,29 @@
+{
+  "terminals": [
+    {
+      "request": {
+        "model": "1400",
+        "neck_in": 8,
+        "module": "24x24",
+        "border": "F23 T-Bar",
+        "airflow_unit": "cfm",
+        "airflow": 112
+      },
+      "pdf": "1400-8in-112cfm.pdf",
+      "mark": "CAT-112"
+    },
+    {
+      "request": {
+        "model": "1400",
+        "neck_in": 8,
+        "module": "24x24",
+        "border": "F23 T-Bar",
+        "airflow_unit": "cfm",
+        "airflow": 300
+      },
+      "pdf": "1400-8in-300cfm.pdf",
+      "mark": "CAT-300"
+    }
+  ],
+  "schema": "bsa.terminal-product/1"
+}

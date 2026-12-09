@@ -22,7 +22,7 @@ def catalogue():
         ('independent DWG inventory','bsa dwg-readback','bsa_read_dwg_inventory','saved DWG and optional reference DXF','ACadSharp entity identities, supported geometry and difference report'),
         ('sheet layouts, labels and system schematics','bsa drawing run','bsa_draw_document','drawing-layout, drawing-labels or drawing-graph recipe','packed views, allocated callouts or editable topology drawing'),
         ('airflow annotation','bsa delivery verify-duct-flow-labels','bsa_verify_duct_flow_labels','saved DXF, flow source and layer binding','tag-to-centreline and flow audit'),
-        ('diffuser product schedules','bsa coordination terminal-product','bsa_verify_terminal_product','native manufacturer PDFs and requested marks, model, neck and duties','verified flow, pressure, throw and reported NC in an editable schedule'),
+        ('diffuser product schedules','bsa coordination terminal-product','bsa_verify_terminal_product','selection.json and the corresponding native manufacturer PDFs','issued A4 HV-02 editable DXF, fixed plot window, seven native report checks per mark and source-indexed selection table'),
         ('IFC port issues','bsa ifc-port-bcf','bsa_export_ifc_port_bcf','saved IFC and positional tolerance','BCF 3 archive, components and camera views'),
         ('air terminal placement','bsa revit-prepare-hvac-placement','bsa_review_revit_hvac_placement','floor export, point proposals and optional RVT/type mapping','placement review and model-bound native rehearsal'),
         ('native Revit air terminal and duct','bsa coordination revit-terminal','bsa_connect_revit_terminal','reviewed working RVT, placement and approved straight duct basis','native family, duct and reciprocal connector readback'),
@@ -129,7 +129,7 @@ def dispatch(args):
         result=upstreams()
     elif args.operation=='terminal-product':
         from .terminal_product import run
-        result=run(args.schedule,args.out,args.kselect_python,autocad=args.autocad)
+        result=run(args.schedule,args.out,autocad=args.autocad)
     elif args.operation in ('lighting-sheet', 'fan-curves'):
         from . import report_sheets
         if args.operation == 'lighting-sheet':

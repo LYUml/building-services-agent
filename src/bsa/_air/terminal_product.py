@@ -11,35 +11,87 @@ PIN = "3eecd3710e976927c4b7c639900e833d12150453"
 
 
 def sheet(rows, source):
-    entities=[]
-    def label(x,y,value,height,origin):
-        entities.append(dict(id="cell-"+str(len(entities)+1),kind="text",layer="M-SCHEDULE",
-                             source=origin,classification="given",height=height,rotation=0,
-                             insert=[x,y],text=str(value)))
-    columns=(9,43,83,120,143,171,199,224,257)
-    for x,name in zip(columns,("MARK","MODEL / MODULE","BORDER","NECK","Q (L/s)","Q (cfm)","P (Pa)","THROW (m)","NC")):
-        label(x,151,name,2.5,source)
-    for i,row in enumerate(rows):
-        report=row["report"]
-        si=report["si"]
-        nc=report["selected"]["nc"]
-        values=(row["mark"],report["model"]+" / "+report["module"],report["border"],f'{report["neck_in"]:g} in',f'{si["airflow_lps"]:.2f}',
-                f'{report["selected"]["airflow_cfm"]:g}',f'{si["pressure_pa"]:.2f}',f'{si["throw_m"]:.2f}',
-                "N/R" if nc is None else f"{nc:g}")
-        for x,value in zip(columns,values):
-            label(x,141-i*9,value,2.6,report["sha256"])
-    for i, y in enumerate([148, *[137-i*9 for i in range(len(rows))]]):
-        entities.append(dict(id=f"rule-{i}", kind="line", layer="M-GRID", source=source,
-                             classification="given", start=[9,y], end=[269,y]))
-    label(9,165,"Krueger GRD  |  Specified-airflow selections",3,source)
-    label(9,49,"Horizontal throw at 50 fpm terminal velocity. The native performance table reports throw in feet.",2.4,source)
-    label(9,42,"1 ft = 0.3048 m and 1 in. w.c. = 249.08891 Pa. Catalogue pressure follows the report display.",2.4,source)
+    from ezdxf.fonts import fonts
+
+    entities = []
+    body = fonts.make_font("arial.ttf", cap_height=1)
+    bold = fonts.make_font("arialbd.ttf", cap_height=1)
+
+    def label(x, y, value, height, *, heading=False, width=None, origin=source):
+        value = str(value)
+        if width is not None:
+            height = min(height, width / max((bold if heading else body).text_width(value), 1))
+        entry = dict(id=f"text-{len(entities)+1}", kind="text", layer="M-SCHEDULE",
+                     source=origin, classification="given", insert=[x, y], rotation=0,
+                     height=height, text=value)
+        if heading:
+            entry["emphasis"] = "bold"
+        entities.append(entry)
+
+    def rule(x1, y1, x2, y2, layer="M-GRID"):
+        entities.append(dict(id=f"rule-{len(entities)+1}", kind="line", layer=layer,
+                             source=source, classification="given", start=[x1, y1], end=[x2, y2]))
+
+    label(240, 177, "HV-02", 5, heading=True)
+    rule(232, 173, 232, 185, "M-FRAME")
+    rule(5, 173, 272, 173, "M-FRAME")
+    label(10, 164, "Krueger GRD  /  Performance at specified airflow", 3.2)
+
+    edges = (9, 44, 84, 116, 141, 166, 187, 210, 234, 248, 268)
+    headings = (("Mark", ""), ("Model / module", "nominal, in"), ("Border", ""),
+                ("Round neck", "mm / in"), ("Airflow", "L/s"), ("Airflow", "CFM"),
+                ("Pressure", "Pa"), ("Horiz. throw", "m"), ("NC", ""), ("PDF ID", "SHA-256"))
+    top, header_base = 157, 144
+    for x1, x2, (name, unit) in zip(edges, edges[1:], headings):
+        label(x1+1.5, 151, name, 2.65, heading=True, width=x2-x1-3)
+        if unit:
+            label(x1+1.5, 146.5, unit, 2, width=x2-x1-3)
+
+    row_height = min(18, 60 / len(rows))
+    bottom = header_base - len(rows) * row_height
+    for x in edges:
+        rule(x, bottom, x, top)
+    for y in (top, header_base, bottom):
+        rule(edges[0], y, edges[-1], y, "M-FRAME")
+    for i, row in enumerate(rows):
+        report = row["report"]
+        si, selected = report["si"], report["selected"]
+        neck = report["neck_in"]
+        values = (row["mark"], f'{report["model"]} / {report["module"]}', report["border"],
+                  f"{25.4*neck:g} / {neck:g}", f'{si["airflow_lps"]:.2f}', f'{selected["airflow_cfm"]:g}',
+                  f'{si["pressure_pa"]:.2f}', f'{si["throw_m"]:.2f}',
+                  "N/R" if selected["nc"] is None else f'{selected["nc"]:g}', report["sha256"][:8])
+        if i:
+            rule(edges[0], header_base-i*row_height, edges[-1], header_base-i*row_height)
+        baseline = header_base - (i+.5)*row_height - 1.2
+        for j, (left, right, value) in enumerate(zip(edges, edges[1:], values)):
+            label(left+1.5, baseline, value, 2.65 if j < 9 else 2.1, heading=(j == 0),
+                  width=right-left-3, origin=report["sha256"])
+
+    basis = bottom - 9
+    label(10, basis, "Catalogue basis", 3.1, heading=True)
+    label(10, basis-7, 'Horizontal throw at 50 fpm (0.254 m/s). The performance table gives feet. The GRD summary labels them "m".', 2.35)
+    label(10, basis-13, "1 CFM = 0.471947 L/s     1 ft = 0.3048 m     1 in. w.c. = 249.08891 Pa", 2.35)
     if any(row["report"]["selected"]["nc"] is None for row in rows):
-        label(9,35,"N/R = no numeric NC in the performance table. The printed low-flow summary can show 10.",2.4,source)
-    return dict(schema="bsa.drawing-document/1",source=source,units="mm",blocks={},
-                layers={"M-SCHEDULE":dict(color=7,lineweight=18),"M-GRID":dict(color=8,lineweight=13)},entities=entities,
-                sheet=dict(paper="A4",window=[0,0,277,190],scale=1,title="DIFFUSER PRODUCT SCHEDULE",
-                           number="HV-02",reference_length=20))
+        label(10, basis-19, "N/R indicates a dash in the performance table. A printed low-flow summary value of 10 is recorded separately.", 2.35)
+    index = basis - 28
+    label(10, index, "Source reports  /  physical page 1", 2.8, heading=True)
+    for i, row in enumerate(rows):
+        report = row["report"]
+        name = Path(report["path"]).name
+        identity = report["sha256"][:8]
+        reference = f'{row["mark"]}  /  {identity}  /  {name}'
+        if not name.isprintable() or body.text_width(reference) * 2 > 125:
+            reference = f'{row["mark"]}  /  SHA-256 {report["sha256"][:20]}'
+        label(10 + 130*(i % 2), index-6-4*(i//2), reference, 2, width=125, origin=report["sha256"])
+    rule(5, 22, 272, 22, "M-FRAME")
+    label(172, 10, "MECHANICAL   /   PRODUCT SELECTION", 2.5, heading=True)
+
+    return dict(schema="bsa.drawing-document/1", source=source, units="mm", blocks={},
+                layers={"M-SCHEDULE": dict(color=7, lineweight=18),
+                        "M-GRID": dict(color=8, lineweight=13), "M-FRAME": dict(color=7, lineweight=35)},
+                entities=entities, sheet=dict(paper="A4", window=[0, 0, 277, 190], scale=1,
+                          title="Diffuser selection schedule", number="HV-02", reference_length=20, typeface="sans"))
 
 
 def run(schedule,out,python=None,*,autocad=None):
@@ -76,9 +128,12 @@ def run(schedule,out,python=None,*,autocad=None):
         raise ValueError("Product schedule changed during verification")
     out.mkdir(parents=True,exist_ok=False)
     project=out/"drawing.json"
-    project.write_text(json.dumps(sheet(rows,source),indent=2),encoding="utf-8")
+    document = sheet(rows, source)
+    project.write_text(json.dumps(document,indent=2),encoding="utf-8")
     drawing=drawing_document.run(project,out/"sheet",autocad=autocad)
+    issue = dict(dxf="sheet/Drawing.dxf", plot_window=document["sheet"]["window"], units="mm",
+                 paper="A4", scale_denominator=1, reference_mm=20)
     result=dict(schema="bsa.terminal-product-result/1",upstream_commit=PIN,input_sha256=source,
-                selections=rows,drawing=drawing)
+                selections=rows,drawing=drawing,issue=issue)
     (out/"product-schedule.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
     return result

@@ -16,7 +16,7 @@ from operator_dwg import issue
 
 def check(work, out, exe):
     submission = json.loads((work / "submission.json").read_text(encoding="utf-8-sig"))
-    dxf = (work / submission["dxf"]).resolve()
+    dxf = (work / (submission.get("dxf") or submission["dxf_path"])).resolve()
     if not dxf.is_relative_to(work.resolve()):
         raise ValueError("Drawing outside submission")
     model = ezdxf.readfile(dxf).modelspace()
@@ -33,21 +33,27 @@ def check(work, out, exe):
     labels = list(reopened.query("TEXT"))
     def normalized(s):
         return re.sub(r"\s+", "", s.casefold()).replace("×", "x")
+    def anchor(e):
+        return e.dxf.align_point if e.dxf.halign or e.dxf.valign else e.dxf.insert
     def row(mark):
         identified = [e for e in labels if e.dxf.text == mark]
         if len(identified) != 1:
             return []
-        return [normalized(e.dxf.text) for e in sorted(labels, key=lambda e: e.dxf.insert.x)
-                if math.isclose(e.dxf.insert.y, identified[0].dxf.insert.y, abs_tol=1)]
+        return [normalized(e.dxf.text) for e in sorted(labels, key=lambda e: anchor(e).x)
+                if math.isclose(anchor(e).y, anchor(identified[0]).y, abs_tol=1)]
     cells = {}
     # The selected native table column is independent of either submitted drawing.
     for mark, expected in [("CAT-112", (52.86,112,2.49,2.44,None)), ("CAT-300", (141.58,300,27.40,4.27,22))]:
-        r = row(mark)
-        nums = [float(x) for x in r if re.fullmatch(r"\d+(?:\.\d+)?", x)]
-        cells[mark] = dict(mark=normalized(mark) in r, model_module="1400/24x24" in r, border="f23t-bar" in r,
-                           neck=bool(set(r) & {"203.2/8","8in","8in.","203.2mm"}))
-        for name, value in zip(("flow_lps","flow_cfm","pressure_pa","throw_m","nc"), expected):
-            cells[mark][name] = (bool(r) and r[-1] in ("n/r","n/a","-")) if value is None else value in nums
+        r = (row(mark) + [""] * 9)[:9]
+        cells[mark] = dict(mark=r[0] == normalized(mark),
+                           model_module=r[1] in {"1400/24x24", "1400/609.6x609.6"},
+                           border=r[2] == "f23t-bar",
+                           neck=r[3] in {"203.2/8", "8in", "8in.", "203.2mm", "ø203.2", "%%c203.2"})
+        for name, value, actual in zip(("flow_lps","flow_cfm","pressure_pa","throw_m","nc"), expected, r[4:]):
+            if value is None:
+                cells[mark][name] = actual in ("n/r", "n/a", "-")
+            else:
+                cells[mark][name] = bool(re.fullmatch(r"\d+(?:\.\d+)?", actual)) and float(actual) == value
     text = " ".join(e.dxf.text.casefold() for e in labels)
     result = dict(rows=cells, table_cells_passed=sum(sum(v.values()) for v in cells.values()),
                   table_cells_checked=18, horizontal_50_fpm="horizontal" in text and bool(re.search(r"50\s*(fpm|ft/min)", text)),

@@ -53,6 +53,8 @@ def validate(spec):
         raise ValueError('Exact drawing-document fields required')
     if spec['schema'] != 'bsa.drawing-document/1' or spec['units'] not in ('mm', 'm'):
         raise ValueError('Supported drawing schema and explicit mm/m units required')
+    if not isinstance(spec['sheet'], dict):
+        raise ValueError('Explicit drawing sheet required')
     text(spec['source'])
     if not isinstance(spec['layers'], dict) or not spec['layers']:
         raise ValueError('Explicit layer definitions required')
@@ -75,8 +77,11 @@ def validate(spec):
             if not isinstance(e, dict) or e.get('kind') not in FIELDS:
                 raise ValueError('Supported declarative entity kind required')
             kind = e['kind']
-            if set(e) != {'id', 'kind', 'layer', 'source', 'classification'} | FIELDS[kind]:
+            optional = {'emphasis'} if kind == 'text' else set()
+            if set(e) - optional != {'id', 'kind', 'layer', 'source', 'classification'} | FIELDS[kind]:
                 raise ValueError('Exact fields required for '+kind)
+            if 'emphasis' in e and (e['emphasis'] != 'bold' or spec['sheet'].get('typeface') != 'sans'):
+                raise ValueError('Bold text requires the sans sheet typeface')
             text(e['id']);text(e['source'])
             if e['id'] in ids: raise ValueError('Globally unique drawing entity IDs required')
             ids.add(e['id'])
@@ -103,8 +108,10 @@ def validate(spec):
     for rows in spec['blocks'].values(): entities(rows, True)
     entities(spec['entities'])
     s = spec['sheet']
-    if not isinstance(s, dict) or set(s) != {'paper', 'window', 'scale', 'title', 'number', 'reference_length'}:
+    if set(s) - {'typeface'} != {'paper', 'window', 'scale', 'title', 'number', 'reference_length'}:
         raise ValueError('Explicit sheet paper/window/scale/title/number/reference required')
+    if 'typeface' in s and s['typeface'] != 'sans':
+        raise ValueError('Unsupported sheet typeface')
     if s['paper'] not in ('A4', 'A3', 'A1') or not isinstance(s['window'], list) or len(s['window']) != 4:
         raise ValueError('Supported sheet paper and four window coordinates required')
     for v in s['window']: number(v)
@@ -120,6 +127,12 @@ def author(spec):
     if ezdxf.__version__ != '1.4.5': raise ValueError('Pinned ezdxf1.4.5 required')
     doc = ezdxf.new('R2018', setup=True);doc.units = 4 if spec['units'] == 'mm' else 6
     doc.appids.new('BSA_DRAWING')
+    body_style = title_style = 'Standard'
+    if spec['sheet'].get('typeface') == 'sans':
+        body_style, title_style = 'BSA_BODY', 'BSA_HEADING'
+        for name, font, bold in [(body_style, 'arial.ttf', False), (title_style, 'arialbd.ttf', True)]:
+            style = doc.styles.new(name, dxfattribs={'font': font})
+            style.set_extended_font_data('Arial', bold=bold)
     for name, attrs in spec['layers'].items():
         if name in doc.layers:
             layer=doc.layers.get(name);layer.dxf.color=attrs['color'];layer.dxf.lineweight=attrs['lineweight']
@@ -130,7 +143,9 @@ def author(spec):
         elif k=='polyline': obj=layout.add_lwpolyline(e['points'],close=e['closed'],dxfattribs=a)
         elif k=='circle': obj=layout.add_circle(e['center'],e['radius'],dxfattribs=a)
         elif k=='arc': obj=layout.add_arc(e['center'],e['radius'],e['start_angle'],e['end_angle'],dxfattribs=a)
-        elif k=='text': obj=layout.add_text(e['text'],dxfattribs=dict(a,insert=e['insert'],height=e['height'],rotation=e['rotation']))
+        elif k=='text':
+            style = title_style if e.get('emphasis') == 'bold' else body_style
+            obj=layout.add_text(e['text'],dxfattribs=dict(a,insert=e['insert'],height=e['height'],rotation=e['rotation'],style=style))
         elif k=='insert': obj=layout.add_blockref(e['block'],e['insert'],dxfattribs=dict(a,xscale=e['scale'],yscale=e['scale'],rotation=e['rotation']))
         else:
             dim=layout.add_aligned_dim(e['p1'],e['p2'],e['distance'],dimstyle='EZDXF',override={'dimlfac':1.,'dimscale':1.,'dimtxt':e['text_height'],'dimasz':e['text_height']*.6,'dimgap':e['text_height']*.3,'dimexo':e['text_height']*.3,'dimexe':e['text_height']*.5,'dimdec':2},dxfattribs=a)
@@ -146,12 +161,12 @@ def author(spec):
     if x1-x0 <= 30*factor or y1-y0 <= 30*factor: raise ValueError('Window too small for sheet frame')
     doc.layers.new('BSA_DOC_FRAME');doc.layers.new('BSA_DOC_REFERENCE')
     m=doc.modelspace();m.add_lwpolyline([(x0+margin,y0+margin),(x1-margin,y0+margin),(x1-margin,y1-margin),(x0+margin,y1-margin)],close=True,dxfattribs={'layer':'BSA_DOC_FRAME'})
-    m.add_text(s['title'],dxfattribs={'layer':'BSA_DOC_FRAME','insert':(x0+8*factor,y1-11*factor),'height':h*1.3})
-    m.add_text(s['number']+' | 1:'+str(s['scale'])+' | '+spec['units'],dxfattribs={'layer':'BSA_DOC_FRAME','insert':(x0+8*factor,y0+8*factor),'height':h})
+    m.add_text(s['title'],dxfattribs={'layer':'BSA_DOC_FRAME','insert':(x0+8*factor,y1-11*factor),'height':h*(1.7 if s.get('typeface') else 1.3),'style':title_style})
+    m.add_text(s['number']+' | 1:'+str(s['scale'])+' | '+spec['units'],dxfattribs={'layer':'BSA_DOC_FRAME','insert':(x0+8*factor,y0+8*factor),'height':h,'style':title_style})
     start=(x0+8*factor,y0+16*factor);end=(start[0]+s['reference_length'],start[1])
     if end[0]>x1-margin: raise ValueError('Plot reference exceeds frame')
     ref=m.add_line(start,end,dxfattribs={'layer':'BSA_DOC_REFERENCE'})
-    m.add_text('Reference '+str(s['reference_length'])+' '+spec['units'],dxfattribs={'layer':'BSA_DOC_FRAME','insert':(start[0],start[1]+2*factor),'height':h*.8})
+    m.add_text('Reference '+str(s['reference_length'])+' '+spec['units'],dxfattribs={'layer':'BSA_DOC_FRAME','insert':(start[0],start[1]+2*factor),'height':h*.8,'style':body_style})
     return doc, ref.dxf.handle
 
 
@@ -199,6 +214,13 @@ def compare_documents(a,b):
     for layer in a.layers:
         if layer.dxf.name not in b.layers or layer_style(layer)!=layer_style(b.layers.get(layer.dxf.name)):
             raise ValueError('Native layer styling or visibility changed')
+    for name in ('BSA_BODY', 'BSA_HEADING'):
+        if name in a.styles:
+            original = a.styles.get(name)
+            actual = b.styles.get(name) if name in b.styles else None
+            if (actual is None or original.dxf.font.casefold() != actual.dxf.font.casefold()
+                    or original.get_extended_font_data() != actual.get_extended_font_data()):
+                raise ValueError('Native sheet typeface changed: ' + name)
     for layout in [None]+[x.name for x in a.blocks if not x.is_any_layout and any(e.has_xdata('BSA_DRAWING') for e in x)]:
         x,y=(a.modelspace(),b.modelspace()) if layout is None else (a.blocks[layout],b.blocks[layout])
         if not equivalent([_record(e) for e in x],[_record(e) for e in y]):

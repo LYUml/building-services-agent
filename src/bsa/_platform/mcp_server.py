@@ -89,10 +89,10 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
 
     @server.tool(annotations=write)
     def bsa_verify_terminal_product(schedule:str,out:str,native_sheet:bool=False)->dict[str,Any]:
-        """Verify saved native diffuser reports against scheduled marks and draw their measured performance."""
+        """Issue HV-02 from native GRD PDFs with editable cells, source report IDs and fixed plot settings."""
         if native_sheet and not options.get('autocad'):
             raise ValueError('Configure AutoCAD for native product sheets')
-        return invoke('bsa.terminal_product.run',local(schedule),local(out),kselect_python,
+        return invoke('bsa.terminal_product.run',local(schedule),local(out),
                       autocad=options.get('autocad') if native_sheet else None)
 
     @server.tool(annotations=read)
