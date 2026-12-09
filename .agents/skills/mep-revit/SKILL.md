@@ -11,6 +11,10 @@ It recognizes all linked rooms and builds the two branches specified in the veri
 schedule. Setup supplies the native runner for the installed Revit and AutoCAD. The equivalent
 CLI is `bsa coordination issue-office`. For another model with an explicit hashed storey member
 selection, call `bsa_issue_revit_storey` with `models`, `selection` and a fresh `out`.
+Both tools wait for their dedicated Revit process to exit and record its exit code.
+For other native jobs, keep the process ID when starting Revit. Save the job's edits,
+close its documents after the final readback, and verify that the process exits.
+When using a Revit session already open on the user's desktop, leave it under their control.
 When the operator separately supplies the measured geometry and the native storey census,
 `bsa coordination prepare-storey-views geometry.json floor.json --out views` packages
 the room and duty checks, the native issue plan and an editable native API operation
