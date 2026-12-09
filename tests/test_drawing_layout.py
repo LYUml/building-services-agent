@@ -1,5 +1,4 @@
 import copy
-import importlib.util
 import json
 from pathlib import Path
 import tempfile
@@ -10,7 +9,6 @@ from bsa.drawing_layout import compose,run,verify
 ROOT=Path(__file__).resolve().parents[1]
 
 
-@unittest.skipUnless(importlib.util.find_spec('rectpack'),'Pinned optional rectpack required')
 class DrawingLayoutTests(unittest.TestCase):
     def setUp(self):
         self.spec=json.loads((ROOT/'examples/drawing-layout.json').read_text())
