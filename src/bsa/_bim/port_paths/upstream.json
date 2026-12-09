@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/networkx/networkx",
+  "version": "3.7",
+  "commit": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+  "license": "BSD-3-Clause",
+  "attribution": "NetworkX Developers; Aric Hagberg, Dan Schult and Pieter Swart. See LICENSE.",
+  "upstream_files": {
+    "networkx/algorithms/shortest_paths/unweighted.py": "8ae2403b75b3075a7e7f0a43c86338b27b85079939eca22c546700254842a62d",
+    "LICENSE.txt": "6025f323ea29dc2f0ee0abd9523bf910186f55b0e148e6ebf646c55566278e2e"
+  },
+  "files": {
+    "__init__.py": "5f18c53d8b070bafaa6ef85e0da179bbc6fbc3d37fe6180c705dbfa5964b3e44",
+    "LICENSE": "6025f323ea29dc2f0ee0abd9523bf910186f55b0e148e6ebf646c55566278e2e"
+  },
+  "adaptations": "Retain _single_shortest_path verbatim from unweighted.py. BSA supplies an ordered physical port adjacency map and a single-source wrapper, without Graph dispatch or an engine import. This finds connectivity, not a hydraulic critical path."
+}

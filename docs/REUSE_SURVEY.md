@@ -1,5 +1,16 @@
 ## Repository-level drawing inventory
 
+The supply-air design review uses the NetworkX 3.7 breadth-first path helper from
+`algorithms/shortest_paths/unweighted.py` at commit `49ca2290b80c1389eb4d8d8e49dcba73f8fec016`.
+The original BSD-3-Clause licence, upstream and shipped file hashes and modification
+record accompany the BSA-owned [port path module](../src/bsa/_bim/port_paths/upstream.json).
+The existing storey comparison identifies changed peer owners. This review needs a
+path of reciprocal port IDs through a specified side of a supply boundary. Its own
+adapter supplies those permitted edges and the declared internal equipment passage.
+[Regression cases](../tests/test_air_design_paths.py) cover a cyclic graph,
+boundary isolation, a one-sided peer, coincident disconnected ends, an unknown passage,
+an external peer and a return-air port.
+
 The December full-storey review inspected one or more named implementation files at fixed
 revisions for all 67 former external runtimes and candidates. The review records the
 implementation and licence file hashes, the drawing task, the decision, and the local

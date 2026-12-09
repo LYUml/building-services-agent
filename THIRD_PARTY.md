@@ -1,5 +1,9 @@
 # Attribution and upstream integration register
 
+The supply-air design reviewer ships NetworkX 3.7's unweighted shortest-path helper
+under BSD-3-Clause. BSA maintains the small source module for native port tracing.
+[Revision, original hashes, adaptations and licence](src/bsa/_bim/port_paths/upstream.json)
+
 The floor issue ships four additional source modules. Each linked manifest gives the pinned
 commit, original file hashes, local file hashes and changes. The corresponding directory
 contains the licence and any additional attribution.

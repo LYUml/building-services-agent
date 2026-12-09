@@ -62,6 +62,7 @@ bsa-mcp = "bsa.mcp_server:main"
 "bsa._cad.room_label" = ["LICENSE", "MAPBOX-LICENSE", "upstream.json"]
 "bsa._cad.ring_area" = ["LICENSE", "upstream.json"]
 "bsa._cad.duct_label" = ["LICENSE", "NOTICE", "upstream.json"]
+"bsa._bim.port_paths" = ["LICENSE", "upstream.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
