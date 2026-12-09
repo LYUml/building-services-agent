@@ -122,6 +122,8 @@ def read_storey(doc, level_name, architectural_path, members, level_id=None):
                        bounds_mm=[point_mm(bounds.Min), point_mm(bounds.Max)] if bounds else None,
                        path_mm=[point_mm(p) for p in pts], ports=ports)
             row["section_mm"] = {}
+            if cat == "OST_DuctFitting" and e.MEPModel:
+                row["part_type"] = str(e.MEPModel.PartType)
             for dimension in ("DIAMETER","WIDTH","HEIGHT"):
                 p = e.get_Parameter(getattr(DB.BuiltInParameter,"RBS_CURVE_"+dimension+"_PARAM"))
                 if p and p.HasValue:

@@ -109,6 +109,12 @@ def add_plan(doc, original, work, title_id):
     plan.ViewTemplateId = DB.ElementId.InvalidElementId
     plan.Discipline = DB.ViewDiscipline.Mechanical
     plan.DetailLevel = DB.ViewDetailLevel.Fine
+    if work.get("compact_floor"):
+        for name in ("OST_Sections","OST_Elev","OST_Callouts","OST_ReferenceViewer"):
+            category_id = getattr(DB.BuiltInCategory,name,None)
+            category = DB.Category.GetCategory(doc,category_id) if category_id else None
+            if category and plan.CanCategoryBeHidden(category.Id):
+                plan.SetCategoryHidden(category.Id,True)
     for item in ("OST_DuctCurves","OST_FlexDuctCurves","OST_DuctTerminal","OST_DuctFitting","OST_MechanicalEquipment","OST_RvtLinks"):
         cat = DB.Category.GetCategory(doc,getattr(DB.BuiltInCategory,item))
         if plan.CanCategoryBeHidden(cat.Id):plan.SetCategoryHidden(cat.Id,False)
@@ -118,12 +124,12 @@ def add_plan(doc, original, work, title_id):
     pts = [p for room in original["rooms"] for ring in room["loops_mm"] for p in ring]
     pts += [p for e in original["elements"] for p in (e["bounds_mm"] or [])]
     local = [box.Transform.Inverse.OfPoint(DB.XYZ(*[v/304.8 for v in p])) for p in pts]
-    pad = 4500/304.8
+    pad = (1800 if work.get("compact_floor") else 4500)/304.8
     a,b = min(p.X for p in local)-pad,min(p.Y for p in local)-pad
     c,d = max(p.X for p in local)+pad,max(p.Y for p in local)+pad
     box.Min,box.Max = DB.XYZ(a,b,box.Min.Z),DB.XYZ(c,d,box.Max.Z)
     plan.CropBox,plan.CropBoxActive,plan.CropBoxVisible = box,True,False
-    for scale in (50,75,100,125,150,200,250,300,500):
+    for scale in ((25,40,50,75,100,125,150,200,250,300,500) if work.get("compact_floor") else (50,75,100,125,150,200,250,300,500)):
         if (c-a)/scale < (high.U-low.U)*.78 and (d-b)/scale < (high.V-low.V)*.78:
             plan.Scale = scale
             break
@@ -174,6 +180,46 @@ def office_frame(doc,title_id,path):
         if not family.IsModified:family.Close(False)
 
 
+def write_group(doc,group):
+    for member in group["rows"]:
+        e = doc.GetElement(DB.ElementId(member["id"]))
+        if not e or e.UniqueId != member["uid"]:
+            raise ValueError("Schedule member changed before issue")
+        for spec,value in zip(FIELDS,[group["key"]]+member["cells"]):
+            p = e.get_Parameter(Guid(spec[1]))
+            if not p or p.IsReadOnly or (p.AsString() != value and not p.Set(value)):
+                raise ValueError("Could not write native member field "+spec[0])
+
+
+def refresh_storey(doc, work, prior):
+    tr = DB.Transaction(doc,"Refresh measured issue notes and native schedule fields")
+    tr.Start()
+    try:
+        for note in work["notes"]:
+            old = prior["notes"][note["key"]]
+            instance = doc.GetElement(old["uid"])
+            if (not isinstance(instance,DB.TextNote) or instance.OwnerViewId.Value != prior["plan_id"]
+                    or instance.Text.strip() != old["text"].strip()):
+                raise ValueError("The previously issued note changed before revision")
+            x,y = note["xy_mm"]
+            instance.Coord = DB.XYZ(x/304.8,y/304.8,instance.Coord.Z)
+            instance.Text = note["text"]
+            leaders = list(instance.GetLeaders())
+            if "leader_mm" in note:
+                ex,ey=note["leader_mm"]
+                leader = leaders[0] if leaders else instance.AddLeader(
+                    DB.TextNoteLeaderTypes.TNLT_STRAIGHT_L if ex<x else DB.TextNoteLeaderTypes.TNLT_STRAIGHT_R)
+                leader.End=DB.XYZ(ex/304.8,ey/304.8,instance.Coord.Z)
+            elif leaders:
+                instance.RemoveLeaders()
+        for group in work["groups"]:
+            write_group(doc,group)
+        if tr.Commit()!=DB.TransactionStatus.Committed:
+            raise ValueError("Could not save the refreshed sheets")
+    finally:
+        if tr.GetStatus()==DB.TransactionStatus.Started:tr.RollBack()
+
+
 def author_storey(doc, original, work):
     title_id=project_title_type(doc)
     frame=None
@@ -199,12 +245,7 @@ def author_storey(doc, original, work):
         add_plan(doc,original,work,title_id)
         sheets = {}
         for group in work["groups"]:
-            for member in group["rows"]:
-                e = doc.GetElement(DB.ElementId(member["id"]))
-                if not e or e.UniqueId != member["uid"]:raise ValueError("Schedule member changed before issue")
-                for spec,value in zip(FIELDS,[group["key"]]+member["cells"]):
-                    p = e.get_Parameter(Guid(spec[1]))
-                    if not p or p.IsReadOnly or not p.Set(value):raise ValueError("Could not write native member field "+spec[0])
+            write_group(doc,group)
             schedule = new_schedule(doc,group,ids,(body,body,heading))
             number = group["sheet"]
             if number not in sheets:sheets[number]=make_sheet(doc,title_id,number,work["level"]+" / Air duties",work)

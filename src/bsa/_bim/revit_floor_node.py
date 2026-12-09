@@ -26,9 +26,9 @@ def xyz(point):
 
 
 def connectors(element):
-    if isinstance(element, DB.FamilyInstance):
-        return list(element.MEPModel.ConnectorManager.Connectors) if element.MEPModel else []
-    return list(element.ConnectorManager.Connectors)
+    owner = element.MEPModel if isinstance(element, DB.FamilyInstance) else element
+    manager = owner.ConnectorManager if owner else None
+    return list(manager.Connectors) if manager else []
 
 
 def hvac(element):

@@ -22,7 +22,11 @@ def envelope(room):
     shape = orient(Polygon(rings[0],rings[1:]),sign=1)
     if not shape.is_valid or abs(shape.area-room["area_m2"]) > .02:
         raise ValueError("Invalid source ring, disconnected region or a native area discrepancy in "+room["number"])
-    rings = [list(r.coords)[:-1] for r in (shape.exterior,*shape.interiors)]
+    # Revit can split one straight wall at several inserts. Coalesce collinear
+    # segments to one micron for MOOSAS face adjacency. Keep the unsimplified
+    # polygon as the independent boundary used to grade the recognized room.
+    shell = shape.simplify(.000001,preserve_topology=True)
+    rings = [list(r.coords)[:-1] for r in (shell.exterior,*shell.interiors)]
     faces = []
     for offset, nz in ((0,-1),(height,1)):
         elevation = floor+offset

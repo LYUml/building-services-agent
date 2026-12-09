@@ -36,8 +36,11 @@ def stage(target, archive=None, models=None):
     job = dict(action="sample", model=str(model), link=str(link),
                original_sha256=spec["model_sha256"][model.name],
                link_sha256=spec["model_sha256"][link.name], output=str(target / "native.json"))
-    sample = Path(revit_floor.__file__).with_name("revit_floor_sample_node.py").read_text(encoding="utf-8")
-    return model, job, revit_floor.native_source() + "\n" + sample
+    job["operation"] = "issue"
+    root = Path(revit_floor.__file__).parent
+    source = [revit_floor.native_source(), (root/"air_design_node.py").read_text(encoding="utf-8"),
+              (root/"revit_floor_sample_node.py").read_text(encoding="utf-8")]
+    return model, job, "\n".join(source)
 
 
 def prepare(target, archive=None):
@@ -101,16 +104,30 @@ def issue(target, *, revit, autocad, archive=None, runner=None, models=None):
         temporary = target / "reviewed-plan.tmp"
         temporary.write_text(json.dumps(planned, allow_nan=False), encoding="utf-8")
         temporary.rename(target / "reviewed-plan.json")
+        from . import floor_issue_review
+        before_review = target/"design-before.json"
+        wait_for(before_review,target,process,600)
+        def review(path):
+            return floor_issue_review.assess(SOURCE/"air-review.json",json.loads(path.read_text(encoding="utf-8")))
+        first = review(before_review)
+        (target/"initial-review.json").write_text(json.dumps(first,indent=2),encoding="utf-8")
+        moves = floor_issue_review.corrections(first,planned)
+        temporary.write_text(json.dumps(moves,allow_nan=False),encoding="utf-8")
+        temporary.rename(target/"corrections.json")
     except Exception as exc:
         (target / "planning-error.txt").write_text(str(exc), encoding="utf-8")
         raise
     wait_for(target / "native.json", target, process, 300)
     if runner:
         author_exit_code = revit_batch.wait_for_exit(process)
+    final = review(target/"design-after.json")
+    (target/"final-review.json").write_text(json.dumps(final,indent=2),encoding="utf-8")
+    if final["status"] != "pass":
+        raise ValueError("Saved design did not pass reinspection. See final-review.json")
     result = floor_network_sheet.run(before, reopened, SOURCE / "brief.json", model, target / "issue", autocad=autocad)
     receipt=dict(model=str(model), drawing=str(target / "issue" / "sheet" / "Drawing.dwg"),
                 evidence=str(target / "issue" / "floor-sheet.json"),
-                physical_links=result["model"]["physical_links"])
+                physical_links=result["model"]["physical_links"], design_status=final["status"], corrections=moves)
     if runner:
         from . import storey_issue
         receipt["revit_exit_code"] = author_exit_code

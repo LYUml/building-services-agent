@@ -91,6 +91,14 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
         return invoke("bsa.storey_connections.compare",local(before),local(after),tolerance_mm=tolerance_mm)
 
     @server.tool(annotations=write)
+    def bsa_issue_air_floor(order:str,models:str,out:str,prior:str|None=None)->dict[str,Any]:
+        """Issue a source-bound floor or update the prior issued RVT. Reconcile terminal and branch flow, preserve physical ports and refresh native sheets and DWG plots."""
+        if not (revit and pyrevit_runner and options.get("autocad")):
+            raise ValueError("The floor issue requires configured Revit, private runner and AutoCAD hosts")
+        return invoke("bsa.air_floor_issue.run",local(order),local(models),local(out),prior=local(prior) if prior else None,
+                      revit=revit,runner=pyrevit_runner,autocad=options["autocad"])
+
+    @server.tool(annotations=write)
     def bsa_issue_public_vav_floor(out:str,models:str|None=None)->dict[str,Any]:
         """Recognize the complete public office floor, author the scheduled native VAV branches, save and reopen the RVT and issue the drawings with the configured local hosts."""
         if not (revit and pyrevit_runner and options.get("autocad")):

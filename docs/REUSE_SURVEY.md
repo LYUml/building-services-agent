@@ -1,5 +1,11 @@
 ## Repository-level drawing inventory
 
+The default floor issuer now consumes the saved-model checks in `air_design_review`. A clearance deficit in an owned branch yields a measured vertical translation of its equipment, trunk and takeoffs. The floor issuer reopens the corrected RVT and checks the design before exporting. In the Sales Office host trial the two measured gaps increased from 30.1625 to 77.1625 mm against the project's 76.2 mm requirement. The final native critical path was 79.474 Pa.
+
+The existing MOOSAS source module, its retained upstream licence and the pinned GEOS/Shapely runtime cover the Golden Nugget room surfaces. Straight native wall segments split at inserts are coalesced within 0.001 mm for face adjacency. The unsimplified source polygon still grades the reconstructed room. BSA owns the single-drop correction, native drawing refresh and regression cases. The Revit and AutoCAD APIs remain host adapters. The installed Golden Nugget model and architectural link are Autodesk example data, recorded by SHA-256 in the [floor order](../benchmarks/issued-revision/golden-nugget.json). The source release ships the work order and code. [Autodesk project description](https://blogs.autodesk.com/bimblog/bibliothek/golden-nugget/)
+
+The HG ground floor has 83 main-model and primary-option HVAC members and 53 members in a secondary alternative. The native trial preserved all 79 scoped physical edges when diffuser 70 moved 300 mm and changed from 41.67 to 50 L/s. The existing rigid approach lengthened from 257.37 to 557.37 mm. Revit and AutoCAD reopened two sheets, including 47 scheduled members. [Revision tests](../tests/test_air_floor_change.py)
+
 The supply-air design review uses the NetworkX 3.7 breadth-first path helper from
 `algorithms/shortest_paths/unweighted.py` at commit `49ca2290b80c1389eb4d8d8e49dcba73f8fec016`.
 The original BSD-3-Clause licence, upstream and shipped file hashes and modification

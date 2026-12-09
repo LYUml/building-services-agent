@@ -10,6 +10,7 @@ from . import workspace
 
 def catalogue():
     rows = [
+        ('issue or revise a connected air floor','bsa coordination issue-air-floor','bsa_issue_air_floor','floor order, source RVTs and optional prior issue','saved native correction, refreshed plan and schedules, reopened RVT and DWGs'),
         ('reopened supply-air design review','bsa coordination review-air-design','bsa_review_air_design','project duty and access brief and native case directories','per-terminal duty, physical paths, placement, route and pressure comparison'),
         ('native design review observation','bsa coordination capture-air-design','bsa_capture_air_design','saved mechanical RVT and architectural link','private reopened physical port, room, ceiling-top and native length observations'),
         ('whole public sales floor and new VAV branches','bsa coordination issue-office','bsa_issue_public_vav_floor','source sales model and architectural link, or the pinned public archive','native VAV branches, storey plan, room areas, schedules and reopened drawings'),
@@ -79,6 +80,10 @@ def rooms(request, out, *, upstream=None, deps=None, disabled=()):
 def configure(sub):
     group = sub.add_parser('coordination',help='Discover and run engineering drawing, room and fitting tools')
     commands = group.add_subparsers(dest='operation',required=True)
+    issued=commands.add_parser('issue-air-floor',help='Issue a mechanical floor or apply the work order to the previous saved issue')
+    issued.add_argument('order',type=Path)
+    for name in ('models','out'):issued.add_argument('--'+name,type=Path,required=True)
+    for name in ('prior','revit','runner','autocad'):issued.add_argument('--'+name,type=Path)
     review=commands.add_parser('review-air-design',help='Evaluate saved HVAC layouts against a source-bound work order')
     review.add_argument('brief',type=Path)
     review.add_argument('cases',nargs='+',type=Path)
@@ -162,6 +167,13 @@ def configure(sub):
 def dispatch(args):
     if args.operation=='list':
         result=catalogue()
+    elif args.operation=='issue-air-floor':
+        from .air_floor_issue import run
+        hosts={'revit':args.revit,'runner':args.runner,'autocad':args.autocad}
+        if not all(hosts.values()):
+            config=json.loads((workspace.ROOT/'.bsa/setup-result.json').read_text(encoding='utf-8'))
+            hosts={k:v or config['floor_hosts'][k] for k,v in hosts.items()}
+        result=run(args.order,args.models,args.out,prior=args.prior,**hosts)
     elif args.operation=='review-air-design':
         from .air_design_review import run
         result=run(args.brief,args.cases)

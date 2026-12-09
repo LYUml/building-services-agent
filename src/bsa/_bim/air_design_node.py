@@ -99,8 +99,9 @@ def capture_case():
                 link_sha256=observed["link_sha256"], application=observed["application"])
 
 
-try:
-    audit_capture = capture_case()
-except Exception:
-    audit_capture = dict(error=traceback.format_exc())
-publish_native(JOB["output"], audit_capture)
+if JOB.get("operation", "capture") == "capture":
+    try:
+        audit_capture = capture_case()
+    except Exception:
+        audit_capture = dict(error=traceback.format_exc())
+    publish_native(JOB["output"], audit_capture)

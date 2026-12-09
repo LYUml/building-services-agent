@@ -26,7 +26,7 @@ def inspect_documents(doc, original_sheet_ids):
     sheets = []
     for sheet in DB.FilteredElementCollector(doc).OfClass(DB.ViewSheet):
         if sheet.Id.Value in original_sheet_ids or sheet.IsPlaceholder:continue
-        record = dict(number=sheet.SheetNumber,name=sheet.Name,id=sheet.Id.Value,plans=[],schedules=[],titleblocks=[],
+        record = dict(number=sheet.SheetNumber,name=sheet.Name,id=sheet.Id.Value,uid=sheet.UniqueId,plans=[],schedules=[],titleblocks=[],
                       issue_date=sheet.get_Parameter(DB.BuiltInParameter.SHEET_ISSUE_DATE).AsString(),
                       text=[n.Text for n in DB.FilteredElementCollector(doc,sheet.Id).OfClass(DB.TextNote) if n.OwnerViewId==sheet.Id])
         for block in DB.FilteredElementCollector(doc,sheet.Id).OfCategory(DB.BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType():
@@ -34,12 +34,15 @@ def inspect_documents(doc, original_sheet_ids):
         for vp_id in sheet.GetAllViewports():
             viewport = doc.GetElement(vp_id)
             view = doc.GetElement(viewport.ViewId)
-            notes = [{"text":n.Text,"xy_mm":point_mm(n.Coord),"leaders_mm":[point_mm(leader.End) for leader in n.GetLeaders()]} for n in DB.FilteredElementCollector(doc,view.Id).OfClass(DB.TextNote)
+            notes = [{"uid":n.UniqueId,"text":n.Text,"xy_mm":point_mm(n.Coord),"leaders_mm":[point_mm(leader.End) for leader in n.GetLeaders()]} for n in DB.FilteredElementCollector(doc,view.Id).OfClass(DB.TextNote)
                      if n.OwnerViewId==view.Id]
             dims=[dict(id=d.Id.Value,value=d.ValueString) for d in DB.FilteredElementCollector(doc,view.Id).OfClass(DB.Dimension)
                   if d.OwnerViewId==view.Id]
             record["plans"].append(dict(name=view.Name,id=view.Id.Value,scale=view.Scale,dimensions=dims,
                 level=view.GenLevel.Name if isinstance(view,DB.ViewPlan) and view.GenLevel else None,notes=notes))
+            if JOB.get("target_terminal"):
+                visible=DB.FilteredElementCollector(doc,view.Id).OfCategory(DB.BuiltInCategory.OST_DuctTerminal).WhereElementIsNotElementType()
+                record["plans"][-1]["target_visible"]=any(e.UniqueId==JOB["target_terminal"] for e in visible)
         for instance in DB.FilteredElementCollector(doc,sheet.Id).OfClass(DB.ScheduleSheetInstance):
             if instance.IsTitleblockRevisionSchedule:continue
             schedule = doc.GetElement(instance.ScheduleId)
@@ -65,6 +68,15 @@ def export_sheets(doc,sheets,directory):
         if not doc.Export(directory,"Mechanical",export_ids,options):raise ValueError("Native DWG sheet export failed")
 
 
+def await_instruction(path):
+    deadline = time.monotonic()+300
+    while not os.path.isfile(path):
+        if os.path.isfile(os.path.join(os.path.dirname(path),"planning-error.txt")) or time.monotonic()>=deadline:
+            raise ValueError("The checked project instruction was not returned")
+        time.sleep(.25)
+    return read_json(path)
+
+
 def execute_document():
     if __revit__.ActiveUIDocument is not None:
         raise ValueError("The native operation requires its own empty Revit session")
@@ -79,8 +91,25 @@ def execute_document():
     if doc.IsFamilyDocument or doc.IsLinked or (doc.PathName and not same(doc.PathName,path)):
         raise ValueError("The private working RVT path does not match the work order")
     originals = {v.Id.Value for v in DB.FilteredElementCollector(doc).OfClass(DB.ViewSheet)}
+    prior = JOB.get("prior_sheets")
+    if prior:
+        for sheet in prior["sheets"]:
+            e = doc.GetElement(sheet["uid"])
+            if not isinstance(e,DB.ViewSheet) or e.Id.Value != sheet["id"]:
+                raise ValueError("The prior issued sheets do not match this model")
+            originals.remove(e.Id.Value)
+    if JOB.get("air_order"):
+        members = floor_members(doc,scope["level_id"])
+        other_options = floor_members(doc,scope["level_id"],secondary=True)
+        excluded = read_storey(doc,scope["level"],JOB["link"],other_options,scope["level_id"])["elements"]
     before = read_storey(doc,scope["level"],JOB["link"],members,scope.get("level_id"))
     publish(JOB["before"],before)
+    if JOB.get("air_order"):
+        correction = await_instruction(JOB["correction"])
+        if correction:
+            apply_air_change(doc,correction)
+        before = read_storey(doc,scope["level"],JOB["link"],members,scope.get("level_id"))
+        publish(JOB["modified"],before)
     if JOB["action"]=="inventory":
         if not doc.Close(False):raise ValueError("Could not close the private inventory")
         return dict(application=app.VersionBuild,operation="inventory")
@@ -92,7 +121,10 @@ def execute_document():
                 raise ValueError("The source-bound room and schedule plan was not available")
             time.sleep(.25)
         work = read_json(JOB["work"])
-        author_storey(doc,before,work)
+        if prior:
+            refresh_storey(doc,work,prior)
+        else:
+            author_storey(doc,before,work)
     elif JOB["action"]=="benchmark":
         author_submission(doc,read_json(JOB["benchmark_geometry"]),JOB["benchmark_root"])
     else:
@@ -111,6 +143,12 @@ def execute_document():
     reopened = app.OpenDocumentFile(target)
     if not same(reopened.PathName,target) or reopened.IsModified:raise ValueError("The saved issue did not reopen cleanly")
     after = read_storey(reopened,scope["level"],JOB["link"],members,scope.get("level_id"))
+    if JOB.get("air_order"):
+        other = floor_members(reopened,scope["level_id"],secondary=True)
+        if (other != other_options or
+                read_storey(reopened,scope["level"],JOB["link"],other,scope["level_id"])["elements"] != excluded):
+            raise ValueError("A member outside the issued design option changed")
+        publish(os.path.join(os.path.dirname(JOB["receipt"]),"preserved-options.json"),excluded)
     sheets = inspect_documents(reopened,originals)
     publish(JOB["after"],after)
     publish(JOB["sheets"],sheets)

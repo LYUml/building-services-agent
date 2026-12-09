@@ -2,6 +2,44 @@
 import time
 
 
+def correct_clearance(doc, plan, actions):
+    elements = native_elements(doc)
+    branches = {r["tag"]:r for r in plan["branches"]}
+    tx = DB.Transaction(doc, "Coordinate installed branch clearance")
+    tx.Start()
+    try:
+        for action in actions:
+            mark = action["mark"]
+            branch = branches[mark]
+            required = set([mark,mark+"-M",mark+"-EC"])
+            for i in range(1,len(branch["terminals"])+1):
+                required.update([mark+"-B"+str(i),mark+"-T"+str(i)])
+            members = [e for e in elements if e["mark"] in required]
+            if (len(members) != len(required) or {e["mark"] for e in members} != required or
+                    not any(e["id"] == action["element"] and e["mark"] == mark for e in members)):
+                raise ValueError("The issued branch identities changed before clearance correction")
+            ids = List[DB.ElementId]()
+            for row in members:
+                ids.Add(DB.ElementId(row["id"]))
+            DB.ElementTransformUtils.MoveElements(doc,ids,DB.XYZ(0,0,action["raise_mm"]/304.8))
+        if tx.Commit() != DB.TransactionStatus.Committed:
+            raise ValueError("Could not commit the coordinated branch elevation")
+    finally:
+        if tx.GetStatus() == DB.TransactionStatus.Started:
+            tx.RollBack()
+
+
+def await_actions(root):
+    filename = os.path.join(root,"corrections.json")
+    deadline = time.monotonic()+180
+    while not os.path.isfile(filename):
+        if time.monotonic() >= deadline or os.path.exists(os.path.join(root,"planning-error.txt")):
+            raise ValueError("The design review did not authorize this issue")
+        time.sleep(.25)
+    with open(filename,encoding="utf-8") as stream:
+        return json.load(stream)
+
+
 def sample():
     host = active_copy()
     app = __revit__.Application if JOB.get("batch") else host.Application
@@ -30,6 +68,18 @@ def sample():
     if doc.IsModified or not doc.Close(False):
         raise RuntimeError("Could not close the saved sample for independent reopening")
     reopened = app.OpenDocumentFile(JOB["model"])
+    if JOB.get("operation") == "issue":
+        try:
+            observed = read_air_design(reopened)
+            publish_native(os.path.join(root,"design-before.json"),observed)
+            actions = await_actions(root)
+            if actions:
+                correct_clearance(reopened,plan,actions)
+                reopened.Save()
+        finally:
+            reopened.Close(False)
+        reopened = app.OpenDocumentFile(JOB["model"])
+        publish_native(os.path.join(root,"design-after.json"),read_air_design(reopened))
     measured = run_floor(reopened, "inspect")
     if reopened.IsModified:
         raise ValueError("Reopened sample has unsaved changes")

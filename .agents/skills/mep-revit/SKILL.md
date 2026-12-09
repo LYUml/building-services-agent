@@ -196,6 +196,8 @@ fittings. Older receipts can lack the creation peer inventory.
 
 ## Engineering and delivery
 
+For a source-bound floor with a floor-mounted supply diffuser, rigid drop, elbow and straight approach to a fixed damper, use `bsa_issue_air_floor(order, models, out, prior?)` or `bsa coordination issue-air-floor ORDER --models INPUT --out ISSUE`. To apply the approved target flow and coordinates to the saved issue, repeat with a fresh output and `--prior ISSUE`. Both operations independently reopen the RVT, export native sheets and remeasure the DWGs in AutoCAD. The setup installs the host configuration. The work order supplies the room and equipment UniqueIds, project tolerances and the fixed handoff port.
+
 Bind measured geometry and stable native IDs to the appropriate existing calculation adapter, retaining missing boundary conditions, equipment curves and source parameters. Revit's nominal diameter is not automatically the hydraulic internal diameter; family/type identity alone is not a product rating. Preserve thermal versus electrical quantities and actual route lengths.
 
 Use [mep-regulations](../mep-regulations/SKILL.md) for the selected jurisdiction and edition, and [mep-delivery-check](../mep-delivery-check/SKILL.md) for full requirement review. Neither successful Revit creation nor an IFC export establishes Hong Kong conformity or accepted DWG/PDF delivery.

@@ -45,9 +45,16 @@ def run(archive,expected,out):
     if not server.is_relative_to(out/"local") or not result["floor_saved_closed_reopened"]:
         raise ValueError("The fresh bridge installation and actual native floor reopen are required")
     delivery=json.loads(Path(result["floor_evidence"]).read_text(encoding="utf-8"))
-    exits=[delivery["revit_exit_code"],delivery["whole_storey"]["revit_exit_code"]]
-    if exits != [0,0]:
-        raise ValueError("Both dedicated Revit processes must exit after checking their saved documents")
+    exits=[delivery["revit_exit_code"]]
+    if delivery.get("schema")=="bsa.air-floor-issue/1":
+        if delivery["status"]!="pass" or not delivery.get("cad") or not delivery["saved_closed_reopened"]:
+            raise ValueError("The reopened installed floor and DWGs must pass their checks")
+    else:
+        exits.append(delivery["whole_storey"]["revit_exit_code"])
+        if delivery.get("design_status","pass")!="pass":
+            raise ValueError("The installed branch design failed its review")
+    if any(exits):
+        raise ValueError("Every dedicated Revit process must exit after checking its saved documents")
     report.update(rooms=result["floor_rooms"],members=result["floor_schedule_members"],sheets=result["floor_sheets"],
                   revit_exit_codes=exits,
                   floor_model=result["floor_model"],floor_dwg=result["floor_dwg"],floor_plot=result["floor_plot"],

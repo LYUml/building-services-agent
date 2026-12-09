@@ -181,9 +181,29 @@ def main(argv=None):
     receipt['revit_mcp'] = revit_mcp
     receipt['revit_batch_runner'] = str(runner) if runner else None
     receipt['revit_path_present'] = bool(revit)
+    receipt['floor_hosts'] = {key:str(path) for key,path in (('revit',revit),('autocad',autocad),('runner',runner)) if path}
     receipt_path = owned / 'setup-result.json'
     receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')
-    if args.profile == 'hvac' and not args.skip_floor and revit and autocad:
+    draw_floor = args.profile == 'hvac' and not args.skip_floor and revit and autocad
+    order_file = ROOT/'benchmarks/issued-revision/golden-nugget.json'
+    if draw_floor:
+        from bsa.source_refs import file_hash
+        order = json.loads(order_file.read_text(encoding='utf-8'))
+        samples = revit.parent/'Samples'
+    if draw_floor and runner and all((samples/name).is_file() and file_hash(samples/name)==digest
+                                     for name,digest in order['files'].items()):
+        output = (selected or ROOT)/'runs'/('Golden Nugget HG EG '+uuid.uuid4().hex[:8])
+        run([python,'-m','bsa.cli','coordination','issue-air-floor',order_file,'--models',samples,'--out',output],
+            env={**os.environ,'BSA_PROJECT_ROOT':str(selected or ROOT)})
+        complete = json.loads((output/'air-issue.json').read_text(encoding='utf-8'))
+        plan = next(p for p in complete['cad'] if p['plan_notes'])
+        receipt.update(floor_model=complete['issued'],floor_dwg=plan['dwg'],floor_plot=plan['plot'],
+                       floor_evidence=str(output/'air-issue.json'),native_execution_verified=True,
+                       floor_rooms=complete['rooms'],floor_schedule_members=complete['schedule_members'],
+                       floor_sheets=complete['native_sheets'],floor_saved_closed_reopened=complete['saved_closed_reopened'],
+                       floor_order=str(order_file),floor_original_models=str(samples),floor_issue=str(output))
+        receipt_path.write_text(json.dumps(receipt,indent=2),encoding='utf-8')
+    elif draw_floor:
         output = (selected or ROOT) / 'runs' / ('Sales Level 1 ' + uuid.uuid4().hex[:8])
         print(f'Revit and AutoCAD floor output: {output}', flush=True)
         run([python, '-m', 'bsa.public_floor', '--out', output, '--revit', revit, '--autocad', autocad]

@@ -1,0 +1,41 @@
+{
+  "schema": "bsa.air-floor-order/1",
+  "project": "Golden Nugget, Graz",
+  "source": "https://blogs.autodesk.com/bimblog/bibliothek/golden-nugget/",
+  "level": "HG_EG_FBOK",
+  "level_id": 1522955,
+  "model": "BIM_Projekt_Golden_Nugget-Gebaeudetechnik.rvt",
+  "link": "BIM_Projekt_Golden_Nugget-Architektur_und_Ingenieurbau.rvt",
+  "files": {
+    "BIM_Projekt_Golden_Nugget-Architektur_und_Ingenieurbau.rvt": "9ea803946f30332174bef69fb833a566bce13c5fb61b229df98af1e340fbba18",
+    "BIM_Projekt_Golden_Nugget-Gebaeudetechnik.rvt": "fcb84423f8310d1c31ed68df441e9e48c42d6b9778cba6c5da8d4f66d5a0b8fe"
+  },
+  "scope": "All linked rooms and all HVAC members assigned to the selected mechanical datum in the main model and primary design option. Keep secondary design options intact. Record the ground-floor diffuser, its native drop, elbow and approach to the fixed branch damper.",
+  "design_scope": "main_and_primary",
+  "terminal": {
+    "uid": "de46a14b-723b-4325-b2d6-4bf0b3691fdc-002f4f3b",
+    "mark": "70",
+    "room_uid": "c129c52e-c25f-42f2-abdc-43261df6f547-0014820f",
+    "initial_xyz_mm": [
+      27172.037584,
+      2177.210218,
+      750.000057
+    ],
+    "initial_l_s": 41.6667
+  },
+  "change": {
+    "target_xyz_mm": [
+      26872.174826,
+      2168.136814,
+      750.000057
+    ],
+    "target_l_s": 50.0,
+    "authority": "Exercise design instruction: move the diffuser 300 mm into office 0-8 along the axis of the horizontal approach, keeping the floor mounting and the branch damper fixed. Adopt 50 L/s as the revised terminal design duty."
+  },
+  "handoff": {
+    "uid": "2e2aa8e2-a360-4071-ba37-a10119284b3c-0048233b",
+    "port": 1
+  },
+  "position_tolerance_mm": 0.5,
+  "flow_tolerance_l_s": 0.01
+}

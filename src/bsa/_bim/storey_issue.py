@@ -72,7 +72,7 @@ def make_work(original, recognized, out):
                                name="{} / {} / {:02}".format(level,title,1+start//42),
                                sheet="M-{}-{:03}".format(sheet_level,601+col//2),rows=part))
             columns[col]+=height
-    notes=[dict(xy_mm=room["label_xy_mm"],text="{}  {}\r{:.2f} m2".format(room["number"],room["name"],room["recognized_area_m2"]))
+    notes=[dict(key="room-"+str(room["id"]),xy_mm=room["label_xy_mm"],text="{}  {}\r{:.2f} m2".format(room["number"],room["name"],room["recognized_area_m2"]))
            for room in recognized]
     room_labels = {r["id"]:r["label_xy_mm"] for r in recognized}
     used = set()
@@ -97,7 +97,7 @@ def make_work(original, recognized, out):
         anchor=room_labels[room["id"]]
         choices=[(center.x+dx,center.y+dy) for dx,dy in ((450,1100),(-1400,900),(500,-900),(-1200,-800))]
         position=max(choices,key=lambda pt:(boundary.covers(Point(pt)),Point(pt).distance(Point(anchor))))
-        notes.append(dict(xy_mm=position,leader_mm=[center.x,center.y],
+        notes.append(dict(key="duct-in-room-"+str(room["id"]),xy_mm=position,leader_mm=[center.x,center.y],
                           text="D {}   {} mm\r{} L/s".format(eid,values[1],values[2])))
         used.add(eid)
     for device in elements:
@@ -110,7 +110,7 @@ def make_work(original, recognized, out):
         x,y=port["xyz_mm"][:2]
         mark=device["mark"] or str(device["id"])
         if not mark.upper().startswith("VAV"):mark="VAV "+mark
-        notes.append(dict(xy_mm=[x-900,y+850],leader_mm=[x,y],text="{}   {} mm\r{:.2f} L/s".format(
+        notes.append(dict(key="equipment-"+str(device["id"]),xy_mm=[x-900,y+850],leader_mm=[x,y],text="{}   {} mm\r{:.2f} L/s".format(
             mark,label,device["flow_l_s"])))
     return dict(level=level,plan_name=level+" / Air distribution",plan_sheet="M-"+sheet_level+"-201",issue_date=date.today().isoformat(),
                 groups=groups,notes=notes,definition_file=str(out/"Schedule definitions.txt"))
