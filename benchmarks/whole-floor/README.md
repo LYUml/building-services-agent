@@ -19,6 +19,14 @@ installed BSA project tools. [Work order](brief.json)
    element-by-element numerical check. Review each native PDF for legibility,
    clipping and title information at the specified page size.
 
-The December trial covers the existing floor duties and prints. Revit close/reopen
-and the authored full-floor model and VAV design require their own evidence.
-[Executed comparison](../../docs/evidence/snowdon-l2-mcp-schedules.json)
+The saved-model census and the schedule-only trial include per-page evidence.
+[Snowdon schedule trial](../../docs/evidence/snowdon-l2-mcp-schedules.json)
+
+The independent Sales Office task uses `paired_office.py` to give each arm fresh
+copies of the two RVTs, the room inventory, component palette and design flows.
+`native_office.py` runs each submitted operation in a dedicated Revit process.
+`grade_native.py` compares the measured sizes and flows with the editable
+Revit schedule cells and the reopened DWG paper layouts. The existing Snowdon
+model task uses `paired_model.py` and the same DWG grader. The release record
+also identifies which native submissions needed a correction and what the printed
+sheets showed. [Windows package and paired trials](../../docs/evidence/windows-beta5-acceptance.json)

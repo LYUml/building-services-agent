@@ -1,0 +1,500 @@
+{
+  "schema": "bsa.windows-release-acceptance/1",
+  "date_hong_kong": "2026-12-10",
+  "release_tag": "v0.1.0-beta.5",
+  "scope": "Public Sales office Level 1 new-work limits are Sales 010 and 011. The central plant and primary/induction handoffs are outside the branch construction scope. Snowdon Towers L2 is the existing-services check.",
+  "package_install": {
+    "command": [
+      "Setup.cmd"
+    ],
+    "package_sha256": "efafba56e0b9b53d690474cc2d1a7810645335ca4e3c19e9f9037a022f1fd2f3",
+    "source_commit": "12c4491fcdd9c498b03d2078c7962efdd616bd0a",
+    "archive_bytes": 25504978,
+    "committed_members": 3616,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "test_environment": "Independent empty Windows package, TEMP, pip cache, dependency and add-in profiles on a workstation with licensed Autodesk 2027 applications.",
+    "prior_tools_on_path": {
+      "python": null,
+      "py": null,
+      "git": null,
+      "pip": null,
+      "node": null,
+      "bsa": null
+    },
+    "exit_code": 0,
+    "private_python": "Python 3.12.16",
+    "provisioned_drawing_engines": [
+      "cadquery_python",
+      "node",
+      "web_ifc_runtime"
+    ],
+    "revit_runner": {
+      "version": "7.1.0.26319+1907",
+      "lock_file_count": 68,
+      "assembly_sha256": "257ee47cedb556465e998de52297f93769dd912378659ba8249fb069053adf6d"
+    },
+    "fresh_horizun": {
+      "version": "4.0.1",
+      "commit": "f0384484ea994c93e16dddf9e023dc18b76cbc67",
+      "server_sha256": "3db268fe093df44938d1b032978807a64021849fc862565e9e74c41e3ee3d4b9",
+      "addin_sha256": "8a30a5c10dfb8cd9550ceae343ebdc07a102478bc2171e69f74de5b6d5e0939d"
+    },
+    "skills": 11,
+    "mcp_operations": 89,
+    "project_stdio_verified": true,
+    "setup_host_exit_codes": [
+      0,
+      0
+    ]
+  },
+  "office_release_run": {
+    "rooms": 16,
+    "spaces": 0,
+    "native_members": 66,
+    "schedule_members": 38,
+    "native_sheets": 2,
+    "plan_scale": 50,
+    "saved_closed_reopened": true,
+    "model_sha256": "cd0437aff4784c486dc8affee7e246e1702fa1849151537e5a839634625848d9",
+    "application": "27.3.0.28",
+    "network": {
+      "original_elements_unchanged": 44,
+      "added_native_elements": 22,
+      "reciprocal_new_physical_connections": 20,
+      "vav_discharge_l_s": {
+        "VAV-010": 100.0,
+        "VAV-011": 110.0
+      },
+      "terminal_l_s": {
+        "SA-010-1": 45.0,
+        "SA-010-2": 55.0,
+        "SA-011-1": 50.0,
+        "SA-011-2": 60.0
+      },
+      "reopened_inventory_sha256": "1e0f344c48955da7d01290cb663da29e15e5c9a9ff1283c308eb6b6dee425c0c"
+    },
+    "room_area_max_difference_m2": 4.4301131651991454e-09,
+    "assigned_terminal_duties_l_s": {
+      "010": [
+        45,
+        55
+      ],
+      "011": [
+        50,
+        60
+      ]
+    },
+    "native_storey_census_byte_identical_before_after": true,
+    "storey_census_sha256": "3a16cedb98690c84a7fd8a2ea43003aeba55cfb5d3e049b805e7171fe9ac1c8f",
+    "autocad_sheets": [
+      {
+        "sheet": "M-L1-201",
+        "dwg_sha256": "ae2c682fa7f86507c91d2728f7597f9c4ffcd3c73d84ab3037f99f517429f010",
+        "plot_sha256": "c762a8633d90ffa7dc4bc25c709d71bfd11315cc49d94a3a628d3feedbcc1c73",
+        "schedule_cells": 0,
+        "plan_notes": 22,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1003.3000000000019,
+          "measured_mm": 1003.2999999999998
+        },
+        "issue_date": "2026-12-10"
+      },
+      {
+        "sheet": "M-L1-601",
+        "dwg_sha256": "102ab15b68083a4e3ccacedb6da91c90f62f9f2f0db7a68749315afb7a688869",
+        "plot_sha256": "42c9ada51f3e5af33712643b996c12858ad6b6ed16bb2f27f2e4c8d3587446d5",
+        "schedule_cells": 228,
+        "plan_notes": 0,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1003.3000000000019,
+          "measured_mm": 1003.2999999999998
+        },
+        "issue_date": "2026-12-10"
+      }
+    ],
+    "enlarged_sheet": {
+      "sheet": "HV-01",
+      "native_editable_setting_out_dimensions": 8,
+      "native_dwg_sha256": "301e390f1f92361bf087993fe19a522a6dd79f9b1f8609fb49758c001cc19ddf",
+      "plot_sha256": "bb959c1626ee3374a3374e3f45c7cadd6bf4b8ece2c5263baf348e9f2bc6bd29",
+      "scale_denominator": 50,
+      "paper_mm": [
+        420.1583333333333,
+        297.03888888888883
+      ],
+      "expected_reference_mm": 20.0,
+      "measured_reference_mm": 20.023666666666667
+    },
+    "visual_review": "Reviewed the actual AutoCAD plots of M-L1-201, M-L1-601 and HV-01, including the title fields, plan notes, last schedule rows, setting-out and scale."
+  },
+  "independent_configured_mcp_repeat": {
+    "tool": "bsa_issue_public_vav_floor",
+    "operation_count": 89,
+    "links": 20,
+    "rooms": 16,
+    "members": 38,
+    "native_sheets": 2,
+    "native_process_exit_codes": [
+      0,
+      0
+    ],
+    "native_rvt_sha256": "062242e60dcc1a920bdac3ff18e692b35c0cd4ffb7c7bb49dc1a994b41ebe78a"
+  },
+  "snowdon_product": {
+    "rooms": 7,
+    "spaces": 7,
+    "room_voids": 3,
+    "native_elements": 430,
+    "scheduled_members": 244,
+    "native_sheets": 5,
+    "checked_autocad_cells": 1464,
+    "source_evidence": "docs/evidence/snowdon-l2-mcp-schedules.json",
+    "existing_connection_observations": {
+      "observed_ports": 855,
+      "reciprocal_pairs": 397,
+      "after_offsets": 39,
+      "max_offset_mm": 47.827,
+      "unresolved_reference_counts": {
+        "outside_storey": 61
+      },
+      "tolerance_mm": 0.1
+    }
+  },
+  "installed_module_checks": {
+    "rectangular_round_transition": {
+      "taper_mm": 360.0,
+      "cadquery": "2.6.1"
+    },
+    "wall_openings": {
+      "metre": {
+        "engine": "web-ifc",
+        "version": "0.0.81",
+        "sections": 3,
+        "issue_sha256": "6c733a1c62e6b593145b70b9bd709ea2b068a1b2b7c7e0e0762839a5106780d1",
+        "maximum_contour_error_mm": 0.029472031539974058
+      },
+      "millimetre": {
+        "engine": "web-ifc",
+        "version": "0.0.81",
+        "sections": 3,
+        "issue_sha256": "255d63a1ba31b2a8cd5f897da2973b22c082456e76d8bbcda83bbae88e8b2019",
+        "maximum_contour_error_mm": 0.04067818299667175
+      }
+    }
+  },
+  "paired_codex": {
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "medium",
+    "max_native_feedback_turns": 1,
+    "timing": "Independent Codex authoring wall time per submission, excluding the common native operator.",
+    "sales_office": {
+      "identical_inputs_sha256": {
+        "input/M04_01_2024_001.rvt": "e9ea1d5341fdd5cf3e301a2952d94467e0fa3e67c65c7590fc381cfef4436b8a",
+        "input/Link Model 2024.rvt": "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e",
+        "brief.json": "fc9cbe2d1a60f786341061892bfeed5c42f3abb8f5d6959cd443a957ebd97da6",
+        "family-map.json": "9f651f02c35d00996131992e0f24849c2ef4f95361fa04387b7cef4357672edc"
+      },
+      "work_order": "benchmarks/floor-network/brief.json",
+      "paired_operator": "benchmarks/whole-floor/paired_office.py",
+      "floor_inventory_sha256_after_replacing_the_arm_local_document_path": "067d3dbf40f4c7a15cabdd3f5581e2087b923181d707b076a75aa86b7def6f73",
+      "bsa": {
+        "submissions": [
+          {
+            "phase": "office",
+            "seconds": 490.28,
+            "tool_calls": 39,
+            "result": "Native model saved, closed and reopened on the first submission.",
+            "metrics_sha256": "2a5e6671fd04672a763c68d3914d011ba6334d8be7762716a4a41c1c1696de13",
+            "prompt_sha256": "c0f24495c8f7daa69901ad97b73aa4179abf15b6b3c7faf2964502eba3abb2d6",
+            "submitted_script_sha256": "c03b08ed544d3e020f619ff83f8e58bb9bfdd564e471c6eb37e7c0aaf2a37eaf"
+          }
+        ],
+        "native_receipt_sha256": "4cbf7e9024f484845751c754385e12fb0048301ce5cf2cd1d44fcfe728835f5a",
+        "reopened_dwg": {
+          "native_sheets": 7,
+          "expected": 38,
+          "matched": 38,
+          "missing": 0,
+          "duplicate": 0,
+          "numerical_issues": 0,
+          "readback_sha256": "f2fd012bf0b62f0763c1d3afdc32dd46d378f652200d9c56810111dc1601b40e"
+        },
+        "independent_rvt_geometry_sha256": "46a318c35145b56a72aaa1a8da7086f190c38754f6b4e35c934ed6e68796cf12",
+        "independent_sheets_sha256": "52b50ba1f7e06db2f642d6eb861f4efe6e16e56aed144d74545101c5256faf0a",
+        "setting_out_native_dimension_objects": {
+          "HV-02": 2,
+          "HV-03": 2
+        },
+        "plot_review": "Seven plots checked. Both enlarged plans show setting-out dimensions. The independently authored title blocks retain sample project and consultant placeholders.",
+        "network": {
+          "original_elements_unchanged": 44,
+          "added_native_elements": 22,
+          "reciprocal_new_physical_connections": 20,
+          "vav_discharge_l_s": {
+            "VAV-010": 100.0,
+            "VAV-011": 110.0
+          },
+          "terminal_l_s": {
+            "SA-010-1": 45.0,
+            "SA-010-2": 55.0,
+            "SA-011-1": 50.0,
+            "SA-011-2": 60.0
+          },
+          "reopened_inventory_sha256": "3093a6187d0ccc3586f64884160bb859df00eac88eb8349337ea1d8d1d8e3b85"
+        }
+      },
+      "stock": {
+        "submissions": [
+          {
+            "phase": "office",
+            "seconds": 614.01,
+            "tool_calls": 21,
+            "result": "VAV outlet selection raised StopIteration in the native host.",
+            "metrics_sha256": "13b77dc643aad015c202443e7eb00fcd1d0296842938fd2073bedae629c3ed51",
+            "prompt_sha256": "3faeb163f57d215754a46107c00fc47fd86d2104248c35b1cb312ea28f003fb7",
+            "submitted_script_sha256": "7f22d71ec9cc068af05e57b1b8a73ffef225601f24294232bd56e572956fe348"
+          },
+          {
+            "phase": "office",
+            "seconds": 319.22,
+            "tool_calls": 25,
+            "result": "The Revit API rejected the vertical bar in the submitted text style name.",
+            "metrics_sha256": "2ada41ac1752adb9b9d940bb555b624cfacb74a55441ea74e412d662c8d2f0f9",
+            "prompt_sha256": "88d7e7dbd3c699f642c1fba7a8e7be78eede9f8d33b0f83389b62325e9b7a447",
+            "submitted_script_sha256": "fa5723a2ca9beecb67d867681e4d86dfeb0c08322bb810c850db5cf8af516f0c"
+          }
+        ],
+        "native_receipt_sha256": [
+          "84a4e3c21c9f11391299735bd2e897af509cff35caf07ce12f423d69af2a5402",
+          "4636516aced76db43ef4b70d940825d5c3f0eec24af850588582bcbd94f2f549"
+        ],
+        "accepted_rvt": 0,
+        "accepted_dwg": 0
+      }
+    },
+    "snowdon_native_documentation": {
+      "identical_inputs_sha256": {
+        "brief.json": "75168508a73a3af96e61b3da91538e1ff6eb643ac14b84ce01ea065faf68a53d",
+        "floor.json": "50d3146a20ac4024502505ceab35386ff970dad0779c88bcbf09a3f05e5b33b7",
+        "geometry.json": "9c26a885ed8f296e6d909728c48953ebb80e08d44b0995ebedbd88cb7cc64a13"
+      },
+      "bsa": {
+        "submissions": [
+          {
+            "phase": "model",
+            "seconds": 581.53,
+            "tool_calls": 32,
+            "result": "The native .NET ElementId integer could not be serialized.",
+            "metrics_sha256": "c65e7f2ea850cc5438e47b45204bf0e075544dd01efcb05a6966460930f365c1",
+            "prompt_sha256": "d9cc0451d9f25ad1ce8ce386680efc2dd9adb08bf674d69bd43db5f6bb4d5a5b",
+            "submitted_script_sha256": "05cd68789af6879b71ee737ea258df3363189214d4febf2af855977d896ad5f1"
+          },
+          {
+            "phase": "model",
+            "seconds": 285.62,
+            "tool_calls": 23,
+            "result": "Native model saved, closed and reopened after one feedback turn.",
+            "metrics_sha256": "f60a9cf622e7ddefa428ef807fb46899ce509b8813220bf6abdc4becb7fafc5d",
+            "prompt_sha256": "da9afa7c5951a0d16de0b16c850224091555d509fb8422213c7bca8d4c6d3002",
+            "submitted_script_sha256": "4497a49c27ac31cb15882f02d12768108a8c05a700110ef9977ca9d6d4abc994"
+          }
+        ],
+        "native_receipt_sha256": [
+          "b1f8540f2344449d823337634c6c9bcb6c6e9cf8a935342ad4330059edec4656",
+          "06af9cb7bfa28feecdb223326264f81d4baeedd397d124e18960d2a697627433"
+        ],
+        "unchanged_native_census_sha256": "869a37e47ec70348de52733af02b842ee08be7160f80dc3c23e0308d15274e2f",
+        "reopened_dwg": {
+          "native_sheets": 6,
+          "expected": 244,
+          "matched": 244,
+          "missing": 0,
+          "duplicate": 0,
+          "numerical_issues": 0,
+          "readback_sha256": "3a4479576c19f4852e6426f5cb16b6210e40e2b91c3514683c7d661de99e2f1e"
+        }
+      },
+      "stock": {
+        "submissions": [
+          {
+            "phase": "model",
+            "seconds": 702.86,
+            "tool_calls": 38,
+            "result": "The native .NET ElementId integer could not be serialized.",
+            "metrics_sha256": "c58acdf5104ad1127ec55f7104195306bf8efe03424960fe8d98e8dd73bb7d58",
+            "prompt_sha256": "a4b6384b4ee16945c09cca61af08d644879dca4939ca3300abc8e50813dbc6a8",
+            "submitted_script_sha256": "6c688f9269f9ed87ac98bb19132bac8099c6255ca7c9155c83f5f881bf9b2b87"
+          },
+          {
+            "phase": "model",
+            "seconds": 293.73,
+            "tool_calls": 30,
+            "result": "Native model saved, closed and reopened after one feedback turn.",
+            "metrics_sha256": "b88b34c8b013ac18a37eb43d023d2d38d01a482ddd8e451ebb2e6602a0191d68",
+            "prompt_sha256": "e886ad1a0fdb54bad99be09ad8849cb1a4d51d28342499def3acaa49591468e0",
+            "submitted_script_sha256": "3c24ecce55bf3f6179996a1026e8686e5cb77e525f8d0505cbafe7bf36e5a15c"
+          }
+        ],
+        "native_receipt_sha256": [
+          "388dedf9e73539f01fe1d1f76a6899480965a8ac4e807a76cd787736a6d43fec",
+          "367e54f82fa08f07aa68f9a81d02e448d2aa9393e9da1b49395b20bdb12da51c"
+        ],
+        "unchanged_native_census_sha256": "e79ba74afcddd41c24b469a6dc3ed549ba76e015711b32adaf10b22329de544a",
+        "reopened_dwg": {
+          "native_sheets": 8,
+          "expected": 244,
+          "matched": 244,
+          "missing": 0,
+          "duplicate": 0,
+          "numerical_issues": 0,
+          "readback_sha256": "f5789185c2087362bc6a776165b3ccfc4ebf6a42b92c2a770615a53e17abc82b"
+        }
+      },
+      "plot_review": "Both corrected submissions printed all 244 members. The BSA trial viewport outline reaches into the title strip. On the stock trial several schedules start very near the left frame."
+    },
+    "snowdon_schedule": {
+      "bsa": {
+        "submissions": [
+          {
+            "phase": "drawing",
+            "seconds": 275.88,
+            "tool_calls": 20,
+            "result": "Native AutoCAD reopened the first submission.",
+            "metrics_sha256": "f4834f62a55148738df73d29735865aea5f341bc4540520f4df0367709a55978",
+            "prompt_sha256": "779304ec90aece94ec5806223313bb1eb5e188576b345dce441080af17bd2e02"
+          }
+        ],
+        "grade": {
+          "received_from": "AutoCAD reopened DWG",
+          "pages": [
+            {
+              "sheet": "M-S01",
+              "members": 48,
+              "errors": 0,
+              "sha256": "abd70e48ac55d62af8d584dbd02bc913ecff9738939f895bc8540c554a5991e9"
+            },
+            {
+              "sheet": "M-S02",
+              "members": 48,
+              "errors": 0,
+              "sha256": "dbb80a2e08cfa074d8843ae3809841d8e29ec0f6d994ea0eb6fbf27b1fb82058"
+            },
+            {
+              "sheet": "M-S03",
+              "members": 48,
+              "errors": 0,
+              "sha256": "604c92d56244fdcd956295e8faabc281e450e827e418d67d3e4e7318b86faafd"
+            },
+            {
+              "sheet": "M-S04",
+              "members": 49,
+              "errors": 0,
+              "sha256": "b28ad53307d3a199b5a211de30beeb30c93d7a5da3178bc66442bf7f5ec52700"
+            },
+            {
+              "sheet": "M-S05",
+              "members": 51,
+              "errors": 0,
+              "sha256": "075d4dbd031552730f0ae298d813f859c282b2a3ef78a55eb3f8d742aca45f65"
+            }
+          ],
+          "expected": 244,
+          "unique_members": 244,
+          "missing": [],
+          "repeated": [],
+          "cell_errors": [],
+          "passed": true
+        },
+        "operator_sha256": "d38d5802df4c41e4b6584140235d12a67438b10224ec58e1425af4dbb09344a9"
+      },
+      "stock": {
+        "submissions": [
+          {
+            "phase": "drawing",
+            "seconds": 382.5,
+            "tool_calls": 18,
+            "result": "DXF numerical values passed, native import failed.",
+            "metrics_sha256": "fd29d95874535750464a1db989c887ef45ce9bed50bf1498925a7c44d67f93df",
+            "prompt_sha256": "60925aabfb1b65167b69f51665a80a48546c42db7443c86b2be3e9fc98dbfcd0"
+          },
+          {
+            "phase": "drawing",
+            "seconds": 274.69,
+            "tool_calls": 33,
+            "result": "Native AutoCAD reopened the revised submission.",
+            "metrics_sha256": "fa199bc62d27627ef7a17aae4d09ebeb319f4110877798c5c4accc896a7c424a",
+            "prompt_sha256": "8c721e9b7fffd7ba5658f364de88273eaf5c826a2e1e0956c5ca2c876dd43d70"
+          }
+        ],
+        "grade": {
+          "received_from": "AutoCAD reopened DWG",
+          "pages": [
+            {
+              "sheet": "M-L2-601",
+              "members": 65,
+              "errors": 0,
+              "sha256": "05962f5a6e42dd9c7c026cf5a249bc25b6c23ecb321ef1d74b00682dce40bb8a"
+            },
+            {
+              "sheet": "M-L2-602",
+              "members": 64,
+              "errors": 0,
+              "sha256": "50569d1100eda850e70a25e0fc2209ae11079dd670965e24031316ae8cce3170"
+            },
+            {
+              "sheet": "M-L2-603",
+              "members": 64,
+              "errors": 0,
+              "sha256": "80192b3c6518a72f9cc8047b7653909f70c768c6ff6de6994f717bead687717e"
+            },
+            {
+              "sheet": "M-L2-604",
+              "members": 51,
+              "errors": 0,
+              "sha256": "00c19a34bc19dcc0689ee72ab1e868f34a8433fa9359115bf2c3f2126fabeaad"
+            }
+          ],
+          "expected": 244,
+          "unique_members": 244,
+          "missing": [],
+          "repeated": [],
+          "cell_errors": [],
+          "passed": true
+        },
+        "operator_sha256": "90265bd05e1327089fbb0dc05076b3bc65b4ad04997e3c506970dc1869d4d90a"
+      }
+    }
+  },
+  "source_ownership": {
+    "distinct_origins": 90,
+    "boundaries": {
+      "bsa_implementation": 2,
+      "data_or_standard": 6,
+      "dev_only": 1,
+      "external_producer": 3,
+      "external_runtime": 35,
+      "research_or_trial": 30,
+      "source_and_runtime": 3,
+      "vendored_source": 10
+    },
+    "rechecked_previous_boundaries": {
+      "external_runtime": 36,
+      "research_or_trial": 31
+    },
+    "ledger": "src/bsa/_platform/drawing-source-review.json"
+  },
+  "targeted_regression": {
+    "passed": 60,
+    "skipped": 0,
+    "subtests_passed": 260,
+    "cadquery_test_runtime": "Installed by the clean Windows HVAC profile."
+  }
+}
