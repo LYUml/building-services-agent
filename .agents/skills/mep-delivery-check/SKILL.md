@@ -1,9 +1,18 @@
 ---
 name: mep-delivery-check
-description: Audit building services models, drawings, calculations, CFD evidence and reports before delivery, including missing, incorrect or displaced connections after layout changes.
+description: Audit building services models, drawings, calculations, CFD evidence and reports before delivery. Check room and terminal duties, physical supply paths, service clearance, native critical pressure loss and changed connections.
 ---
 
 # mep-delivery-check
+
+For a supply-air design review, start with the source room schedule, ordered terminal
+marks, named supply and discharge ports, and project service dimensions. Use
+`bsa_capture_air_design` on the saved mechanical model and link, then
+`bsa_review_air_design` on one or more independent captures. Read each terminal
+duty and reciprocal path even when the room total agrees. Review the physical
+break point, ceiling top, clearance basis and native critical sections. The
+[air design review reference](references/air-design.md) covers inputs, evidence,
+comparison boundaries and CLI replay.
 
 For supply-air plan labels, use `bsa_verify_duct_flow_labels` when a reopened
 DXF, an independently sourced airflow tree and the drawing layers are available.

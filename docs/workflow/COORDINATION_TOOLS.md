@@ -115,3 +115,11 @@ bsa coordination revit-terminal verify placement.json duct-route.json working.rv
 ```
 
 `connect` records the created element IDs and uses idempotency keys for resumable native transactions. It checks the active document before each write and verifies both directions of the physical connector relationship and the free end. Save with Revit's native Save or Save As. To check persistence, close the saved model and reopen the issued RVT or a byte-identical read-only copy, then use `verify` against that active model. The sample trial used Revit's normal Save As and Open and retained the host's `safe_write` bridge profile. Host journal and live captures stay in local runs. The sample's five unloaded links, synthetic floor rectangle, short open stub and outstanding full-system coordination are explicit. Hosted family placement, automatically routing multiple terminals to a VAV, fabrication and statutory approval require additional project evidence.
+
+## Native supply-air design review
+
+Use `bsa_capture_air_design` and `bsa_review_air_design` for named room and
+terminal duties, physical paths, vertical service space and comparisons of
+length, fittings and model-calculated pressure. The [project contract and
+replay commands](../../.agents/skills/mep-delivery-check/references/air-design.md)
+describe the scope and the decisions returned for missing evidence.

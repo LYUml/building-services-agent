@@ -100,7 +100,8 @@ class PhysicalNetwork:
         element = self.owners[key[0]]
         port = self.ports[key]
         return dict(element=element["id"], uid=element["uid"], mark=element.get("mark"), port=key[1],
-                    xyz_mm=port["xyz_mm"], flow_l_s=port["flow_l_s"], size_mm=port["size_mm"])
+                    xyz_mm=port["xyz_mm"], flow_l_s=port["flow_l_s"], size_mm=port["size_mm"],
+                    shape=port.get("shape"), axis=port.get("axis"))
 
     def downstream(self, supply):
         start = self.interface(supply)
@@ -141,11 +142,12 @@ class PhysicalNetwork:
 
     def component_metrics(self, reached):
         owners = {k[0] for k in reached}
-        ducts = [self.owners[k] for k in sorted(owners) if self.owners[k]["category"] in DUCTS]
+        interiors = {owner for owner,port in reached if port == -1}
+        ducts = [self.owners[k] for k in sorted(interiors) if self.owners[k]["category"] in DUCTS]
         missing = [e["id"] for e in ducts if not finite(e.get("native_length_mm")) or e["native_length_mm"] <= 0]
         untyped = [k for k in sorted(owners) if self.owners[k]["category"] == "OST_DuctFitting"
                    and not self.owners[k].get("part_type")]
         return dict(duct_ids=[e["id"] for e in ducts], missing_native_lengths=missing,
                     installed_duct_length_m=None if missing else sum(e["native_length_mm"] for e in ducts)/1000,
-                    elbow_count=None if untyped else sum(self.owners[k].get("part_type") == "Elbow" for k in owners),
+                    elbow_count=None if untyped else sum(self.owners[k].get("part_type") == "Elbow" for k in interiors),
                     untyped_fittings=untyped)

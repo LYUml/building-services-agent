@@ -25,6 +25,7 @@ def connected(nodes, first, barrier):
 
 def compare(before, after, work):
     from shapely.geometry import Point, Polygon, box
+    from .air_design_review import duty_findings
     require(before["link_sha256"] == after["link_sha256"], "Architectural link changed")
     require(after["action"]=="inspect" and after.get("model_modified") is False,
             "Read the saved, unmodified working model through the native inspect operation")
@@ -35,7 +36,10 @@ def compare(before, after, work):
         require(fresh and fresh["uid"]==original["uid"], "Original element disappeared")
         for name in ("type_id","category","mark","xyz_mm","path_mm","host_face","flow_l_s"):
             require(original.get(name)==fresh.get(name), f"Original element {key} changed its {name}")
-        require(sorted(original["ports"],key=lambda p:p["id"])==sorted(fresh["ports"],key=lambda p:p["id"]),
+        old_ports = {p["id"]:p for p in original["ports"]}
+        new_ports = {p["id"]:p for p in fresh["ports"]}
+        require(old_ports.keys()==new_ports.keys() and all(
+                all(new_ports[k].get(field)==value for field,value in p.items()) for k,p in old_ports.items()),
                 f"Original physical connections or port measurements changed on {key}")
     for name in ("rooms","ceilings"):
         require(before["architecture"][name]==after["architecture"][name],f"Original architectural {name} changed")
@@ -78,10 +82,22 @@ def compare(before, after, work):
             lo,hi=e["bounds_mm"]
             require(poly.buffer(0.5).covers(box(*lo[:2],*hi[:2])),f"Device footprint extends beyond room {number}")
         q=[e["flow_l_s"] for e in terms]
-        require(all(abs(a-b)<=0.5 for a,b in zip(sorted(q),sorted(duties))),"Terminal flow differs from the duty schedule")
         outlets=[p for p in vav["ports"] if p["direction"]=="Out"]
-        require(len(outlets)==1 and len(outlets[0]["peers"])==1 and abs(outlets[0]["flow_l_s"]-sum(q))<=0.5,
-                "VAV discharge must carry its terminal sum")
+        require(len(outlets)==1 and len(outlets[0]["peers"])==1,"Expected one connected VAV discharge")
+        measured = {e["mark"]:e["flow_l_s"] for e in terms}
+        marks = work.get("terminal_marks",{}).get(number)
+        issued_marks = [f"SA-{number}-{i+1}" for i in range(len(duties))]
+        if marks is None and set(issued_marks)==set(measured):
+            marks = issued_marks
+        if marks is None:
+            # Historical briefs with anonymous duties only support a distribution check.
+            marks = sorted(measured,key=measured.get)
+            expected = dict(zip(marks,sorted(duties)))
+        else:
+            require(len(marks)==len(duties) and set(marks)==set(measured),"Incorrect terminal marks for room "+number)
+            expected = dict(zip(marks,duties))
+        for check in duty_findings(expected,measured,outlets[0]["flow_l_s"],0.5):
+            require(check["status"]=="pass", f"Room {number} {check['check']} differs for {check['components']}")
         for param in vav.get("flow_parameters",[]):
             if param["name"]=="SupplyAirFlow":
                 require(abs(param["value"]*28.316846592-sum(q))<=0.5,"Native supply airflow differs from discharge")
@@ -138,6 +154,14 @@ def compare(before, after, work):
 def check(inventory, reopened, brief, model):
     saved=read(reopened)
     model=Path(model).resolve()
-    require(Path(saved["document"]).resolve()==model and digest(model)==saved["model_sha256"],
+    if saved.get("schema")=="bsa.air-design-observation/1":
+        from .air_design_review import read_case
+        folder=Path(reopened).resolve().parent
+        observation,receipt=read_case(folder)
+        require(saved==observation,"Expected the native design observation in its case directory")
+        saved_path=folder/receipt["model"]
+    else:
+        saved_path=Path(saved["document"])
+    require(saved_path.resolve()==model and digest(model)==saved["model_sha256"],
             "Readback does not match the selected saved RVT")
     return compare(read(inventory),saved,read(brief))

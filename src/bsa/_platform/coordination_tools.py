@@ -10,6 +10,8 @@ from . import workspace
 
 def catalogue():
     rows = [
+        ('reopened supply-air design review','bsa coordination review-air-design','bsa_review_air_design','project duty and access brief and native case directories','per-terminal duty, physical paths, placement, route and pressure comparison'),
+        ('native design review observation','bsa coordination capture-air-design','bsa_capture_air_design','saved mechanical RVT and architectural link','private reopened physical port, room, ceiling-top and native length observations'),
         ('whole public sales floor and new VAV branches','bsa coordination issue-office','bsa_issue_public_vav_floor','source sales model and architectural link, or the pinned public archive','native VAV branches, storey plan, room areas, schedules and reopened drawings'),
         ('model-bound editable storey issue','bsa coordination issue-storey','bsa_issue_revit_storey','mechanical RVT, local links and checked storey member selection','reopened native plans, schedules and titled DWGs'),
         ('lighting report to editable results sheet','bsa coordination lighting-sheet','bsa_draw_lighting_results','saved DIALux report, two physical pages and room/scene header','editable room dimensions, named surfaces, illuminance, uniformity and power density'),
@@ -77,6 +79,12 @@ def rooms(request, out, *, upstream=None, deps=None, disabled=()):
 def configure(sub):
     group = sub.add_parser('coordination',help='Discover and run engineering drawing, room and fitting tools')
     commands = group.add_subparsers(dest='operation',required=True)
+    review=commands.add_parser('review-air-design',help='Evaluate saved HVAC layouts against a source-bound work order')
+    review.add_argument('brief',type=Path)
+    review.add_argument('cases',nargs='+',type=Path)
+    capture=commands.add_parser('capture-air-design',help='Independently reopen a private copy of a mechanical RVT for review')
+    for name in ('model','link'):capture.add_argument(name,type=Path)
+    for name in ('out','revit','runner'):capture.add_argument('--'+name,type=Path,required=True)
     commands.add_parser('list',help='List task, CLI, MCP tool and file exchange for each operation')
     commands.add_parser('providers',help='List the registered engineering providers with their capabilities and payload contracts')
     commands.add_parser('upstreams',help='List upstreams, source maintenance boundaries, BSA entries and evidence')
@@ -154,6 +162,12 @@ def configure(sub):
 def dispatch(args):
     if args.operation=='list':
         result=catalogue()
+    elif args.operation=='review-air-design':
+        from .air_design_review import run
+        result=run(args.brief,args.cases)
+    elif args.operation=='capture-air-design':
+        from .air_design_capture import run
+        result=run(args.model,args.link,args.out,revit=args.revit,runner=args.runner)
     elif args.operation=='prepare-storey-views':
         from .storey_issue import prepare_views
         result=prepare_views(args.geometry,args.inventory,args.out)
@@ -212,4 +226,6 @@ def dispatch(args):
             raise ValueError('Use --autocad on fitting creation')
         result=process(args.source,args.out,args.cadquery_python,action=args.action,autocad=args.autocad)
     print(json.dumps(result,indent=2))
+    if args.operation=='review-air-design':
+        return 0 if result['status']=='pass' else 2
     return 2 if args.operation in ('rooms','module') and result['execution']['status']!='completed' else 0

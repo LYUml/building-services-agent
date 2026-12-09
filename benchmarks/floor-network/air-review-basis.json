@@ -1,0 +1,10 @@
+{
+  "vertical_service": {
+    "kind": "vertical_below_housing_mm",
+    "minimum_mm": 76.2,
+    "basis": "Benchmark coordination target adopted for the generic parallel fan-powered family. Evaluate the vertical part of bottom-panel removal only. The product identity, lateral panel removal, ceiling access opening, other trades and electrical working space require separate evidence.",
+    "locator": "Titus FB-IOM-1.0, 12-11-23, physical page 1, Duct Connections, bottom access; 3 in multiplied by 25.4 mm/in.",
+    "source_url": "https://www.titus-hvac.com/file/11695/fb-iom%2012-11-23.pdf",
+    "document_sha256": "065f77e634aadc273c34b469630aa67b89dfdf4a6e7c53fa140059f85f3fe8d2"
+  }
+}

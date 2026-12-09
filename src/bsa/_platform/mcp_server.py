@@ -59,6 +59,18 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
     read=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False)
     write=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False)
 
+    @server.tool(annotations=read)
+    def bsa_review_air_design(brief:str,cases:list[str])->dict[str,Any]:
+        """Review every named room and terminal, physical supply paths and sourced service space. Compare feasible native cases under common boundaries. Inspect each engineering status."""
+        return invoke('bsa.air_design_review.run',local(brief),[local(case) for case in cases])
+
+    @server.tool(annotations=write)
+    def bsa_capture_air_design(model:str,link:str,out:str)->dict[str,Any]:
+        """Copy the selected standalone RVT and link into a fresh case, reopen with the private Revit host and read physical ports, rooms and clearance geometry."""
+        if not (revit and pyrevit_runner):
+            raise ValueError("Configure Revit and its private runner to capture a design observation")
+        return invoke('bsa.air_design_capture.run',local(model),local(link),local(out),revit=revit,runner=pyrevit_runner)
+
     @server.tool(annotations=write)
     def bsa_read_revit_storey(model:str,pid:int,level:str,out:str,architecture:str|None=None)->dict[str,Any]:
         """Read rooms, spaces, HVAC sections and connector peers for a level in the active Revit model through native MCP. Return a local inventory and its counts and hash. Saved-file reopening is a separate check."""

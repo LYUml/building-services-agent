@@ -69,3 +69,11 @@ class PhysicalPaths(unittest.TestCase):
         self.rows[0]["ports"][1]["system_type"] = "ReturnAir"
         (check, _), _ = self.trace()
         self.assertNotEqual(check["status"], "pass")
+
+    def test_elbow_count_uses_native_part_type_and_excludes_upstream_owner(self):
+        self.rows[1].update(category="OST_DuctFitting",part_type="Elbow")
+        net = PhysicalNetwork(self.rows,[self.binding])
+        _, paths = net.downstream(self.supply)
+        measured = net.component_metrics(paths)
+        self.assertEqual(measured["elbow_count"],1)
+        self.assertEqual(measured["duct_ids"],[])

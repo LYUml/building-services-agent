@@ -1,0 +1,69 @@
+{
+  "schema": "bsa.air-design-brief/1",
+  "scope": "Sales Office rooms 010 and 011. The named primary inlet is the supply handoff. Trace the reviewed family passage to its discharge and the physical network through each terminal neck. Compare modelled duct lengths, native elbow fittings and the adopted vertical service envelope. Central plant, secondary induction and full maintenance access are outside this benchmark.",
+  "duty_source": {
+    "file": "brief.json",
+    "sha256": "fc9cbe2d1a60f786341061892bfeed5c42f3abb8f5d6959cd443a957ebd97da6",
+    "pointer": "/room_duties_l_s"
+  },
+  "service_requirement": {
+    "file": "air-review-basis.json",
+    "sha256": "9472d63ed92293d2a85c2ad22eb1b38d470da1d0ba3bfd3ffc63a1ea8efd1976",
+    "pointer": "/vertical_service"
+  },
+  "flow_tolerance_l_s": 0.5,
+  "complete_supply_coverage": true,
+  "require_pressure": true,
+  "rooms": {
+    "010": {
+      "terminals": [
+        "SA-010-1",
+        "SA-010-2"
+      ],
+      "equipment": [
+        "VAV-010"
+      ],
+      "supply": {
+        "mark": "VAV-010",
+        "port": 0,
+        "toward": "equipment"
+      },
+      "discharge": {
+        "mark": "VAV-010",
+        "port": 1
+      },
+      "passages": [
+        {
+          "mark": "VAV-010",
+          "inlet": 0,
+          "outlet": 1
+        }
+      ]
+    },
+    "011": {
+      "terminals": [
+        "SA-011-1",
+        "SA-011-2"
+      ],
+      "equipment": [
+        "VAV-011"
+      ],
+      "supply": {
+        "mark": "VAV-011",
+        "port": 0,
+        "toward": "equipment"
+      },
+      "discharge": {
+        "mark": "VAV-011",
+        "port": 1
+      },
+      "passages": [
+        {
+          "mark": "VAV-011",
+          "inlet": 0,
+          "outlet": 1
+        }
+      ]
+    }
+  }
+}

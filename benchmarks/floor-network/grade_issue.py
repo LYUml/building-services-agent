@@ -125,8 +125,20 @@ if __name__=="__main__":
         parser.add_argument(name,type=Path)
     parser.add_argument("--route-layers",nargs="+",required=True)
     parser.add_argument("--room-layers",nargs="+",required=True)
+    parser.add_argument("--design-brief",type=Path,help="Also grade the issue against the source-bound air design requirements")
+    parser.add_argument("--native-case",type=Path,help="Independent private reopen capture of this same issued RVT")
     args=parser.parse_args()
+    if bool(args.design_brief) != bool(args.native_case):
+        parser.error("Supply both --design-brief and --native-case")
     verify_export(args.dwg,args.export)
     inputs=[json.loads(p.read_text(encoding="utf-8")) for p in (args.before,args.reopened,args.brief)]
     result=grade(*inputs,args.model,args.dwg,args.export,args.route_layers,args.room_layers)
+    if args.design_brief:
+        from bsa.air_design_review import run
+        audit=run(args.design_brief,[args.native_case])
+        require(audit["cases"][0]["model_sha256"]==result["model_sha256"],
+                "Design evidence must describe the model used in the drawing comparison")
+        result["design_review"]=audit
     print(json.dumps(result,indent=2))
+    if args.design_brief and result["design_review"]["status"]!="pass":
+        raise SystemExit(2)
