@@ -1,9 +1,9 @@
 # Install the prerelease
 
-On Windows x64, download `building-services-agent-0.1.0b3-source.zip` from the
+On Windows x64, download the named `building-services-agent-…-source.zip` asset from the selected
 [release assets](https://github.com/LYUml/building-services-agent/releases). Extract
 it into a writable folder and double-click **Setup.cmd**. Keep that folder in place.
-The first run needs internet access for Python packages and the public Autodesk
+The first run needs internet access for the pinned drawing engines, Python packages and the public Autodesk
 sample. Setup reuses a compatible Python 3.12 or downloads and verifies a private
 copy under `%LOCALAPPDATA%\BSA\runtimes`. The archive includes the room engine
 and immutable reference library. You can install it on a PC without Git.

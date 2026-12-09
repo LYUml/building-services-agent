@@ -70,8 +70,8 @@ Run the Windows HVAC Setup profile to install the pinned CadQuery worker, IFC li
 
 
 ```powershell
-bsa coordination fitting run benchmarks/fitting-detail/source.json --out runs/fitting-issue --cadquery-python C:/envs/cadquery/Scripts/python.exe
-bsa coordination fitting verify benchmarks/fitting-detail/source.json --out runs/fitting-issue --cadquery-python C:/envs/cadquery/Scripts/python.exe
+bsa coordination fitting run benchmarks/fitting-detail/source.json --out runs/fitting-issue
+bsa coordination fitting verify benchmarks/fitting-detail/source.json --out runs/fitting-issue
 bsa coordination rooms examples/moosas-transform/l-shaped-room.request.json --out runs/room-issue
 bsa coordination module examples/modular/water-graph.json --provider wntr.epanet-steady --out runs/water-issue
 bsa ifc-openings sections source.ifc requests.csv --out issued-openings --tolerance-mm 0.5
