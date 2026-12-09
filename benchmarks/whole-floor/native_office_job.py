@@ -9,7 +9,7 @@ def examine_office():
     publish(os.path.join(root,"inventory.json"),before)
     link=next(l for l in DB.FilteredElementCollector(doc).OfClass(DB.RevitLinkInstance)
               if l.GetLinkDocument() and same(l.GetLinkDocument().PathName,JOB["link"]))
-    author_submission(doc,link,before,JOB["benchmark_root"])
+    author_submission(doc,link,read_json(os.path.join(JOB["benchmark_root"],"floor.json")),JOB["benchmark_root"])
     if doc.IsModifiable or __revit__.ActiveUIDocument or not same(doc.PathName,JOB["model"]):
         raise ValueError("The submitted transaction did not return control of the working model")
     doc.Save()
@@ -20,6 +20,9 @@ def examine_office():
     sheets=inspect_documents(reopened,originals)
     publish(os.path.join(root,"reopened.json"),result)
     publish(os.path.join(root,"sheets.json"),sheets)
+    palette=read_json(os.path.join(JOB["benchmark_root"],"family-map.json"))
+    members={e["id"]:e["uid"] for e in result["elements"]}
+    publish(os.path.join(root,"geometry.json"),read_storey(reopened,"Sales floor",JOB["link"],members,palette["level_id"]))
     export_sheets(reopened,sheets,JOB["plots"])
     if reopened.IsModified or not reopened.Close(False):raise ValueError("The submitted model did not reopen cleanly")
     return dict(application=app.VersionBuild,saved_closed_reopened=True,sheets=len(sheets))

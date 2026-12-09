@@ -18,6 +18,11 @@ private, pinned pyRevit runner. With an activated Revit 2027 and AutoCAD Core Co
 Setup downloads the verified public Sales Office model and issues the complete floor in
 dedicated background documents. It records the output paths in `.bsa/setup-result.json`.
 
+The standard Windows profile uses the vendor installer for the signed live Revit MCP bridge.
+When both application-data roots are redirected, Setup extracts the same signed 2027 release into
+that profile, verifies the vendor payload hashes and registers the add-in there. It reads the
+installer with a pinned console utility. [Installer reader source](https://github.com/jrathlev/InnoUnpacker-Windows-GUI/tree/aa211ee002394ce74dcffa2c35aac22454deaf06/innounp-2)
+
 Open the RVT identified by `floor_model` with its architectural link beside it. Its native
 whole-storey sheet shows the 16 linked rooms, the existing air distribution and the two new
 VAV branches. The storey schedule covers rigid ducts, flexible ducts and air terminals.

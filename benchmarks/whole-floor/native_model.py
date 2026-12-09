@@ -16,6 +16,7 @@ def execute(work, out, revit, runner, reviewed_sha):
     model,link,index=storey_issue.stage(work/"input",member_index,out)
     job=storey_issue.job_paths(out,model,link,index,"benchmark")
     job["benchmark_root"]=str(work)
+    job["benchmark_geometry"]=str(work/"geometry.json")
     src=Path(storey_issue.__file__).parent
     body=(src/"native_storey_reader.py").read_text(encoding="utf-8")
     body+="\ndef author_submission(doc, original, ROOT):\n"+indent(script.read_text(encoding="utf-8-sig"),"    ")

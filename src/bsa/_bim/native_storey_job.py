@@ -26,7 +26,8 @@ def inspect_documents(doc, original_sheet_ids):
     sheets = []
     for sheet in DB.FilteredElementCollector(doc).OfClass(DB.ViewSheet):
         if sheet.Id.Value in original_sheet_ids or sheet.IsPlaceholder:continue
-        record = dict(number=sheet.SheetNumber,name=sheet.Name,id=sheet.Id.Value,plans=[],schedules=[],titleblocks=[])
+        record = dict(number=sheet.SheetNumber,name=sheet.Name,id=sheet.Id.Value,plans=[],schedules=[],titleblocks=[],
+                      text=[n.Text for n in DB.FilteredElementCollector(doc,sheet.Id).OfClass(DB.TextNote) if n.OwnerViewId==sheet.Id])
         for block in DB.FilteredElementCollector(doc,sheet.Id).OfCategory(DB.BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType():
             record["titleblocks"].append(block.UniqueId)
         for vp_id in sheet.GetAllViewports():
@@ -34,7 +35,9 @@ def inspect_documents(doc, original_sheet_ids):
             view = doc.GetElement(viewport.ViewId)
             notes = [{"text":n.Text,"xy_mm":point_mm(n.Coord),"leaders_mm":[point_mm(leader.End) for leader in n.GetLeaders()]} for n in DB.FilteredElementCollector(doc,view.Id).OfClass(DB.TextNote)
                      if n.OwnerViewId==view.Id]
-            record["plans"].append(dict(name=view.Name,id=view.Id.Value,scale=view.Scale,
+            dims=[dict(id=d.Id.Value,value=d.ValueString) for d in DB.FilteredElementCollector(doc,view.Id).OfClass(DB.Dimension)
+                  if d.OwnerViewId==view.Id]
+            record["plans"].append(dict(name=view.Name,id=view.Id.Value,scale=view.Scale,dimensions=dims,
                 level=view.GenLevel.Name if isinstance(view,DB.ViewPlan) and view.GenLevel else None,notes=notes))
         for instance in DB.FilteredElementCollector(doc,sheet.Id).OfClass(DB.ScheduleSheetInstance):
             if instance.IsTitleblockRevisionSchedule:continue
@@ -90,7 +93,7 @@ def execute_document():
         work = read_json(JOB["work"])
         author_storey(doc,before,work)
     elif JOB["action"]=="benchmark":
-        author_submission(doc,before,JOB["benchmark_root"])
+        author_submission(doc,read_json(JOB["benchmark_geometry"]),JOB["benchmark_root"])
     else:
         raise ValueError("Unknown native operation")
     if __revit__.ActiveUIDocument or (doc.PathName and not same(doc.PathName,path)) or doc.IsModifiable:

@@ -1,13 +1,11 @@
 """Extract the pinned native external-command runtime into the private Setup directory."""
 import json
-import os
 from pathlib import Path
 import shutil
-import subprocess
 import tempfile
 import zipfile
 
-from setup_drawing_engines import check_files, checksum, download
+from setup_drawing_engines import check_files, checksum, download, verify_authenticode
 
 
 def install(root, owned):
@@ -32,7 +30,5 @@ def install(root, owned):
     if not check_files(target,pins):
         raise ValueError("The private Revit runner differs from the pinned release")
     runner=target/"pyRevitRunner.dll"
-    subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",
-                    "if ((Get-AuthenticodeSignature -LiteralPath $env:BSA_PACKAGE_TO_VERIFY).Status -ne 'Valid') { exit 1 }"],
-                   env={**os.environ,"BSA_PACKAGE_TO_VERIFY":str(runner)},check=True)
+    verify_authenticode(runner)
     return runner

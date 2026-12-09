@@ -15,6 +15,10 @@ def catalogue():
     early="docs/research/reuse-candidates-2026-11-09.json"
     freecad="docs/cad/OSE_FREECAD_TRIAL.md"
     fittings="docs/air/FITTING_UPSTREAM_SCREEN.md"
+    add("jrathlev/InnoUnpacker-Windows-GUI","dependency","Setup.cmd",
+        "Extract and verify the vendor's released Revit bridge inside redirected Windows application-data folders",
+        "docs/workflow/INSTALL.md",source_boundary="external_runtime",source_evidence="scripts/setup_redirected_revit.py",
+        decision="Use the pinned console archive reader only during isolated-profile installation. BSA maintains the file selection and signature checks.")
     add("pyrevitlabs/pyRevit","callable","bsa coordination issue-office",
         "Run a fixed native Revit API job in a dedicated licensed process and close/reopen the working copy",
         "docs/REUSE_SURVEY.md",source_boundary="external_runtime",source_evidence="locks/pyrevit-runner-windows.json",

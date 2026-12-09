@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,6 +20,17 @@ def checksum(path, algorithm="sha256"):
 def download(url, path):
     with urlopen(url, timeout=120) as response, path.open("xb") as stream:
         shutil.copyfileobj(response, stream)
+
+
+def verify_authenticode(path):
+    """Use the Windows PowerShell system module even when launched by a PowerShell 7 host."""
+    shell=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
+    env={k:v for k,v in os.environ.items() if k.upper()!="PSMODULEPATH"}
+    env["BSA_PACKAGE_TO_VERIFY"]=str(path)
+    check=("Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/"
+           "Microsoft.PowerShell.Security.psd1') -ErrorAction Stop\n"
+           "if ((Get-AuthenticodeSignature -LiteralPath $env:BSA_PACKAGE_TO_VERIFY).Status -ne 'Valid') { exit 1 }")
+    subprocess.run([shell,"-NoProfile","-NonInteractive","-Command",check],env=env,check=True)
 
 
 def check_files(runtime, pins):

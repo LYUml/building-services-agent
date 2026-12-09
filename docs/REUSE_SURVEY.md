@@ -30,6 +30,8 @@ paper-space AutoCAD reopening are available through the installed MCP tools.
 The extra pyRevit source origin supplies the signed job-local runner. BSA maintains the native
 reader, family placement, connectors, sheet authoring and drawing reconciliation. [Native results and per-sheet hashes](evidence/snowdon-l2-mcp-schedules.json) · [Floor work order](../benchmarks/whole-floor/brief.json)
 
+Setup uses a pinned Inno Setup archive reader in redirected Windows profiles to provision the verified vendor bridge. Standard profiles use the vendor installer. [Native bridge setup](workflow/INSTALL.md)
+
 BSA maintains the MOOSAS surface-to-room algorithm, space objects and XML/GEO readback
 in its Python package. The provider and native floor planner use this module by default.
 The upstream checkout is optional for independent comparison. NumPy, SciPy, Shapely and

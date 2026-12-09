@@ -475,3 +475,5 @@ The Windows native Revit batch jobs use the pyRevit 7.1 external command runner 
 Setup downloads the upstream distribution and verifies the archive, engine DLLs and Windows signature.
 BSA supplies the engineering commands. The package uses a job-local manifest for the selected Revit
 process. [Runtime hashes](locks/pyrevit-runner-windows.json) · [pyRevit source and licence](https://github.com/pyrevitlabs/pyRevit/tree/b3470c90dcd949658bd3bfb071b3ece44cd58004)
+
+Redirected Windows application-data profiles use the Inno Setup Unpacker 2.67 console tool to read the official signed Horizun installer. Setup downloads it temporarily and validates its archive and executable against the recorded SHA-256 values. [Upstream source and distribution](https://github.com/jrathlev/InnoUnpacker-Windows-GUI/tree/aa211ee002394ce74dcffa2c35aac22454deaf06/innounp-2) · [BSA installation and checksums](scripts/setup_redirected_revit.py)

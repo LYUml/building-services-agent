@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
-from setup_drawing_engines import checksum, download
+from setup_drawing_engines import checksum, download, verify_authenticode
 
 
 VERSION="4.0.1"
@@ -57,11 +57,13 @@ def install(owned):
         exe=Path(folder)/"horizun-setup.exe"
         download(URL,exe)
         if checksum(exe).hexdigest()!=SETUP_SHA:raise ValueError("Revit bridge installer SHA-256 mismatch")
-        subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",
-            "if ((Get-AuthenticodeSignature -LiteralPath $env:BSA_PACKAGE_TO_VERIFY).Status -ne 'Valid') { exit 1 }"],
-            env={**os.environ,"BSA_PACKAGE_TO_VERIFY":str(exe)},check=True)
-        subprocess.run([str(exe),"/VERYSILENT","/NORESTART","/NOCLOSEAPPLICATIONS","/NORESTARTAPPLICATIONS",
-                        "/HORIZUNCLIENT=None","/TASKS="],check=True)
+        verify_authenticode(exe)
+        from setup_redirected_revit import redirected_roaming, install_payload
+        if redirected_roaming():
+            install_payload(exe,Path(folder),COMMIT)
+        else:
+            subprocess.run([str(exe),"/VERYSILENT","/NORESTART","/NOCLOSEAPPLICATIONS","/NORESTARTAPPLICATIONS",
+                            "/HORIZUNCLIENT=None","/TASKS="],check=True)
     result=locate()
     if not result:raise RuntimeError("Revit MCP registration did not complete")
     return result
