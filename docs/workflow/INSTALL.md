@@ -15,21 +15,26 @@ and immutable reference library. You can install it on a PC without Git.
 
 The HVAC profile installs the room engine, drawing tools, MCP server, project skills and a
 private, pinned pyRevit runner. With an activated Revit 2027 and AutoCAD Core Console,
-Setup downloads the verified public Sales Office model and issues the complete floor in
-dedicated background documents. It records the output paths in `.bsa/setup-result.json`.
+Setup checks the installed Golden Nugget sample pair by SHA-256. When present, it issues the
+Hofgebäude ground floor with its eight rooms and primary-option ventilation system. On
+installations without that exact pair it downloads and issues the public Sales Office example.
+The dedicated sessions close after reopening the outputs. Find the paths in `.bsa/setup-result.json`.
 
 The standard Windows profile uses the vendor installer for the signed live Revit MCP bridge.
 When both application-data roots are redirected, Setup extracts the same signed 2027 release into
 that profile, verifies the vendor payload hashes and registers the add-in there. It reads the
 installer with a pinned console utility. [Installer reader source](https://github.com/jrathlev/InnoUnpacker-Windows-GUI/tree/aa211ee002394ce74dcffa2c35aac22454deaf06/innounp-2)
 
-Open the RVT identified by `floor_model` with its architectural link beside it. Its native
-whole-storey sheet shows the 16 linked rooms, the existing air distribution and the two new
-VAV branches. The storey schedule covers rigid ducts, flexible ducts and air terminals.
-The enlarged Sales 010 and 011 detail, `issue/sheet/Drawing.dwg`, carries the setting-out
-dimensions, equipment marks and the two primary supply interfaces. The `floor_plot`
-field points to the full-size AutoCAD paper-space plot. The delivery receipt records the
-native reopening, individual sheet hashes and measured drawing-border lengths.
+Open `floor_model` with its architectural link beside it. `floor_dwg` and `floor_plot`
+identify the editable plan and its full-size AutoCAD plot. `floor_evidence` lists each
+sheet, schedule, drawing hash and native readback. For the Golden Nugget floor, use
+`bsa_issue_air_floor` with the prior issue to apply the work order to the existing diffuser,
+connected ducts, plan note and schedule. [Revision commands](../../benchmarks/issued-revision/README.md)
+
+The Sales Office example issues all 16 rooms and two new VAV branches. The saved-model
+review checks the branch duty, physical ports, clearance and critical pressure before
+export. The enlarged Sales 010 and 011 detail carries the setting-out dimensions,
+equipment marks and primary supply interfaces.
 
 Use `--skip-floor` to install the tools only, `--profile cad` for the drawing profile, and
 `--revit` for an existing Revit 2027 executable outside its usual location.
