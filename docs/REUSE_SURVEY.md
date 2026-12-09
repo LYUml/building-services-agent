@@ -27,6 +27,11 @@ rooms, seven mechanical spaces and three measured room voids. On the public Sale
 BSA recognized all 16 rooms, retained the original 44 elements and issued two new VAVs and four
 ceiling terminals. The two new discharges carried 100 and 110 L/s. The native issue and the
 paper-space AutoCAD reopening are available through the installed MCP tools.
+Setup retains the signed pyRevit engine's upstream directory structure. Its 68 hashed files include
+the shared assemblies the loader resolves two directories above the engine. The native job requests
+exit after closing its own saved documents. The issuer waits for that process to finish before starting
+the next Revit stage. [Runtime lock](../locks/pyrevit-runner-windows.json)
+
 The extra pyRevit source origin supplies the signed job-local runner. BSA maintains the native
 reader, family placement, connectors, sheet authoring and drawing reconciliation. [Native results and per-sheet hashes](evidence/snowdon-l2-mcp-schedules.json) · [Floor work order](../benchmarks/whole-floor/brief.json)
 

@@ -246,6 +246,7 @@ def run(models,selection,out,*,revit,runner,autocad=None):
     inventory=out/"inventory.json"
     deadline=time.monotonic()+360
     while not inventory.exists():
+        revit_batch.check_engine_log(out/"host")
         if (out/"native.json").exists():revit_batch.wait(out/"native.json",proc,1)
         if proc.poll() is not None or time.monotonic()>=deadline:raise RuntimeError("Native inventory was not returned")
         time.sleep(.5)
@@ -260,13 +261,14 @@ def run(models,selection,out,*,revit,runner,autocad=None):
         (out/"planning-error.txt").write_text(str(exc),encoding="utf-8")
         raise
     native=revit_batch.wait(job["receipt"],proc,600)
+    exit_code=revit_batch.wait_for_exit(proc)
     if not native.get("saved_closed_reopened"):raise ValueError("Missing native save and reopen receipt")
     sheets=read(job["sheets"])
     result=compare(before,read(job["after"]),sheets,work)
     if autocad:
         from .storey_sheet_check import verify
         result["cad"]=verify(job["plots"],sheets,work,out/"cad",autocad)
-    result.update(model_sha256=file_hash(job["issued"]),application=native["application"],issued=job["issued"],
+    result.update(model_sha256=file_hash(job["issued"]),application=native["application"],issued=job["issued"],revit_exit_code=exit_code,
                   native_plot=str(out/"plots"/"Mechanical floor issue.pdf"))
     write(out/"storey-issue.json",result)
     return result

@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import time
 
-from . import floor_branches, floor_network_sheet, revit_floor, workspace
+from . import floor_branches, floor_network_sheet, revit_batch, revit_floor, workspace
 
 
 SOURCE = workspace.ROOT / "benchmarks" / "floor-network"
@@ -63,6 +63,7 @@ def prepare(target, archive=None):
 def wait_for(path, target, process, timeout):
     deadline = time.monotonic() + timeout
     while True:
+        revit_batch.check_engine_log(target/"host")
         native = target / "native.json"
         if native.is_file():
             status = json.loads(native.read_text(encoding="utf-8"))
@@ -80,7 +81,6 @@ def issue(target, *, revit, autocad, archive=None, runner=None, models=None):
     if not all(Path(host).is_file() for host in (revit, autocad)):
         raise ValueError("Existing Revit and AutoCAD Core Console installations required")
     if runner:
-        from . import revit_batch
         model, job, code = stage(target, archive, models)
         job["batch"] = True
         process = revit_batch.start(target/"host",revit,runner,job,code)
@@ -105,12 +105,15 @@ def issue(target, *, revit, autocad, archive=None, runner=None, models=None):
         (target / "planning-error.txt").write_text(str(exc), encoding="utf-8")
         raise
     wait_for(target / "native.json", target, process, 300)
+    if runner:
+        author_exit_code = revit_batch.wait_for_exit(process)
     result = floor_network_sheet.run(before, reopened, SOURCE / "brief.json", model, target / "issue", autocad=autocad)
     receipt=dict(model=str(model), drawing=str(target / "issue" / "sheet" / "Drawing.dwg"),
                 evidence=str(target / "issue" / "floor-sheet.json"),
                 physical_links=result["model"]["physical_links"])
     if runner:
         from . import storey_issue
+        receipt["revit_exit_code"] = author_exit_code
         link=model.parent/"Link Model 2024.rvt"
         selection=target/"authored-storey.json"
         storey_issue.office_selection(reopened,model,link,selection,planned["level_id"])

@@ -15,6 +15,26 @@ from bsa.drawing_upstreams import catalogue
 
 
 class StoreyTests(unittest.TestCase):
+    def test_runner_layout_matches_the_signed_loaders_search_path(self):
+        from bsa import revit_batch
+        root=Path(__file__).resolve().parents[1]
+        lock=json.loads((root/"locks/pyrevit-runner-windows.json").read_text())
+        runner=Path(lock["runner"])
+        self.assertEqual(lock["files"][runner.as_posix()],revit_batch.RUNNER_SHA256)
+        common=runner.parent.parent.parent
+        self.assertIn((common/"pyRevitLabs.PyRevit.dll").as_posix(),lock["files"])
+        self.assertIn((runner.parent/"pyRevitLabs.PyRevit.Runtime.2027.dll").as_posix(),lock["files"])
+        with tempfile.TemporaryDirectory() as tmp:
+            host=Path(tmp)
+            with patch.object(revit_batch,"file_hash",return_value=revit_batch.RUNNER_SHA256):
+                (host/"Revit.exe").touch()
+                with self.assertRaisesRegex(ValueError,"shared assemblies"):
+                    revit_batch.start(host/"job",host/"Revit.exe",host/runner,{}, "pass")
+            self.assertFalse((host/"job").exists())
+            (host/"native.log").write_text("System.IO.FileNotFoundException: Could not load file or assembly 'Example'.")
+            with self.assertRaisesRegex(RuntimeError,"Example"):
+                revit_batch.check_engine_log(host)
+
     def test_native_room_shaft_and_small_closet_survive_moosas_reload(self):
         from bsa import storey_rooms
         def room(key,loops,area):

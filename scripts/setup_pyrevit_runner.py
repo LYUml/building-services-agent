@@ -10,7 +10,10 @@ from setup_drawing_engines import check_files, checksum, download, verify_authen
 
 def install(root, owned):
     pins=json.loads((root/"locks/pyrevit-runner-windows.json").read_text(encoding="utf-8"))
-    target=owned/"pyrevit-runner"
+    # The signed loader searches two levels above its engine for shared assemblies.
+    parent=owned/"pyrevit-runner"
+    parent.mkdir(exist_ok=True)
+    target=parent/pins["version"]
     if not target.exists():
         with tempfile.TemporaryDirectory(dir=owned,prefix="revit-") as scratch:
             scratch=Path(scratch)
@@ -22,13 +25,15 @@ def install(root, owned):
             stage.mkdir()
             with zipfile.ZipFile(archive) as bundle:
                 for name in pins["files"]:
-                    with bundle.open(pins["prefix"]+name) as source, (stage/name).open("xb") as dest:
+                    path=stage/name
+                    path.parent.mkdir(parents=True,exist_ok=True)
+                    with bundle.open(pins["prefix"]+name) as source, path.open("xb") as dest:
                         shutil.copyfileobj(source,dest)
             if not check_files(stage,pins):
                 raise ValueError("Extracted Revit runner files differ from the release")
             stage.rename(target)
     if not check_files(target,pins):
         raise ValueError("The private Revit runner differs from the pinned release")
-    runner=target/"pyRevitRunner.dll"
+    runner=target/pins["runner"]
     verify_authenticode(runner)
     return runner

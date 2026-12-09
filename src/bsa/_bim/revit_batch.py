@@ -17,14 +17,23 @@ def start(directory, revit, runner, job, body):
     directory, revit, runner = (Path(p).resolve() for p in (directory, revit, runner))
     if not revit.is_file() or revit.name.lower() != "revit.exe" or file_hash(runner) != RUNNER_SHA256:
         raise ValueError("The installed Revit host and pinned pyRevitRunner build are required")
+    if not (runner.parent.parent.parent/"pyRevitLabs.PyRevit.dll").is_file():
+        raise ValueError("The Revit runner is missing its shared assemblies. Run Setup.cmd to repair the runtime.")
     directory.mkdir(parents=True, exist_ok=False)
     script = directory / "Issue.py"
-    # Exit only this newly launched, empty session, after its own documents have closed.
-    finish = ("finally:\n"
-              "    if __revit__.ActiveUIDocument is None and __revit__.Application.Documents.Size == 0:\n"
-              "        from Autodesk.Revit import UI\n"
-              "        exit_id = UI.RevitCommandId.LookupPostableCommandId(UI.PostableCommand.ExitRevit)\n"
-              "        if __revit__.CanPostCommand(exit_id): __revit__.PostCommand(exit_id)\n")
+    owned = [str(Path(job[key]).resolve()).lower() for key in ("model","issued")
+             if job.get(key) and Path(job[key]).resolve().is_relative_to(directory.parent)]
+    finish = """finally:
+    if __revit__.ActiveUIDocument is None:
+        for candidate in list(__revit__.Application.Documents):
+            if (candidate.IsValidObject and not candidate.IsLinked and not candidate.IsModified
+                    and not candidate.IsModifiable and str(candidate.PathName).lower() in OWNED_COPIES):
+                candidate.Close(False)
+        if __revit__.Application.Documents.Size == 0:
+            from Autodesk.Revit import UI
+            exit_id = UI.RevitCommandId.LookupPostableCommandId(UI.PostableCommand.ExitRevit)
+            if __revit__.CanPostCommand(exit_id): __revit__.PostCommand(exit_id)
+""".replace("OWNED_COPIES",repr(owned))
     script.write_text("# coding: utf-8\nJOB = " + repr(job) + "\ntry:\n" + indent(body,"    ") + "\n" + finish,
                       encoding="utf-8")
     xml = ET.Element("RevitAddIns")
@@ -46,10 +55,30 @@ def start(directory, revit, runner, job, body):
     return subprocess.Popen([str(revit),str(journal)],cwd=directory)
 
 
+def check_engine_log(directory):
+    log = Path(directory)/"native.log"
+    if log.is_file() and log.stat().st_size:
+        with log.open(encoding="utf-8-sig",errors="replace") as stream:
+            first = stream.readline(2048).strip()
+        if first.startswith(("System.IO.FileNotFoundException:", "System.IO.FileLoadException:")):
+            raise RuntimeError(f"The private Revit runner could not load an assembly. {first}")
+
+
+def wait_for_exit(process, timeout=60):
+    try:
+        status = process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"Private Revit process {process.pid} is still open. Inspect its documents before retrying.") from exc
+    if status:
+        raise RuntimeError(f"Private Revit process {process.pid} exited with status {status}")
+    return status
+
+
 def wait(receipt, process, timeout=600):
     receipt = Path(receipt)
     deadline = time.monotonic() + timeout
     while not receipt.exists():
+        check_engine_log(receipt.parent/"host")
         if process.poll() is not None or time.monotonic() >= deadline:
             raise RuntimeError(f"Revit did not return {receipt.name}. Inspect the private batch journal.")
         time.sleep(0.5)

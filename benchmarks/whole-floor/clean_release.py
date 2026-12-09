@@ -44,7 +44,12 @@ def run(archive,expected,out):
     server=Path(result["revit_mcp"]["server"]).resolve()
     if not server.is_relative_to(out/"local") or not result["floor_saved_closed_reopened"]:
         raise ValueError("The fresh bridge installation and actual native floor reopen are required")
+    delivery=json.loads(Path(result["floor_evidence"]).read_text(encoding="utf-8"))
+    exits=[delivery["revit_exit_code"],delivery["whole_storey"]["revit_exit_code"]]
+    if exits != [0,0]:
+        raise ValueError("Both dedicated Revit processes must exit after checking their saved documents")
     report.update(rooms=result["floor_rooms"],members=result["floor_schedule_members"],sheets=result["floor_sheets"],
+                  revit_exit_codes=exits,
                   floor_model=result["floor_model"],floor_dwg=result["floor_dwg"],floor_plot=result["floor_plot"],
                   native_evidence=result["floor_evidence"],fresh_bridge_sha256=result["revit_mcp"]["server_sha256"])
     write()
