@@ -1,0 +1,622 @@
+{
+  "schema": "bsa.air-design-acceptance/1",
+  "date_hong_kong": "2026-12-10",
+  "verified_remote_milestones": [
+    "046024831eccb0230cffc477ab5de1e5cc18d233",
+    "aaa5aefec333d4ce92a04efbbfc39dd0bee292de"
+  ],
+  "scope": "Autodesk Sales Office Level 1, room 010 and 011. Physical connectivity from the primary VAV handoffs through explicitly bound family passages into distribution and terminals. Pressure covers native downstream sections including modelled terminal losses. Generic family and scoped vertical access only.",
+  "source": {
+    "public_model_hashes": {
+      "M04_01_2024_001.rvt": "e9ea1d5341fdd5cf3e301a2952d94467e0fa3e67c65c7590fc381cfef4436b8a",
+      "Link Model 2024.rvt": "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e"
+    },
+    "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+    "source_duties": {
+      "file": "brief.json",
+      "sha256": "fc9cbe2d1a60f786341061892bfeed5c42f3abb8f5d6959cd443a957ebd97da6",
+      "pointer": "/room_duties_l_s"
+    },
+    "project_service_dimension": {
+      "kind": "vertical_below_housing_mm",
+      "minimum_mm": 76.2,
+      "basis": "Benchmark coordination target adopted for the generic parallel fan-powered family. Evaluate the vertical part of bottom-panel removal only. The product identity, lateral panel removal, ceiling access opening, other trades and electrical working space require separate evidence.",
+      "locator": "Titus FB-IOM-1.0, 12-11-23, physical page 1, Duct Connections, bottom access; 3 in multiplied by 25.4 mm/in.",
+      "source_url": "https://www.titus-hvac.com/file/11695/fb-iom%2012-11-23.pdf",
+      "document_sha256": "065f77e634aadc273c34b469630aa67b89dfdf4a6e7c53fa140059f85f3fe8d2"
+    }
+  },
+  "maintenance": {
+    "new_upstream_source": [
+      {
+        "local_manifest": "src/bsa/_bim/port_paths/upstream.json",
+        "manifest_sha256": "f40470ac6a317af2f6162d4d0e4ec5c7321936fa1de516fc753dce3d620c207b",
+        "repository": "https://github.com/networkx/networkx",
+        "version": "3.7",
+        "commit": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+        "license": "BSD-3-Clause",
+        "attribution": "NetworkX Developers; Aric Hagberg, Dan Schult and Pieter Swart. See LICENSE.",
+        "upstream_files": {
+          "networkx/algorithms/shortest_paths/unweighted.py": "8ae2403b75b3075a7e7f0a43c86338b27b85079939eca22c546700254842a62d",
+          "LICENSE.txt": "6025f323ea29dc2f0ee0abd9523bf910186f55b0e148e6ebf646c55566278e2e"
+        },
+        "files": {
+          "__init__.py": "5f18c53d8b070bafaa6ef85e0da179bbc6fbc3d37fe6180c705dbfa5964b3e44",
+          "LICENSE": "6025f323ea29dc2f0ee0abd9523bf910186f55b0e148e6ebf646c55566278e2e"
+        },
+        "adaptations": "Retain _single_shortest_path verbatim from unweighted.py. BSA supplies an ordered physical port adjacency map and a single-source wrapper, without Graph dispatch or an engine import. This finds connectivity, not a hydraulic critical path."
+      }
+    ],
+    "existing_engine_license_verification": {
+      "shapely/shapely": {
+        "commit": "229c71f7128713b37201f3c77336d32b52467454",
+        "license_path": "LICENSE.txt",
+        "license_sha256": "4a207eac9bf257ed286e1c6f0fce253d1abfdb134fc61ec855e37f5692a3f754"
+      },
+      "pyrevitlabs/pyRevit": {
+        "commit": "b3470c90dcd949658bd3bfb071b3ece44cd58004",
+        "license_path": "LICENSE.rtf",
+        "license_sha256": "a348e35edada9240ed21b1249e79be20ddac0184714773c7d0b02b7156fc642c"
+      }
+    },
+    "project_rules": [
+      "air_design_paths.py",
+      "air_design_placement.py",
+      "air_design_pressure.py",
+      "air_design_review.py"
+    ],
+    "regression": "tests/test_air_design_paths.py and tests/test_air_design_review.py"
+  },
+  "entrypoints": {
+    "capture": [
+      "bsa coordination capture-air-design",
+      "bsa_capture_air_design"
+    ],
+    "review": [
+      "bsa coordination review-air-design",
+      "bsa_review_air_design"
+    ],
+    "benchmark": "benchmarks/floor-network/grade_issue.py --design-brief ... --native-case ...",
+    "replay": "benchmarks/floor-network/README.md and validate_air_review.py"
+  },
+  "native_receipts": {
+    "baseline": {
+      "model_sha256": "dbba1f04d926f74b867924c6a9bf0ab46916eae49e1ddc4fe8cb6a8c7277cdbe",
+      "observed_sha256": "56517ef9d0d16dc134f893c265ba2026903479d480e08cd820e6b475252daf2a",
+      "application": "27.3.0.28",
+      "revit_exit_code": 0,
+      "saved_closed_reopened": true
+    },
+    "alternative": {
+      "model_sha256": "96c2459e5078b14ce7825b173081f7e659902122a671615f98779fd8e3b299b0",
+      "observed_sha256": "e28e93b226d108baebff8df705b28b13a82f5cd196ddc06985c9298844c170d3",
+      "application": "27.3.0.28",
+      "revit_exit_code": 0,
+      "saved_closed_reopened": true
+    },
+    "disconnected": {
+      "model_sha256": "6f1ba566507d1cc6e86ffba2e47c92bd622d24082c0b00161514740e7bd6b23b",
+      "observed_sha256": "d5cd63c6f91d96bd14831235cb0109a2106d8e043146c96084d9c5b76d994520",
+      "application": "27.3.0.28",
+      "revit_exit_code": 0,
+      "saved_closed_reopened": true
+    },
+    "redistributed": {
+      "model_sha256": "17655e90f51ecc57199176561a447dab8e8663a44b407df964269c078fa28865",
+      "observed_sha256": "d96892e45c208c4e2032c8fbbfc78b356e5c86bfc86a25e94dbe8e5b98104804",
+      "application": "27.3.0.28",
+      "revit_exit_code": 0,
+      "saved_closed_reopened": true
+    },
+    "as-issued": {
+      "model_sha256": "1e59c1a8fea837670e3bc8df260d902e4f754aaf0452acaba96c46fc82e77c7e",
+      "observed_sha256": "78af3c2ba8c0750ed7e840be406d0c6fd35274438cba91bbb5b3768899631e8d",
+      "application": "27.3.0.28",
+      "revit_exit_code": 0,
+      "saved_closed_reopened": true
+    }
+  },
+  "control_creation_and_initial_host_exit_codes": {
+    "baseline": 0,
+    "alternative": 0,
+    "disconnected": 0,
+    "redistributed": 0,
+    "as-issued": 0
+  },
+  "formal_capture_transport": {
+    "baseline": "stdio MCP",
+    "alternative": "CLI",
+    "disconnected": "CLI",
+    "redistributed": "CLI",
+    "as-issued": "CLI"
+  },
+  "cases": {
+    "baseline": {
+      "expected": "pass",
+      "observed": "pass",
+      "cli_exit": 0,
+      "mcp_matches_cli": true,
+      "counts": {
+        "pass": 38
+      },
+      "failures": [],
+      "pending": [],
+      "model_sha256": "dbba1f04d926f74b867924c6a9bf0ab46916eae49e1ddc4fe8cb6a8c7277cdbe",
+      "observation_sha256": "56517ef9d0d16dc134f893c265ba2026903479d480e08cd820e6b475252daf2a",
+      "report_sha256": "7873bb7f299fdbbc0dad93c0e2d78090c04b45d8a7f466bcf3c04eb11e112114",
+      "pressure_status": "pass",
+      "critical_pressure_pa": 79.4898348861208
+    },
+    "disconnected": {
+      "expected": "fail",
+      "observed": "fail",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "counts": {
+        "pass": 35,
+        "fail": 3
+      },
+      "failures": [
+        {
+          "check": "supply_discharge",
+          "components": [
+            "SA-010-1",
+            "SA-010-2"
+          ]
+        },
+        {
+          "check": "physical_path",
+          "components": [
+            "VAV-010",
+            "SA-010-1"
+          ]
+        },
+        {
+          "check": "downstream_ports",
+          "components": [
+            "SA-010-1",
+            "SA-010-2"
+          ]
+        }
+      ],
+      "pending": [],
+      "model_sha256": "6f1ba566507d1cc6e86ffba2e47c92bd622d24082c0b00161514740e7bd6b23b",
+      "observation_sha256": "d5cd63c6f91d96bd14831235cb0109a2106d8e043146c96084d9c5b76d994520",
+      "report_sha256": "e11ed04aba3d993f727d7d4a86741c33479aaa00715c025f31cd544a50a7961b",
+      "pressure_status": "pending",
+      "critical_pressure_pa": null
+    },
+    "redistributed": {
+      "expected": "fail",
+      "observed": "fail",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "counts": {
+        "pass": 36,
+        "fail": 2
+      },
+      "failures": [
+        {
+          "check": "terminal_duty",
+          "components": [
+            "SA-010-1"
+          ]
+        },
+        {
+          "check": "terminal_duty",
+          "components": [
+            "SA-010-2"
+          ]
+        }
+      ],
+      "pending": [],
+      "model_sha256": "17655e90f51ecc57199176561a447dab8e8663a44b407df964269c078fa28865",
+      "observation_sha256": "d96892e45c208c4e2032c8fbbfc78b356e5c86bfc86a25e94dbe8e5b98104804",
+      "report_sha256": "8128f7d0ce973169b3b084f69eba5d468047c66eabd713f769ebe26e911a2ddf",
+      "pressure_status": "pending",
+      "critical_pressure_pa": null
+    },
+    "missing-dimension": {
+      "expected": "pending",
+      "observed": "pending",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "counts": {
+        "pass": 36,
+        "pending": 2
+      },
+      "failures": [],
+      "pending": [
+        {
+          "check": "service_gap",
+          "components": [
+            "VAV-010"
+          ]
+        },
+        {
+          "check": "service_gap",
+          "components": [
+            "VAV-011"
+          ]
+        }
+      ],
+      "model_sha256": "dbba1f04d926f74b867924c6a9bf0ab46916eae49e1ddc4fe8cb6a8c7277cdbe",
+      "observation_sha256": "56517ef9d0d16dc134f893c265ba2026903479d480e08cd820e6b475252daf2a",
+      "report_sha256": "e354d1e2193d079c80921cf96a57dd8bf0973ceafdbbb9709d04d4926b0e4743",
+      "pressure_status": "pass",
+      "critical_pressure_pa": 79.4898348861208
+    },
+    "wrong-handoff": {
+      "expected": "fail",
+      "observed": "fail",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "counts": {
+        "pass": 34,
+        "fail": 2
+      },
+      "failures": [
+        {
+          "check": "physical_path",
+          "components": [
+            "VAV-011",
+            "SA-010-1"
+          ]
+        },
+        {
+          "check": "physical_path",
+          "components": [
+            "VAV-011",
+            "SA-010-2"
+          ]
+        }
+      ],
+      "pending": [],
+      "model_sha256": "dbba1f04d926f74b867924c6a9bf0ab46916eae49e1ddc4fe8cb6a8c7277cdbe",
+      "observation_sha256": "56517ef9d0d16dc134f893c265ba2026903479d480e08cd820e6b475252daf2a",
+      "report_sha256": "6941e2ff563d3132cc963ada4183acc7c86c55dac6696b6979702ce853a7f04e",
+      "pressure_status": "pending",
+      "critical_pressure_pa": null
+    },
+    "alternative": {
+      "expected": "pass",
+      "observed": "pass",
+      "cli_exit": 0,
+      "mcp_matches_cli": true,
+      "counts": {
+        "pass": 38
+      },
+      "failures": [],
+      "pending": [],
+      "model_sha256": "96c2459e5078b14ce7825b173081f7e659902122a671615f98779fd8e3b299b0",
+      "observation_sha256": "e28e93b226d108baebff8df705b28b13a82f5cd196ddc06985c9298844c170d3",
+      "report_sha256": "498b0691ad0cc0cfd2fa7ab8a5cb233fb79a9f191f9012ba2843695733d1fefc",
+      "pressure_status": "pass",
+      "critical_pressure_pa": 79.4898348861208
+    },
+    "comparison": {
+      "expected": "pass",
+      "observed": "pass",
+      "cli_exit": 0,
+      "mcp_matches_cli": true,
+      "counts": {
+        "pass": 38
+      },
+      "failures": [],
+      "pending": [],
+      "model_sha256": "dbba1f04d926f74b867924c6a9bf0ab46916eae49e1ddc4fe8cb6a8c7277cdbe",
+      "observation_sha256": "56517ef9d0d16dc134f893c265ba2026903479d480e08cd820e6b475252daf2a",
+      "report_sha256": "456afcfa84d135f34bdaf3f706675a09d238265929347944d472296fd82fd11e",
+      "pressure_status": "pass",
+      "critical_pressure_pa": 79.4898348861208
+    },
+    "as-issued": {
+      "expected": "fail",
+      "observed": "fail",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "counts": {
+        "pass": 36,
+        "fail": 2
+      },
+      "failures": [
+        {
+          "check": "service_gap",
+          "components": [
+            "VAV-010"
+          ]
+        },
+        {
+          "check": "service_gap",
+          "components": [
+            "VAV-011"
+          ]
+        }
+      ],
+      "pending": [],
+      "model_sha256": "1e59c1a8fea837670e3bc8df260d902e4f754aaf0452acaba96c46fc82e77c7e",
+      "observation_sha256": "78af3c2ba8c0750ed7e840be406d0c6fd35274438cba91bbb5b3768899631e8d",
+      "report_sha256": "c71d3fc28f9b379a910c3296d2b2c6ad30267ed5dc7bda455f5a730e3164cc6a",
+      "pressure_status": "pass",
+      "critical_pressure_pa": 79.46455382028253
+    }
+  },
+  "independent_baseline": {
+    "010": {
+      "terminals": [
+        {
+          "mark": "SA-010-1",
+          "duty_l_s": 45.0,
+          "breaks": []
+        },
+        {
+          "mark": "SA-010-2",
+          "duty_l_s": 55.0,
+          "breaks": []
+        }
+      ],
+      "sum_l_s": 100.0,
+      "service_gap_mm": 90.16249999999991,
+      "duct_length_m": 5.98256446145396
+    },
+    "011": {
+      "terminals": [
+        {
+          "mark": "SA-011-1",
+          "duty_l_s": 50.0,
+          "breaks": []
+        },
+        {
+          "mark": "SA-011-2",
+          "duty_l_s": 60.0,
+          "breaks": []
+        }
+      ],
+      "sum_l_s": 110.0,
+      "service_gap_mm": 90.16249999999991,
+      "duct_length_m": 5.943568475453961
+    }
+  },
+  "as_issued_vs_revised_access_mm": {
+    "as-issued": {
+      "010": 30.16249999999991,
+      "011": 30.16249999999991
+    },
+    "baseline": {
+      "010": 90.16249999999991,
+      "011": 90.16249999999991
+    }
+  },
+  "disconnected_port_frontiers": {
+    "reason": "no_reciprocal_path",
+    "terminal_frontier": [
+      {
+        "element": 1058992,
+        "uid": "2ec3bb16-dcb1-4aa0-821e-1c1ea58f20f7-001028b0",
+        "mark": "SA-010-1",
+        "port": 1,
+        "xyz_mm": [
+          5662.304961,
+          -2631.869059,
+          2501.9
+        ],
+        "flow_l_s": 0.0,
+        "size_mm": [
+          152.4
+        ],
+        "shape": "Round",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "supply_frontier": [
+      {
+        "element": 1059001,
+        "uid": "2ec3bb16-dcb1-4aa0-821e-1c1ea58f20f7-001028b9",
+        "mark": "VAV-010-F1",
+        "port": 1,
+        "xyz_mm": [
+          5662.304961,
+          -2631.869059,
+          2501.9
+        ],
+        "flow_l_s": 5.8007,
+        "size_mm": [
+          152.4
+        ],
+        "shape": "Round",
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      }
+    ],
+    "unresolved": []
+  },
+  "same_boundary_comparison": {
+    "status": "pass",
+    "pressure_status": "pass",
+    "alternatives": [
+      {
+        "case": "baseline",
+        "installed_duct_length_m": 11.926132936907921,
+        "elbow_count": 0,
+        "critical_drop_pa": 79.4898348861208
+      },
+      {
+        "case": "alternative",
+        "installed_duct_length_m": 12.226132936907922,
+        "elbow_count": 0,
+        "critical_drop_pa": 79.4898348861208
+      }
+    ]
+  },
+  "checked_native_critical_sections": {
+    "status": "pass",
+    "critical_drop_pa": 79.4898348861208,
+    "critical_terminals": [
+      "SA-011-2"
+    ],
+    "method": "Revit 27.3.0.28 native critical sections",
+    "datum": "section total pressure loss",
+    "boundary_conditions": "All system calculations; captured air density and dynamic viscosity",
+    "air": {
+      "density_kg_m3": 1.2029865993844064,
+      "viscosity_pa_s": 1.8054337103110004e-05
+    },
+    "systems": [
+      {
+        "system": 1058988,
+        "uid": "2ec3bb16-dcb1-4aa0-821e-1c1ea58f20f7-001028ac",
+        "terminal": "SA-010-2",
+        "discharge": [
+          1058986,
+          1
+        ],
+        "critical_sections": [
+          {
+            "ids": [
+              1058986,
+              1058987
+            ],
+            "number": 1,
+            "flow_l_s": 99.99998780148306,
+            "total_loss_pa": 0.06014023657505504
+          },
+          {
+            "ids": [
+              1058987,
+              1058998
+            ],
+            "number": 3,
+            "flow_l_s": 54.99999464439233,
+            "total_loss_pa": 0.1720062518133352
+          },
+          {
+            "ids": [
+              1059005,
+              1059007,
+              1059010,
+              1059012
+            ],
+            "number": 4,
+            "flow_l_s": 54.99999560038043,
+            "total_loss_pa": 78.29504191520758
+          }
+        ],
+        "sum_pa": 78.52718840359597,
+        "native_critical_pa": 78.52718840359596
+      },
+      {
+        "system": 1059017,
+        "uid": "2ec3bb16-dcb1-4aa0-821e-1c1ea58f20f7-001028c9",
+        "terminal": "SA-011-2",
+        "discharge": [
+          1059015,
+          1
+        ],
+        "critical_sections": [
+          {
+            "ids": [
+              1059015,
+              1059016
+            ],
+            "number": 1,
+            "flow_l_s": 109.99998582696823,
+            "total_loss_pa": 0.0701901889305508
+          },
+          {
+            "ids": [
+              1059016,
+              1059026
+            ],
+            "number": 3,
+            "flow_l_s": 59.99999400393665,
+            "total_loss_pa": 0.20861616182372245
+          },
+          {
+            "ids": [
+              1059032,
+              1059034,
+              1059037,
+              1059039
+            ],
+            "number": 4,
+            "flow_l_s": 59.999995173213726,
+            "total_loss_pa": 79.21102853536652
+          }
+        ],
+        "sum_pa": 79.4898348861208,
+        "native_critical_pa": 79.4898348861208
+      }
+    ],
+    "scope": "Model-calculated downstream critical sections including terminal losses. Product performance and upstream plant pressure require separate evidence."
+  },
+  "wheel_install_replay": {
+    "wheel_sha256": "408cc2914049a0dd72ac422b650999e4b33007073c689bba0168dbb5d078389b",
+    "status": "pass",
+    "pressure_status": "pass",
+    "critical_pa": 79.4898348861208,
+    "verified_files": [
+      "__init__.py",
+      "LICENSE",
+      "upstream.json"
+    ]
+  },
+  "native_drawing": {
+    "independent_grade": {
+      "model_sha256": "dbba1f04d926f74b867924c6a9bf0ab46916eae49e1ddc4fe8cb6a8c7277cdbe",
+      "dwg_sha256": "951585ac6661c1310ac35e6111d2ad94468595fe1f2b6379e832bc028f7f2388",
+      "export_sha256": "b92c4a3d9ac14d2ad9038b2fb066fb10f27df4c1728bdd9c568f9815af623c87",
+      "source_elements_preserved": 44,
+      "new_elements": 22,
+      "physical_links": 20,
+      "room_loops": 2,
+      "duct_paths_and_sizes": 10,
+      "editable_dimensions": 8
+    },
+    "reopened_dwg_unchanged": true,
+    "autocad_sha256": "44d10af0c32fb54c52b3a34751a8e9b7c860448d02089a0f09af68649f72b3e2",
+    "pdf_sha256": "4c77c15efec1974f7e02dd4dd7920b8c7b9ed3fd66ca4f5fea0315248a7ba28a",
+    "scale_denominator": 50,
+    "paper_mm": [
+      420.1583333333333,
+      297.03888888888883
+    ],
+    "reference_expected_mm": 20.0,
+    "reference_measured_mm": 20.023666666666667,
+    "visual_review": "Rendered the actual AutoCAD plot of HV-01. Inspected the room boundaries, all four diffuser labels, both VAV totals, supply diagrams, six device rows, setting-out dimensions, duct size and velocity rows, title and 1:50 reference. The revised centreline is printed at 2803 mm."
+  },
+  "limits": [
+    "The named inlet is the primary handoff. Upstream plant, fan selection and field performance require separate inputs.",
+    "The 76.2 mm target is adopted for this benchmark. Manufacturer identity, access door, lateral panel withdrawal and all-trade coordination are outside the vertical prism test.",
+    "Installed curve length includes flex. Elbow count is the number of native elbow fittings. The comparison extends dead-end duct tails outside both critical flow paths.",
+    "The independent evidence is from saved mechanical RVTs with one selected architectural link. A station study, when supplied, has its own specified total-pressure boundaries."
+  ],
+  "regression": {
+    "tests_passed": 58,
+    "subtests_passed": 256,
+    "pytest_exit": 0,
+    "log_sha256": "b881c44e2d8a525ed5e7befa43aad3340ca61edf04b5da13fde75b5a5b05eabe",
+    "suites": [
+      "test_air_design_paths",
+      "test_air_design_review",
+      "test_coordination_tools",
+      "test_worker_transport",
+      "test_mcp_server",
+      "test_whole_storey",
+      "test_codex_setup",
+      "test_project_workspace"
+    ],
+    "native_cadquery_test_enabled": true
+  },
+  "quality_checks": {
+    "remaining_revit_processes": 0,
+    "pressure_station_external_input": "Unit regression uses explicitly synthetic total-pressure stations. The public-office comparison uses measured native section readbacks.",
+    "package_replay": "Installed the rebuilt wheel into a fresh target and ran the comparison using the already provisioned Windows drawing-profile interpreter."
+  }
+}

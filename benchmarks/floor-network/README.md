@@ -48,3 +48,59 @@ BSA saved 60.13 agent seconds on the sheet and spent 35.67 extra seconds on mode
 `run_phase.py` provisions each fresh arm with `--source` and `--inventory` in its model phase. Use separate Python environments, pass the same Codex executable and model, and keep each arm outside the repository. If Revit returns an execution error, record that error as `operator-feedback.json` and use `--attempt 2`. The drawing phase reads the neutral `reopened.json`. Keep all generated models, submissions and logs within the operator workspace.
 
 `operator_graph.py` accepts the digest of the reviewed local script and generates a manual graph bound to the two expected RVTs. `operator_dwg.py` converts a submitted DXF, reopens the saved DWG and measures the plotted reference. `grade_issue.py` checks either arm using the geometry layers named on its own sheet. It compares the two room outlines, projected duct routes, duct sizes, device duty and setting-out columns and the witness points of every editable dimension with the saved RVT. Review the resulting plotted PDF visually. `placement_case.py` prepares a separate reproducible 70 mm diffuser relocation in the upstream HVAC point exchange format.
+
+## Reproduce the supply-air design review
+
+The design review uses the same room duties as the original work order. Its
+[additional brief](air-review.json) names the four terminals and the two primary
+inlet handoffs. The [project service target](air-review-basis.json) adopts the
+vertical part of a published bottom-panel access dimension for the benchmark.
+The corrected layout raises both VAVs by 60 mm. A feasible alternative adds
+150 mm to each capped main tail, preserving the terminal and supply stations.
+Two private Revit controls disconnect a terminal and swap the two Sales 010
+duties. Two further brief controls withhold the access dimension and name the
+other room's supply. The [recorded results](../../docs/evidence/air-design-review.json)
+include the saved RVT, native observation, reopened DWG and plot hashes.
+
+Run in a freshly set up Windows source distribution from its root. The paths
+below use the tested Autodesk release. Each output directory is new.
+
+```powershell
+$py = ".\.bsa\venv\Scripts\python.exe"
+$bsa = ".\.bsa\venv\Scripts\bsa.exe"
+$qa = Join-Path (Get-Location) "runs\air-review-example"
+$revit = "C:\Program Files\Autodesk\Revit 2027\Revit.exe"
+$acad = "C:\Program Files\Autodesk\AutoCAD 2027\accoreconsole.exe"
+$runner = (Get-ChildItem ".\.bsa\pyrevit-runner" -Recurse -Filter pyRevitRunner.dll | Select-Object -First 1).FullName
+New-Item -ItemType Directory -Path $qa
+& $py benchmarks/floor-network/prepare_source.py "$qa\source"
+& $bsa coordination issue-office --models "$qa\source" --out "$qa\issued" --revit $revit --runner $runner --autocad $acad
+& $py benchmarks/floor-network/capture_air_review.py "$qa\source" "$qa\issued\reviewed-plan.json" "$qa\cases" $revit $runner
+& $bsa coordination capture-air-design "$qa\issued\model\M04_01_2024_001.rvt" "$qa\issued\model\Link Model 2024.rvt" --out "$qa\cases\as-issued" --revit $revit --runner $runner
+& $py benchmarks/floor-network/validate_air_review.py "$qa\cases" --out "$qa\cases\verification"
+& $bsa coordination review-air-design benchmarks/floor-network/air-review.json "$qa\cases\baseline" "$qa\cases\alternative"
+```
+
+The validator calls both the CLI and a fresh stdio MCP server, compares their
+full JSON results, independently follows the named fitting sequence and reads
+the source terminal duties, native lengths and vertical gaps. For the checked
+baseline sheet, run the shared drawing grader after AutoCAD saves and reopens it.
+Review the resulting fixed-scale PDF at its plotted size.
+
+```powershell
+$case = "$qa\cases\baseline"
+$model = "$case\model\M04_01_2024_001.rvt"
+$sheet = "$qa\baseline-sheet\sheet"
+& $bsa coordination floor-sheet "$qa\issued\inventory.json" "$case\reopened.json" benchmarks/floor-network/brief.json $model --out "$qa\baseline-sheet" --autocad $acad
+& $py benchmarks/floor-network/grade_issue.py "$qa\issued\inventory.json" "$case\reopened.json" benchmarks/floor-network/brief.json $model "$sheet\Drawing.dwg" "$sheet\reopened\source-export.dxf" --route-layers M-DUCT M-FLEX M-CL --room-layers A-ROOM --design-brief benchmarks/floor-network/air-review.json --native-case $case
+```
+
+| Public-office review | Expected | Observed through CLI and MCP |
+| --- | --- | --- |
+| Corrected baseline | Pass | 38 physical, duty and placement checks passed. VAV discharges were 100 and 110 L/s. Both service gaps were 90.1625 mm. |
+| Disconnect SA-010-1 | Fail | Both port frontiers identify connector 1, on flex 1059001 and terminal 1058992. The disconnected terminal retains its design setting. |
+| Exchange Sales 010 terminal settings | Fail | The 100 L/s sum passes. SA-010-1 reads 55 against 45 L/s and SA-010-2 reads 45 against 55 L/s. |
+| Withdraw the service dimension | Pending | Both VAV service checks remain pending. The physical paths and the independently reconciled pressure remain available. |
+| Specify VAV-011 as the supply for room 010 | Fail | Both room 010 terminal paths fail against the named supply. |
+| Original issue under the added service target | Fail | Both observed housing-to-ceiling-top gaps were 30.1625 mm against 76.2 mm. |
+| Compare two feasible layouts | Pass | 11.9261 and 12.2261 m of duct, zero native elbows in either. The downstream critical pressure remains 79.4898 Pa to SA-011-2 because only the capped tails were extended. |

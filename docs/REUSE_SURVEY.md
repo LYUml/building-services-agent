@@ -11,6 +11,17 @@ adapter supplies those permitted edges and the declared internal equipment passa
 boundary isolation, a one-sided peer, coincident disconnected ends, an unknown passage,
 an external peer and a return-air port.
 
+### Reopened supply-air design review
+
+| Material inspected | Maintenance decision and applicability |
+| --- | --- |
+| [NetworkX 3.7 source](https://github.com/networkx/networkx/blob/49ca2290b80c1389eb4d8d8e49dcba73f8fec016/networkx/algorithms/shortest_paths/unweighted.py) | The small breadth-first helper is the newly incorporated upstream source. Its BSD licence and original file hashes ship with the installed module. A native physical path is established by BSA's port semantics and equipment binding. |
+| [Shapely 2.2.0](https://github.com/shapely/shapely/tree/2.2.0) | Reuse Setup's pinned Shapely and GEOS geometry engine for polygons with holes and union of ceiling faces. BSA owns the room, linked hosting and vertical service-volume checks in `air_design_placement.py`. Existing engine notices are recorded in THIRD_PARTY.md. |
+| [pyRevit runner](../locks/pyrevit-runner-windows.json) and [Revit MEPSection API](https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API-MainReference/files/html/a618b793-4084-a631-191a-043aac84d039.htm) | Reuse the pinned GPLv3 external runner with the user's licensed Revit. The new BSA native reader captures actual curve lengths, fitting part types, physical peers, ceiling tops, system calculation settings and critical section pressures. The BSA reviewer independently adds each numbered section and checks its scope and terminal against the native port sequence. |
+| [Autodesk public mechanical lesson](../benchmarks/floor-network/brief.json) | The two source RVTs are public tutorial data. The harness verifies the original hashes and keeps RVTs, generated control copies and native reports in the local project. The source-code licences apply to their respective code modules. |
+| [Titus FB-IOM-1.0](https://www.titus-hvac.com/file/11695/fb-iom%2012-11-23.pdf) | A manufacturer document supplies the vertical service dimension adopted as a benchmark design target. BSA records its page, edition, file hash, conversion and specific scope in its own [requirement record](../benchmarks/floor-network/air-review-basis.json). The manufacturer PDF and its diagrams stay with the publisher. The generic training family has no verified Titus product identity. |
+| Existing BSA floor, delivery and DWG checks | Reuse the native floor reader, the delivery review's hashed JSON field access, named duty checking and the native AutoCAD sheet grader. BSA owns the evaluation rules. The [native results](evidence/air-design-review.json) and [replay procedure](../benchmarks/floor-network/README.md) cover both formal transports and the independent drawing grade. |
+
 The December full-storey review inspected one or more named implementation files at fixed
 revisions for all 67 former external runtimes and candidates. The review records the
 implementation and licence file hashes, the drawing task, the decision, and the local
