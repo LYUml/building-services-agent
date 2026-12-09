@@ -13,25 +13,21 @@ and immutable reference library. You can install it on a PC without Git.
 .\Setup.cmd --profile hvac --project-root "C:\Projects\My building" --autocad "C:\Program Files\Autodesk\AutoCAD 2027\accoreconsole.exe"
 ```
 
-The default HVAC profile includes drawing, rooms, networks, MCP, project skills
-and reports. The installer creates a small editable DXF under `.bsa`. With Revit
-2027 and AutoCAD Core Console detected, it downloads the hash-checked Autodesk
-floor and starts a separate Revit session. If the host shows its initial Dynamo
-welcome screen, select **Launch Dynamo**. If it asks to open the generated **Issue
-floor.dyn**, review the named file and open it for this run. The manual Run button
-is available if your host opens the graph in manual mode. Keep Setup open until
-the new floor and sheet paths appear in `.bsa/setup-result.json`.
+The HVAC profile installs the room engine, drawing tools, MCP server, project skills and a
+private, pinned pyRevit runner. With an activated Revit 2027 and AutoCAD Core Console,
+Setup downloads the verified public Sales Office model and issues the complete floor in
+dedicated background documents. It records the output paths in `.bsa/setup-result.json`.
 
-The floor outputs are under `runs/Sales Level 1 …` in the selected project.
-`model/M04_01_2024_001.rvt` opens on an editable 1:50 mechanical plan for the
-two Sales rooms. It shows the linked room names and measured terminal and duct data.
-Keep the architectural link
-beside it. `issue/sheet/Drawing.dwg` and `Drawing.pdf` carry the measured
-sizes and flows. The planning and readback files remain available for review.
-Use `--skip-floor` to install without opening the Autodesk sample, or
-`--profile cad` for just the drawing profile. Use `--revit` to select a Revit
-2027 executable outside its usual location. The package uses the user's licensed
-Revit, built-in Dynamo/PythonNet3 and AutoCAD installations.
+Open the RVT identified by `floor_model` with its architectural link beside it. Its native
+whole-storey sheet shows the 16 linked rooms, the existing air distribution and the two new
+VAV branches. The storey schedule covers rigid ducts, flexible ducts and air terminals.
+The enlarged Sales 010 and 011 detail, `issue/sheet/Drawing.dwg`, carries the setting-out
+dimensions, equipment marks and the two primary supply interfaces. The `floor_plot`
+field points to the full-size AutoCAD paper-space plot. The delivery receipt records the
+native reopening, individual sheet hashes and measured drawing-border lengths.
+
+Use `--skip-floor` to install the tools only, `--profile cad` for the drawing profile, and
+`--revit` for an existing Revit 2027 executable outside its usual location.
 Both setup profiles install the manufacturer-report and vector-chart dependencies. BSA includes the GRD verifier, DIALux room-summary reader, CAD inventory/editor, fan-curve calibration, view packing and label placement code.
 [Floor workflow and host settings](COORDINATION_TOOLS.md)
 The HVAC profile also installs a private CadQuery worker and a hash-verified Node/web-ifc reader, plus IFC, IDS and BCF packages. These are larger downloads on first setup. Other simulation solvers remain opt-in; see [capabilities](CANDIDATE_SUPPORT.md).

@@ -1,0 +1,28 @@
+{
+  "scope": "Private Windows Revit 2027 external command runner for fixed BSA jobs",
+  "repository": "https://github.com/pyrevitlabs/pyRevit",
+  "revision": "b3470c90dcd949658bd3bfb071b3ece44cd58004",
+  "version": "7.1.0.26319+1907",
+  "archive_url": "https://github.com/pyrevitlabs/pyRevit/releases/download/v7.1.0.26319%2B1907/bin-v7.1.0.26319%2B1907.zip",
+  "archive_sha256": "b46d3c6d7650e92da0a5dd5646b6a08a4a0477e8e66133ad48aea835179b287d",
+  "prefix": "bin/netcore/engines/IPY342/",
+  "files": {
+    "ICSharpCode.AvalonEdit.dll": "d41138d2e17998e77aeba0a5dcdedaaa08c2601aa72db6a6b7b9b56910372515",
+    "IronPython.dll": "697053b2e1cdd069127cef081485a7fe70232006699c52ae74ceb52897ebf649",
+    "IronPython.Modules.dll": "8f773c55248646d7681e072b43d61a79ff81a718b283340f9dc550ee0c356d27",
+    "IronPython.SQLite.dll": "50f0fbe0d8994ddd59d77ebf662f1122f5dae443043ecd19ff7a657f66094812",
+    "IronPython.Wpf.dll": "76787cc16b1bffe13c2aad47fa39f1aca9a1b140027fd3c41bbd27e27cb3c386",
+    "Microsoft.Dynamic.dll": "f3ff594dc0324cd09d165bfd26fc856062aee5ff79bf601368a004f1f7f3fc6d",
+    "Microsoft.Scripting.dll": "041af94268969f73e11435c2c9e49c0847fbd5ee8807389de0cb08b0e693ffea",
+    "Microsoft.Scripting.Metadata.dll": "9f8cce642462f7623ddf1f19159d9c91f6f2189241ffff2c97a2d3474a5cf4c4",
+    "Mono.Unix.dll": "99bafdcab6e98708f76d6359c7b855994680385de3d6d2f0eb86d891f13074ff",
+    "pyRevitAssemblyBuilder.dll": "1b3c05861fb0ea2c410f652a72849c078f5bd60dce8712c0e4f3d08bf6d85c7e",
+    "pyRevitExtensionParser.dll": "1c7153655aa89b80eb013d26215dae620eb134db305b5594ab439544e1556685",
+    "pyRevitLabs.PyRevit.Runtime.2025.dll": "f1aca457615e2b8993645d89818e3f7d7aeac0c097f64dd627d34d3018223d15",
+    "pyRevitLabs.PyRevit.Runtime.2026.dll": "c81e071911385c4408a29eb7f796e12d4b774cb621282830ea982c43e6c3d0eb",
+    "pyRevitLabs.PyRevit.Runtime.2027.dll": "15729306de081d9a4f2728497b50889e128d0225c6d8e76b1edb23ebc7288267",
+    "pyRevitLabs.PyRevit.Shell.dll": "e1f5e4257875b0243db9b61215195faa726dbea6a6d154f9cc862b138a70fed2",
+    "pyRevitLoader.dll": "4b458221db9dc5340b2e487669e9245df056f4cefad18614f7994e7893444dbb",
+    "pyRevitRunner.dll": "257ee47cedb556465e998de52297f93769dd912378659ba8249fb069053adf6d"
+  }
+}

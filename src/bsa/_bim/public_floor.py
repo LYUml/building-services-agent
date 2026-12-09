@@ -13,23 +13,40 @@ from . import floor_branches, floor_network_sheet, revit_floor, workspace
 SOURCE = workspace.ROOT / "benchmarks" / "floor-network"
 
 
-def prepare(target, archive=None):
+def stage(target, archive=None, models=None):
     target = Path(target).resolve()
     if not workspace.intake_output(target):
         raise ValueError("Select a fresh output directory in the project")
     target.mkdir(parents=True, exist_ok=False)
     loader = runpy.run_path(str(SOURCE / "prepare_source.py"))
-    folder = loader["prepare"](target / "model", archive)
     spec = loader["SPEC"]
+    if models is None:
+        folder = loader["prepare"](target / "model", archive)
+    else:
+        from .source_refs import file_hash
+        folder = target / "model"
+        folder.mkdir()
+        for name,expected in spec["model_sha256"].items():
+            source=Path(models)/name
+            if not workspace.allowed(source) or file_hash(source)!=expected:
+                raise ValueError("The original public RVT and its architectural link must match the work order")
+            shutil.copyfile(source,folder/name)
     model = folder / "M04_01_2024_001.rvt"
     link = folder / "Link Model 2024.rvt"
-    anchor = folder / "BSA sample session.rvt"
-    shutil.copyfile(model, anchor)
-    job = dict(action="sample", model=str(model), anchor=str(anchor), link=str(link),
+    job = dict(action="sample", model=str(model), link=str(link),
                original_sha256=spec["model_sha256"][model.name],
                link_sha256=spec["model_sha256"][link.name], output=str(target / "native.json"))
     sample = Path(revit_floor.__file__).with_name("revit_floor_sample_node.py").read_text(encoding="utf-8")
-    graph = revit_floor.write_graph(job, revit_floor.native_source() + "\n" + sample, target / "Issue floor.dyn", automatic=True)
+    return model, job, revit_floor.native_source() + "\n" + sample
+
+
+def prepare(target, archive=None):
+    target = Path(target).resolve()
+    model, job, code = stage(target, archive)
+    anchor = model.parent / "BSA sample session.rvt"
+    shutil.copyfile(model, anchor)
+    job["anchor"] = str(anchor)
+    graph = revit_floor.write_graph(job, code, target / "Issue floor.dyn", automatic=True)
     journal = target / "bsa-floor-journal.txt"
     journal.write_text(
         "' BSA native public floor\nDim Jrn\nSet Jrn = CrsJournalScript\n"
@@ -58,16 +75,28 @@ def wait_for(path, target, process, timeout):
         time.sleep(0.5)
 
 
-def issue(target, *, revit, autocad, archive=None):
+def issue(target, *, revit, autocad, archive=None, runner=None, models=None):
     target = Path(target).resolve()
     if not all(Path(host).is_file() for host in (revit, autocad)):
         raise ValueError("Existing Revit and AutoCAD Core Console installations required")
-    model, journal = prepare(target, archive)
+    if runner:
+        from . import revit_batch
+        model, job, code = stage(target, archive, models)
+        job["batch"] = True
+        process = revit_batch.start(target/"host",revit,runner,job,code)
+    else:
+        if models is not None:raise ValueError("Issuing local copies requires the native batch runner")
+        model, journal = prepare(target, archive)
+        print(f"Opening a dedicated Revit sample. If Dynamo asks, open and run {target / 'Issue floor.dyn'}.", flush=True)
+        process = subprocess.Popen([str(revit), str(journal)], cwd=target)
     before, reopened = target / "inventory.json", target / "reopened.json"
-    print(f"Opening a dedicated Revit sample. If Dynamo asks, open and run {target / 'Issue floor.dyn'}.", flush=True)
-    process = subprocess.Popen([str(revit), str(journal)], cwd=target)
     wait_for(before, target, process, 600)
     try:
+        if runner:
+            from . import storey_rooms
+            rooms=storey_rooms.recognise(json.loads(before.read_text(encoding="utf-8"))["architecture"]["rooms"],
+                                        target/"all-office-rooms")
+            (target/"all-room-areas.json").write_text(json.dumps(rooms,indent=2),encoding="utf-8")
         planned = floor_branches.plan(before, model, SOURCE / "brief.json", SOURCE / "family-map.json", target / "rooms")
         temporary = target / "reviewed-plan.tmp"
         temporary.write_text(json.dumps(planned, allow_nan=False), encoding="utf-8")
@@ -77,9 +106,17 @@ def issue(target, *, revit, autocad, archive=None):
         raise
     wait_for(target / "native.json", target, process, 300)
     result = floor_network_sheet.run(before, reopened, SOURCE / "brief.json", model, target / "issue", autocad=autocad)
-    return dict(model=str(model), drawing=str(target / "issue" / "sheet" / "Drawing.dwg"),
+    receipt=dict(model=str(model), drawing=str(target / "issue" / "sheet" / "Drawing.dwg"),
                 evidence=str(target / "issue" / "floor-sheet.json"),
                 physical_links=result["model"]["physical_links"])
+    if runner:
+        from . import storey_issue
+        link=model.parent/"Link Model 2024.rvt"
+        selection=target/"authored-storey.json"
+        storey_issue.office_selection(reopened,model,link,selection,planned["level_id"])
+        receipt["whole_storey"]=storey_issue.run(model.parent,selection,target/"whole-storey",revit=revit,runner=runner,autocad=autocad)
+    (target/"delivery.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
+    return receipt
 
 
 if __name__ == "__main__":
@@ -88,5 +125,6 @@ if __name__ == "__main__":
     parser.add_argument("--revit", type=Path, required=True)
     parser.add_argument("--autocad", type=Path, required=True)
     parser.add_argument("--archive", type=Path)
+    parser.add_argument("--runner", type=Path, help="Pinned job-local pyRevitRunner assembly")
     args = parser.parse_args()
-    print(json.dumps(issue(args.out, revit=args.revit, autocad=args.autocad, archive=args.archive), indent=2))
+    print(json.dumps(issue(args.out, revit=args.revit, autocad=args.autocad, archive=args.archive, runner=args.runner), indent=2))

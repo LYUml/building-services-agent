@@ -1,0 +1,67 @@
+{
+  "schema": "bsa.sales-office-storey/1",
+  "source": "Autodesk public M04_01_2024_001 office and its architectural link",
+  "selection": "The entire Level 1, with new construction restricted by the work order to Sales 010 and Sales 011.",
+  "rooms": 16,
+  "native_issue": {
+    "rooms": 16,
+    "spaces": 0,
+    "native_members": 66,
+    "schedule_members": 38,
+    "native_sheets": 2,
+    "plan_scale": 50,
+    "saved_closed_reopened": true,
+    "model_sha256": "e197a95aefe2d6363de37a2b75d2c587e0b59e9a088ed02a059569cc263df73a",
+    "application": "27.3.0.28",
+    "dwg_readback": [
+      {
+        "sheet": "M-L1-201",
+        "dwg_sha256": "cd032209d4e3b55c7a75910dbab44c1d0859e43e7aab70727a5d80a9144dbd19",
+        "plot_sha256": "3ce296546b31635d930916ae1a9e97763ee6504850f7d486a4b600b24c016d24",
+        "schedule_cells": 0,
+        "plan_notes": 22,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1003.3000000000019,
+          "measured_mm": 1003.2999999999998
+        }
+      },
+      {
+        "sheet": "M-L1-601",
+        "dwg_sha256": "acf9ee4ba936280df3c4af111055dc945494c04d54ff3244e727f824aa715964",
+        "plot_sha256": "6322f3ad5920b5a0c7bd7b724f5afe5de5509d4ca711a9030686916a96b2547c",
+        "schedule_cells": 228,
+        "plan_notes": 0,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1003.3000000000019,
+          "measured_mm": 1003.2999999999998
+        }
+      }
+    ],
+    "model_members_before_after_identical": true,
+    "interior_loops": 0,
+    "plot_review": "Each AutoCAD paper-space plot reviewed; editable table rows, location of plan notes and a full-size border measured after reopen."
+  },
+  "original_elements": 44,
+  "added_elements": 22,
+  "new_connections": 20,
+  "design_flows_l_s": {
+    "010": [
+      45,
+      55
+    ],
+    "011": [
+      50,
+      60
+    ]
+  },
+  "detail_dwg_sha256": "24570329c3b92a3747b8a6ca03f6c0e0a0b434a5c8666e1222a871e67265dbcc",
+  "detail_plot_sha256": "458b00d0bc05a4df11c5bfe303b11bd3cbf8e391f01bde7517a3eb191d08b767"
+}

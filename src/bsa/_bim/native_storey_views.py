@@ -1,0 +1,214 @@
+"""Native editable Revit schedules, a mechanical plan and sheets for a measured storey."""
+from System import Guid
+from System.Collections.Generic import List
+
+
+FIELDS = (
+    ("BSA Issue Group", "c45f641f-6444-400e-af5d-5becd1ae5801", "", 1),
+    ("BSA Member ID", "86566437-7869-4b9b-81ec-cbadad1e7872", "Revit ID", 45),
+    ("BSA Nominal Section", "550dfd15-1f44-4895-a4c0-ec9bb233cc10", "Section (mm)", 72),
+    ("BSA Issue Airflow", "270ad434-c90f-4def-94c4-dcaa56dfe0ef", "Flow (L/s)", 42),
+    ("BSA Section Velocity", "9f446497-43e1-47ad-bb04-fccfcff3fac9", "Mean (m/s)", 42),
+    ("BSA Hydraulic Diameter", "8f9ebc27-361c-4060-aab9-e34908473a67", "Dh (mm)", 40),
+    ("BSA Section Area", "d8c572a3-8f40-46e1-bd78-d541eaa05156", "Area (m2)", 40),
+)
+
+
+def bind_fields(doc, filename):
+    app = doc.Application
+    cats = app.Create.NewCategorySet()
+    for item in ("OST_DuctCurves","OST_FlexDuctCurves","OST_DuctTerminal"):
+        cats.Insert(DB.Category.GetCategory(doc,getattr(DB.BuiltInCategory,item)))
+    previous = app.SharedParametersFilename
+    try:
+        with open(filename,"w",encoding="utf-16") as stream:
+            stream.write("# BSA temporary Revit shared definitions\n*META\tVERSION\tMINVERSION\nMETA\t2\t1\n"
+                         "*GROUP\tID\tNAME\n*PARAM\tGUID\tNAME\tDATATYPE\tDATACATEGORY\tGROUP\tVISIBLE\tDESCRIPTION\tUSERMODIFIABLE\n")
+        app.SharedParametersFilename = filename
+        shared = app.OpenSharedParameterFile()
+        group = shared.Groups.Create("BSA Air Distribution")
+        result = []
+        for name,uid,heading,width in FIELDS:
+            guid = Guid(uid)
+            element = DB.SharedParameterElement.Lookup(doc,guid)
+            if element is None:
+                options = DB.ExternalDefinitionCreationOptions(name,DB.SpecTypeId.String.Text)
+                options.GUID = guid
+                definition = group.Definitions.Create(options)
+                binding = app.Create.NewInstanceBinding(cats)
+                if not doc.ParameterBindings.Insert(definition,binding,DB.GroupTypeId.Data):
+                    raise ValueError("Could not bind "+name)
+                element = DB.SharedParameterElement.Lookup(doc,guid)
+            if element is None or element.Name != name:
+                raise ValueError("Native parameter identity differs for "+name)
+            result.append(element.Id)
+        return result
+    finally:
+        app.SharedParametersFilename = previous
+
+
+def schedule_text(doc,name,size):
+    for style in DB.FilteredElementCollector(doc).OfClass(DB.TextNoteType):
+        p=style.get_Parameter(DB.BuiltInParameter.SYMBOL_NAME_PARAM)
+        if p and p.AsString()==name:
+            if abs(style.get_Parameter(DB.BuiltInParameter.TEXT_SIZE).AsDouble()*304.8-size)>.001:
+                raise ValueError("Existing schedule style has a different size")
+            return style.Id
+    style=doc.GetElement(doc.GetDefaultElementTypeId(DB.ElementTypeGroup.TextNoteType)).Duplicate(name)
+    style.get_Parameter(DB.BuiltInParameter.TEXT_SIZE).Set(size/304.8)
+    return style.Id
+
+
+def new_schedule(doc, group, field_ids, styles):
+    category = getattr(DB.BuiltInCategory,group["category"])
+    view = DB.ViewSchedule.CreateSchedule(doc,DB.Category.GetCategory(doc,category).Id)
+    view.Name = group["name"]
+    view.BodyTextTypeId,view.HeaderTextTypeId,view.TitleTextTypeId=styles
+    definition = view.Definition
+    definition.IsItemized = True
+    for index,field_id in enumerate(field_ids):
+        field = definition.AddField(DB.ScheduleFieldType.Instance,field_id)
+        if index == 0:
+            field.IsHidden = True
+            definition.AddFilter(DB.ScheduleFilter(field.FieldId,DB.ScheduleFilterType.Equal,group["key"]))
+        else:
+            field.ColumnHeading = FIELDS[index][2]
+            field.SheetColumnWidth = FIELDS[index][3]/304.8
+            if index == 1:
+                definition.AddSortGroupField(DB.ScheduleSortGroupField(field.FieldId))
+    return view
+
+
+def make_sheet(doc, title_id, number, name, work):
+    sheet = DB.ViewSheet.Create(doc,title_id)
+    sheet.SheetNumber = number
+    sheet.Name = name
+    for field,value in (("SHEET_DRAWN_BY","BSA"),("SHEET_CHECKED_BY","Model readback"),
+                        ("SHEET_ISSUE_DATE",work["issue_date"])):
+        p=sheet.get_Parameter(getattr(DB.BuiltInParameter,field))
+        if p and not p.IsReadOnly:p.Set(value)
+    doc.Regenerate()
+    return sheet
+
+
+def add_plan(doc, original, work, title_id):
+    level_id = DB.ElementId(original["level_id"])
+    source_views = [v for v in DB.FilteredElementCollector(doc).OfClass(DB.ViewPlan)
+                    if not v.IsTemplate and v.ViewType == DB.ViewType.FloorPlan and v.GenLevel and v.GenLevel.Id == level_id]
+    targets = set(e["id"] for e in original["elements"] if e["category"]=="OST_DuctCurves")
+    def score(v):
+        ids = DB.FilteredElementCollector(doc,v.Id).OfCategory(DB.BuiltInCategory.OST_DuctCurves).ToElementIds()
+        return (len(targets.intersection(i.Value for i in ids)),v.Discipline==DB.ViewDiscipline.Mechanical)
+    if source_views:
+        base = max(source_views,key=score)
+        plan = doc.GetElement(base.Duplicate(DB.ViewDuplicateOption.Duplicate))
+    else:
+        family = next(v for v in DB.FilteredElementCollector(doc).OfClass(DB.ViewFamilyType) if v.ViewFamily==DB.ViewFamily.FloorPlan)
+        plan = DB.ViewPlan.Create(doc,family.Id,level_id)
+    plan.Name = work["plan_name"]
+    plan.ViewTemplateId = DB.ElementId.InvalidElementId
+    plan.Discipline = DB.ViewDiscipline.Mechanical
+    plan.DetailLevel = DB.ViewDetailLevel.Fine
+    for item in ("OST_DuctCurves","OST_FlexDuctCurves","OST_DuctTerminal","OST_DuctFitting","OST_MechanicalEquipment","OST_RvtLinks"):
+        cat = DB.Category.GetCategory(doc,getattr(DB.BuiltInCategory,item))
+        if plan.CanCategoryBeHidden(cat.Id):plan.SetCategoryHidden(cat.Id,False)
+    sheet = make_sheet(doc,title_id,work["plan_sheet"],work["plan_name"],work)
+    low,high = sheet.Outline.Min,sheet.Outline.Max
+    box = plan.CropBox
+    pts = [p for room in original["rooms"] for ring in room["loops_mm"] for p in ring]
+    pts += [p for e in original["elements"] for p in (e["bounds_mm"] or [])]
+    local = [box.Transform.Inverse.OfPoint(DB.XYZ(*[v/304.8 for v in p])) for p in pts]
+    pad = 4500/304.8
+    a,b = min(p.X for p in local)-pad,min(p.Y for p in local)-pad
+    c,d = max(p.X for p in local)+pad,max(p.Y for p in local)+pad
+    box.Min,box.Max = DB.XYZ(a,b,box.Min.Z),DB.XYZ(c,d,box.Max.Z)
+    plan.CropBox,plan.CropBoxActive,plan.CropBoxVisible = box,True,False
+    for scale in (50,75,100,125,150,200,250,300,500):
+        if (c-a)/scale < (high.U-low.U)*.78 and (d-b)/scale < (high.V-low.V)*.78:
+            plan.Scale = scale
+            break
+    style = doc.GetDefaultElementTypeId(DB.ElementTypeGroup.TextNoteType)
+    for note in work["notes"]:
+        x,y = note["xy_mm"]
+        text=DB.TextNote.Create(doc,plan.Id,DB.XYZ(x/304.8,y/304.8,plan.GenLevel.Elevation),note["text"],style)
+        if "leader_mm" in note:
+            ex,ey=note["leader_mm"]
+            leader=text.AddLeader(DB.TextNoteLeaderTypes.TNLT_STRAIGHT_L if ex<x else DB.TextNoteLeaderTypes.TNLT_STRAIGHT_R)
+            leader.End=DB.XYZ(ex/304.8,ey/304.8,plan.GenLevel.Elevation)
+    doc.Regenerate()
+    center = DB.XYZ(low.U+.45*(high.U-low.U),low.V+.52*(high.V-low.V),0)
+    DB.Viewport.Create(doc,sheet.Id,plan.Id,center)
+    DB.StartingViewSettings.GetStartingViewSettings(doc).ViewId = sheet.Id
+    return sheet
+
+
+def project_title_type(doc):
+    titles=[t for t in DB.FilteredElementCollector(doc).OfCategory(DB.BuiltInCategory.OST_TitleBlocks)
+            .WhereElementIsNotElementType() if isinstance(t,DB.FamilyInstance)]
+    if titles:
+        return max(titles,key=lambda t:t.get_BoundingBox(doc.GetElement(t.OwnerViewId)).Max.X-
+                   t.get_BoundingBox(doc.GetElement(t.OwnerViewId)).Min.X).GetTypeId()
+    types=list(DB.FilteredElementCollector(doc).OfCategory(DB.BuiltInCategory.OST_TitleBlocks).WhereElementIsElementType())
+    if not types:raise ValueError("The project requires a loaded drawing title block")
+    return types[0].Id
+
+
+def office_frame(doc,title_id,path):
+    family=doc.EditFamily(doc.GetElement(title_id).Family)
+    tr=DB.Transaction(family,"Remove unused consultant placeholders from office issue frame")
+    try:
+        tr.Start()
+        words={"Consultant","Address","Phone"}
+        for note in list(DB.FilteredElementCollector(family).OfClass(DB.TextNote)):
+            lines={line.strip() for line in note.Text.splitlines() if line.strip()}
+            if lines and lines.issubset(words):family.Delete(note.Id)
+        if tr.Commit()!=DB.TransactionStatus.Committed:raise ValueError("Could not prepare office issue frame")
+        family.SaveAs(path)
+    finally:
+        if tr.GetStatus()==DB.TransactionStatus.Started:tr.RollBack()
+        if not family.IsModified:family.Close(False)
+
+
+def author_storey(doc, original, work):
+    title_id=project_title_type(doc)
+    frame=None
+    if work.get("office_title"):
+        frame=os.path.join(os.path.dirname(work["definition_file"]),"Sales Office Sheet.rfa")
+        office_frame(doc,title_id,frame)
+    tr = DB.Transaction(doc,"Issue measured storey plan and native air schedules")
+    tr.Start()
+    try:
+        if work.get("office_title"):
+            import clr
+            loaded=clr.Reference[DB.Family]()
+            if not doc.LoadFamily(frame,loaded):raise ValueError("Could not load the office sheet frame")
+            title_id=next(iter(loaded.Value.GetFamilySymbolIds()))
+            for key,placeholder,value in (("PROJECT_NAME","Project Name",work["office_title"]),
+                        ("PROJECT_NUMBER","Project Number","M04_01_2024_001"),("CLIENT_NAME","Owner","")):
+                p=doc.ProjectInformation.get_Parameter(getattr(DB.BuiltInParameter,key))
+                if p and not p.IsReadOnly and (p.AsString() or "") in ("",placeholder):p.Set(value)
+        ids = bind_fields(doc,work["definition_file"])
+        body=schedule_text(doc,"BSA Schedule 3.5 mm",3.5)
+        heading=schedule_text(doc,"BSA Schedule 5 mm",5)
+        add_plan(doc,original,work,title_id)
+        sheets = {}
+        for group in work["groups"]:
+            for member in group["rows"]:
+                e = doc.GetElement(DB.ElementId(member["id"]))
+                if not e or e.UniqueId != member["uid"]:raise ValueError("Schedule member changed before issue")
+                for spec,value in zip(FIELDS,[group["key"]]+member["cells"]):
+                    p = e.get_Parameter(Guid(spec[1]))
+                    if not p or p.IsReadOnly or not p.Set(value):raise ValueError("Could not write native member field "+spec[0])
+            schedule = new_schedule(doc,group,ids,(body,body,heading))
+            number = group["sheet"]
+            if number not in sheets:sheets[number]=make_sheet(doc,title_id,number,work["level"]+" / Air duties",work)
+            sheet = sheets[number]
+            low,high = sheet.Outline.Min,sheet.Outline.Max
+            x = low.U+(high.U-low.U)*(.06 if group["column"]==0 else .45)
+            y = high.V-(high.V-low.V)*.08-group["offset_mm"]/304.8
+            DB.ScheduleSheetInstance.Create(doc,sheet.Id,schedule.Id,DB.XYZ(x,y,0))
+        doc.Regenerate()
+        if tr.Commit()!=DB.TransactionStatus.Committed:raise ValueError("Native sheet transaction did not commit")
+    except:
+        if tr.GetStatus()==DB.TransactionStatus.Started:tr.RollBack()
+        raise

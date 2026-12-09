@@ -10,6 +10,8 @@ from . import workspace
 
 def catalogue():
     rows = [
+        ('whole public sales floor and new VAV branches','bsa coordination issue-office','bsa_issue_public_vav_floor','source sales model and architectural link, or the pinned public archive','native VAV branches, storey plan, room areas, schedules and reopened drawings'),
+        ('model-bound editable storey issue','bsa coordination issue-storey','bsa_issue_revit_storey','mechanical RVT, local links and checked storey member selection','reopened native plans, schedules and titled DWGs'),
         ('lighting report to editable results sheet','bsa coordination lighting-sheet','bsa_draw_lighting_results','saved DIALux report, two physical pages and room/scene header','editable room dimensions, named surfaces, illuminance, uniformity and power density'),
         ('manufacturer fan performance drawing','bsa coordination fan-curves','bsa_draw_fan_curves','TCF M300 catalogue PDF','six calibrated speed curves, CSV and editable log-scale fan sheet'),
         ('wall openings','bsa ifc-openings run','bsa_author_ifc_openings','issued IFC4 + requests CSV','revised IFC4, schedule, dimensioned wall sheets'),
@@ -78,6 +80,15 @@ def configure(sub):
     commands.add_parser('list',help='List task, CLI, MCP tool and file exchange for each operation')
     commands.add_parser('providers',help='List the registered engineering providers with their capabilities and payload contracts')
     commands.add_parser('upstreams',help='List upstreams, source maintenance boundaries, BSA entries and evidence')
+    prep=commands.add_parser('prepare-storey-views',help='Prepare editable native views for an operator from measured geometry and native member census')
+    prep.add_argument('geometry',type=Path)
+    prep.add_argument('inventory',type=Path)
+    prep.add_argument('--out',type=Path,required=True)
+    for name in ('issue-office','issue-storey'):
+        issue=commands.add_parser(name,help='Issue and reopen native storey drawings using the configured local hosts')
+        issue.add_argument('--models',required=name=='issue-storey',type=Path)
+        if name=='issue-storey':issue.add_argument('--selection',required=True,type=Path)
+        for option in ('out','revit','runner','autocad'):issue.add_argument('--'+option,required=True,type=Path)
     read_storey=commands.add_parser('read-storey',help='Read the whole native storey through the Revit MCP bridge')
     read_storey.add_argument('model',type=Path)
     read_storey.add_argument('--pid',type=int,required=True)
@@ -143,6 +154,15 @@ def configure(sub):
 def dispatch(args):
     if args.operation=='list':
         result=catalogue()
+    elif args.operation=='prepare-storey-views':
+        from .storey_issue import prepare_views
+        result=prepare_views(args.geometry,args.inventory,args.out)
+    elif args.operation=='issue-office':
+        from .public_floor import issue
+        result=issue(args.out,models=args.models,revit=args.revit,runner=args.runner,autocad=args.autocad)
+    elif args.operation=='issue-storey':
+        from .storey_issue import run
+        result=run(args.models,args.selection,args.out,revit=args.revit,runner=args.runner,autocad=args.autocad)
     elif args.operation=='upstreams':
         from .drawing_upstreams import catalogue as upstreams
         result=upstreams()

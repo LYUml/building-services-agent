@@ -2,6 +2,7 @@ import asyncio
 import collections
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +15,35 @@ from bsa.drawing_upstreams import catalogue
 
 
 class StoreyTests(unittest.TestCase):
+    def test_native_room_shaft_and_small_closet_survive_moosas_reload(self):
+        from bsa import storey_rooms
+        def room(key,loops,area):
+            return dict(id=key,uid=str(key),number=str(key),name="Test room",height_mm=3000,area_m2=area,
+                        loops_mm=[[(x,y,1800) for x,y in ring] for ring in loops])
+        shaft=room(1,[[(0,0),(6000,0),(6000,5000),(0,5000)],[(1000,1000),(1600,1000),(1600,1700),(1000,1700)]],29.58)
+        closet=room(2,[[(0,0),(1200,0),(1200,1600),(0,1600)]],1.92)
+        with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{"BSA_PROJECT_ROOT":tmp}):
+            result=storey_rooms.recognise([shaft,closet],Path(tmp)/"rooms")
+        self.assertEqual([row["interior_rings"] for row in result],[1,0])
+        for row,expected in zip(result,[29.58,1.92]):
+            self.assertAlmostEqual(row["recognized_area_m2"],expected)
+        surface=storey_rooms.envelope(shaft)[1]
+        with self.assertRaisesRegex(ValueError,"fails to close"):
+            storey_rooms.closed_voids(surface[:surface.rfind(b"f,0,")])
+
+    def test_printed_schedule_rows_are_bound_to_member_and_position(self):
+        import ezdxf
+        from bsa.storey_sheet_check import schedule_cells
+        drawing=ezdxf.new()
+        layout=drawing.layout()
+        values=["D 17","200 x 100","3.00","0.15","133.3","0.0200"]
+        group={"rows":[{"cells":values}]}
+        for i,value in enumerate(values):
+            layout.add_mtext(value,dxfattribs={"insert":(30+30*i,60)})
+        self.assertEqual(schedule_cells(layout,[group]),6)
+        list(layout.query("MTEXT"))[2].dxf.insert=(90,67)
+        with self.assertRaisesRegex(ValueError,"schedule differs"):schedule_cells(layout,[group])
+
     def test_source_manifest_and_full_review(self):
         root=Path(__file__).resolve().parents[1]
         rows=[v["source_review"] for v in catalogue() if "source_review" in v]

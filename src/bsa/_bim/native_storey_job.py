@@ -1,0 +1,129 @@
+"""Run inside a dedicated Revit external command with project-bound paths from the controller."""
+import json
+import os
+import time
+import traceback
+from Autodesk.Revit import DB
+from System.Collections.Generic import List
+
+
+def publish(path,data):
+    with open(path+".tmp","w",encoding="utf-8") as stream:
+        json.dump(data,stream,ensure_ascii=False,allow_nan=False,default=lambda v:int(str(v)))
+    os.replace(path+".tmp",path)
+
+
+def read_json(path):
+    with open(path,encoding="utf-8-sig") as stream:
+        return json.load(stream)
+
+
+def same(a,b):
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def inspect_documents(doc, original_sheet_ids):
+    sheets = []
+    for sheet in DB.FilteredElementCollector(doc).OfClass(DB.ViewSheet):
+        if sheet.Id.Value in original_sheet_ids or sheet.IsPlaceholder:continue
+        record = dict(number=sheet.SheetNumber,name=sheet.Name,id=sheet.Id.Value,plans=[],schedules=[],titleblocks=[])
+        for block in DB.FilteredElementCollector(doc,sheet.Id).OfCategory(DB.BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType():
+            record["titleblocks"].append(block.UniqueId)
+        for vp_id in sheet.GetAllViewports():
+            viewport = doc.GetElement(vp_id)
+            view = doc.GetElement(viewport.ViewId)
+            notes = [{"text":n.Text,"xy_mm":point_mm(n.Coord),"leaders_mm":[point_mm(leader.End) for leader in n.GetLeaders()]} for n in DB.FilteredElementCollector(doc,view.Id).OfClass(DB.TextNote)
+                     if n.OwnerViewId==view.Id]
+            record["plans"].append(dict(name=view.Name,id=view.Id.Value,scale=view.Scale,
+                level=view.GenLevel.Name if isinstance(view,DB.ViewPlan) and view.GenLevel else None,notes=notes))
+        for instance in DB.FilteredElementCollector(doc,sheet.Id).OfClass(DB.ScheduleSheetInstance):
+            if instance.IsTitleblockRevisionSchedule:continue
+            schedule = doc.GetElement(instance.ScheduleId)
+            grid = schedule.GetTableData().GetSectionData(DB.SectionType.Body)
+            cells = [[schedule.GetCellText(DB.SectionType.Body,i,j) for j in range(grid.FirstColumnNumber,grid.LastColumnNumber+1)]
+                     for i in range(grid.FirstRowNumber,grid.LastRowNumber+1)]
+            record["schedules"].append(dict(name=schedule.Name,id=schedule.Id.Value,cells=cells))
+        sheets.append(record)
+    return sorted(sheets,key=lambda s:s["number"])
+
+
+def export_sheets(doc,sheets,directory):
+    export_ids=List[DB.ElementId]()
+    for sheet in sheets:export_ids.Add(DB.ElementId(sheet["id"]))
+    if sheets:
+        pdf=DB.PDFExportOptions()
+        pdf.Combine=True
+        pdf.FileName="Mechanical floor issue"
+        if not doc.Export(directory,export_ids,pdf):raise ValueError("Native PDF sheet export failed")
+        options=DB.DWGExportOptions()
+        options.MergedViews=True
+        options.TargetUnit=DB.ExportUnit.Millimeter
+        if not doc.Export(directory,"Mechanical",export_ids,options):raise ValueError("Native DWG sheet export failed")
+
+
+def execute_document():
+    if __revit__.ActiveUIDocument is not None:
+        raise ValueError("The native operation requires its own empty Revit session")
+    app = __revit__.Application
+    path = JOB["model"]
+    scope = read_json(JOB["member_index"])
+    members = {int(key):uid for rows in scope["members"].values() for key,uid in rows}
+    opts = DB.OpenOptions()
+    if DB.BasicFileInfo.Extract(path).IsWorkshared:
+        opts.DetachFromCentralOption = DB.DetachFromCentralOption.DetachAndPreserveWorksets
+    doc = app.OpenDocumentFile(DB.ModelPathUtils.ConvertUserVisiblePathToModelPath(path),opts)
+    if doc.IsFamilyDocument or doc.IsLinked or (doc.PathName and not same(doc.PathName,path)):
+        raise ValueError("The private working RVT path does not match the work order")
+    originals = {v.Id.Value for v in DB.FilteredElementCollector(doc).OfClass(DB.ViewSheet)}
+    before = read_storey(doc,scope["level"],JOB["link"],members,scope.get("level_id"))
+    publish(JOB["before"],before)
+    if JOB["action"]=="inventory":
+        if not doc.Close(False):raise ValueError("Could not close the private inventory")
+        return dict(application=app.VersionBuild,operation="inventory")
+    if JOB["action"]=="issue":
+        deadline = time.monotonic()+240
+        while not os.path.isfile(JOB["work"]):
+            if os.path.isfile(os.path.join(os.path.dirname(JOB["work"]),"planning-error.txt")) or time.monotonic()>=deadline:
+                doc.Close(False)
+                raise ValueError("The source-bound room and schedule plan was not available")
+            time.sleep(.25)
+        work = read_json(JOB["work"])
+        author_storey(doc,before,work)
+    elif JOB["action"]=="benchmark":
+        author_submission(doc,before,JOB["benchmark_root"])
+    else:
+        raise ValueError("Unknown native operation")
+    if __revit__.ActiveUIDocument or (doc.PathName and not same(doc.PathName,path)) or doc.IsModifiable:
+        raise ValueError("Native document state changed before saving")
+    save = DB.SaveAsOptions()
+    if doc.IsWorkshared:
+        central = DB.WorksharingSaveAsOptions()
+        central.SaveAsCentral = True
+        save.SetWorksharingOptions(central)
+    target = JOB["issued"]
+    if os.path.exists(target):raise ValueError("An issued RVT already exists")
+    doc.SaveAs(target,save)
+    if doc.IsModified or not doc.Close(False):raise ValueError("The issued model did not close after saving")
+    reopened = app.OpenDocumentFile(target)
+    if not same(reopened.PathName,target) or reopened.IsModified:raise ValueError("The saved issue did not reopen cleanly")
+    after = read_storey(reopened,scope["level"],JOB["link"],members,scope.get("level_id"))
+    sheets = inspect_documents(reopened,originals)
+    publish(JOB["after"],after)
+    publish(JOB["sheets"],sheets)
+    export_sheets(reopened,sheets,JOB["plots"])
+    if reopened.IsModified or not reopened.Close(False):raise ValueError("Could not close the reopened, unmodified issue")
+    return dict(application=app.VersionBuild,saved_closed_reopened=True,level=scope["level"],sheets=len(sheets))
+
+
+try:
+    result = execute_document()
+except Exception:
+    result = dict(error=traceback.format_exc())
+    publish(JOB["receipt"],result)
+    if __revit__.ActiveUIDocument is None:
+        for owned in list(__revit__.Application.Documents):
+            if (owned.IsValidObject and not owned.IsLinked and not owned.IsModified and not owned.IsModifiable and owned.PathName
+                    and any(same(owned.PathName,p) for p in (JOB["model"],JOB["issued"]))):
+                owned.Close(False)
+else:
+    publish(JOB["receipt"],result)

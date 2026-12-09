@@ -143,10 +143,13 @@ def main(argv=None):
             autocad = candidates[0]
     command = [python, '-m', 'bsa.codex_setup', '--python', python, '--refresh']
     revit_mcp = None
+    runner = None
     if os.name == 'nt' and args.profile == 'hvac' and revit and revit.parent.name == 'Revit 2027':
         from setup_revit_mcp import install as install_revit_mcp
+        from setup_pyrevit_runner import install as install_runner
         revit_mcp = install_revit_mcp(owned)
-        command += ['--horizun', revit_mcp['server']]
+        runner = install_runner(ROOT, owned)
+        command += ['--horizun', revit_mcp['server'],'--revit',revit,'--pyrevit-runner',runner]
     if autocad:
         command += ['--autocad', autocad.resolve()]
     run(command + dwg_options)
@@ -176,17 +179,27 @@ def main(argv=None):
                    native_execution_verified=False,
                    host_connection_verified=False, design_accepted=False)
     receipt['revit_mcp'] = revit_mcp
+    receipt['revit_batch_runner'] = str(runner) if runner else None
     receipt['revit_path_present'] = bool(revit)
     receipt_path = owned / 'setup-result.json'
     receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')
     if args.profile == 'hvac' and not args.skip_floor and revit and autocad:
         output = (selected or ROOT) / 'runs' / ('Sales Level 1 ' + uuid.uuid4().hex[:8])
         print(f'Revit and AutoCAD floor output: {output}', flush=True)
-        run([python, '-m', 'bsa.public_floor', '--out', output, '--revit', revit, '--autocad', autocad],
+        run([python, '-m', 'bsa.public_floor', '--out', output, '--revit', revit, '--autocad', autocad]
+            + (['--runner',runner] if runner else []),
             env={**os.environ, 'BSA_PROJECT_ROOT': str(selected or ROOT)})
         receipt.update(floor_model=str(output/'model/M04_01_2024_001.rvt'),
                        floor_dwg=str(output/'issue/sheet/Drawing.dwg'), floor_plot=str(output/'issue/sheet/Drawing.pdf'),
                        floor_evidence=str(output/'issue/floor-sheet.json'), native_execution_verified=True)
+        if runner:
+            delivery=json.loads((output/'delivery.json').read_text(encoding='utf-8'))
+            complete=delivery['whole_storey']
+            plan=next(page for page in complete['cad'] if page['plan_notes'])
+            receipt.update(floor_model=complete['issued'],floor_dwg=plan['dwg'],floor_plot=plan['plot'],
+                           floor_evidence=str(output/'delivery.json'),floor_detail_dwg=delivery['drawing'],
+                           floor_rooms=complete['rooms'],floor_schedule_members=complete['schedule_members'],
+                           floor_sheets=complete['native_sheets'],floor_saved_closed_reopened=complete['saved_closed_reopened'])
         receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')
     print(json.dumps(receipt, indent=2))
     print('Open the selected project in your MCP host. Review project trust normally. Native drawing acceptance still requires reopening and visual plot review.')

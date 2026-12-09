@@ -19,13 +19,13 @@ def labels(architecture, elements, branches):
         notes.extend([
             (room["name"].upper() + " " + room["number"], west+180, north-220),
             (vav["mark"], west+180, y+720),
-            (f'{width:g} x {height:g} mm   {main["flow_l_s"]:g} L/s', x+1900, y+420),
+            ('{:g} x {:g} mm   {:g} L/s'.format(width,height,main["flow_l_s"]), x+1900, y+420),
         ])
         for terminal in row["terminals"]:
             device = by_mark[terminal["tag"]]
             tx, ty = device["xyz_mm"][:2]
             diameter = device["ports"][0]["size_mm"][0]
-            notes.append((f'{device["mark"]}\rD{diameter:g} mm\r{device["flow_l_s"]:g} L/s', tx+385, ty+210))
+            notes.append(('{}\rD{:g} mm\r{:g} L/s'.format(device["mark"],diameter,device["flow_l_s"]), tx+385, ty+210))
     return notes, corners
 
 

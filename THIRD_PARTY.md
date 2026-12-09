@@ -471,3 +471,7 @@ software remain external. HVAC point import reads the data format studied at
 SurajCCtech/HVAC-AI-Autoconnec `7ece1f83fb8e3de0dde3bfb565f825edca978a3f`
 using the existing BSA review code. The floor adapter consumes coordinates and
 checks them in Revit. [Measurements](docs/evidence/floor-placement-and-product.json)
+The Windows native Revit batch jobs use the pyRevit 7.1 external command runner from its GPLv3 release.
+Setup downloads the upstream distribution and verifies the archive, engine DLLs and Windows signature.
+BSA supplies the engineering commands. The package uses a job-local manifest for the selected Revit
+process. [Runtime hashes](locks/pyrevit-runner-windows.json) · [pyRevit source and licence](https://github.com/pyrevitlabs/pyRevit/tree/b3470c90dcd949658bd3bfb071b3ece44cd58004)

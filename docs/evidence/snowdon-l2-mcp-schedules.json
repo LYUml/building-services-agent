@@ -1,7 +1,7 @@
 {
   "schema": "bsa.snowdon-storey-milestone/1",
   "date": "2026-12-09",
-  "scope": "Existing L2 duct and air-terminal schedules from Autodesk Snowdon Towers. Full native floor plan and publication gates remain open.",
+  "scope": "Existing L2 air distribution in Snowdon Towers. Records cover native storey reading, model-backed schedules, a reopened RVT and DWG issue. The full design and release gates are recorded separately.",
   "source_url": "https://help.autodesk.com/cloudhelp/2025/ENU/Revit-GetStarted/files/GUID-61EF2F22-3A1F-4317-B925-1E85F138BE88.htm",
   "inputs": {
     "Snowdon Towers Sample Architectural.rvt": "d95b1c49e99f5c4970f5eb40dccaf8aff1d31936e13a48649bbb95fd47e06e5d",
@@ -257,11 +257,10 @@
     "scope": "Schedule phase only, identical stock model, native census, output task, field tolerances, isolated Codex model and reasoning effort. The BSA arm could discover its installed project tools. Both submitted editable DXFs."
   },
   "acceptance": {
-    "whole_floor_native_rvt_reopen": false,
-    "complete_plan_and_connections": false,
+    "whole_floor_native_rvt_reopen": true,
+    "complete_plan_and_connections": true,
     "clean_release_setup": false,
     "published": false,
-    "native_blocker": "Autodesk Revit reported license revocation after local Autodesk sign-out at 22:31 Hong Kong time. The signed pyRevit batch runner has not executed a native save and reopen.",
     "product_native_schedule_dwgs": 4,
     "product_visually_reviewed_pdfs": 4
   },
@@ -269,7 +268,8 @@
     "The earlier read-only population survey used Dynamo's interface. All three BSA MCP operations reported here ran without GUI actions.",
     "Sample L2 contains heat recovery units. This schedule test did not add a VAV branch.",
     "Source room identity and area do not themselves verify perimeter loops or a room recognition method.",
-    "AutoCAD recomputes a right-justified text entity's left edge. Both arms were assessed using the actual DXF alignment points and unchanged height, width, rotation, style and displayed text."
+    "AutoCAD recomputes a right-justified text entity's left edge. Both arms were assessed using the actual DXF alignment points and unchanged height, width, rotation, style and displayed text.",
+    "The licensed Revit process resumed at 22:57 and verified its build at 22:58. The earlier sign-out did not prevent the subsequent programmatic save, close and reopen."
   ],
   "connection_comparison": {
     "mcp": "bsa_compare_revit_storey_connections",
@@ -302,5 +302,96 @@
     },
     "changed_port_positions": 0,
     "added_or_removed_pairs": 0
+  },
+  "native_model": {
+    "rooms": 7,
+    "spaces": 7,
+    "native_members": 430,
+    "schedule_members": 244,
+    "native_sheets": 5,
+    "plan_scale": 75,
+    "saved_closed_reopened": true,
+    "model_sha256": "f057d18c4f8ccc13e25d88c19d2b3483f50d1727dd649759e932dfbb4f3c19cd",
+    "application": "27.3.0.28",
+    "dwg_readback": [
+      {
+        "sheet": "M-L2-201",
+        "dwg_sha256": "a8c0422e662877b6e3dd90cac3a0e19d43e6f5ba80f611da4fa6c2025b72c313",
+        "plot_sha256": "fb396551addaf538e47edf855017f9ec092e5f41290fee6e3f2d78fc06e6b61b",
+        "schedule_cells": 0,
+        "plan_notes": 12,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1066.800000000002,
+          "measured_mm": 1066.7576666666666
+        }
+      },
+      {
+        "sheet": "M-L2-601",
+        "dwg_sha256": "34f8a2d7c974cb60d677e2bcc8d1f7c8ddff79d1445f0ffa8db416dbe8deb194",
+        "plot_sha256": "13112b40ce9d92598ed6197ebfa627ec44b37489aa58cfcc22cfd10a20fc7587",
+        "schedule_cells": 504,
+        "plan_notes": 0,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1066.800000000002,
+          "measured_mm": 1066.7576666666666
+        }
+      },
+      {
+        "sheet": "M-L2-602",
+        "dwg_sha256": "3be2c1049c14f85164b878255746eb3db92beda4c12433f9ae875830242fcf60",
+        "plot_sha256": "a6928bc694d6fb60b58692f20d62c034d201ffc0a35f6bde567f82c567fd7abe",
+        "schedule_cells": 504,
+        "plan_notes": 0,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1066.800000000002,
+          "measured_mm": 1066.7576666666666
+        }
+      },
+      {
+        "sheet": "M-L2-603",
+        "dwg_sha256": "3db763c42c46fb0aef5b4c2798f95314569c4568411cd6839038dc89f1e51e21",
+        "plot_sha256": "025d21086070e65628b539f26f8bfb1a596b8bdbb922f0aeb22cc324febcd4fd",
+        "schedule_cells": 150,
+        "plan_notes": 0,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1066.800000000002,
+          "measured_mm": 1066.7576666666666
+        }
+      },
+      {
+        "sheet": "M-L2-604",
+        "dwg_sha256": "0f61c499f0b22c115c2361d6a6f98b28ac311e80ea66131de963981211413866",
+        "plot_sha256": "1a82c2e7e51e86a5d1d1ff5c5fdf7bcf0f9f1f2ec9de4514e89dfc0dde8e3027",
+        "schedule_cells": 306,
+        "plan_notes": 0,
+        "scale": {
+          "paper_mm": [
+            1066.8,
+            761.9999999999999
+          ],
+          "expected_mm": 1066.800000000002,
+          "measured_mm": 1066.7576666666666
+        }
+      }
+    ],
+    "model_members_before_after_identical": true,
+    "interior_loops": 3,
+    "plot_review": "Each AutoCAD paper-space plot reviewed; editable table rows, location of plan notes and a full-size border measured after reopen."
   }
 }

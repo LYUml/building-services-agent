@@ -15,7 +15,7 @@ from .host_runtime import OPTIONS,PATH_ARGUMENTS
 SDK_VERSION='1.30.0'
 
 
-def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_release=None,web_ifc_runtime=None,cadquery_python=None,horizun=None,kselect_python=None):
+def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_release=None,web_ifc_runtime=None,cadquery_python=None,horizun=None,kselect_python=None,revit=None,pyrevit_runner=None):
     from mcp.server.fastmcp import FastMCP
     from mcp.types import ToolAnnotations,CallToolResult,ImageContent,TextContent
     from pydantic import BaseModel, ConfigDict, Field
@@ -77,6 +77,21 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
     def bsa_compare_revit_storey_connections(before:str,after:str,tolerance_mm:float=0.1)->dict[str,Any]:
         """Compare two storey observations for added, missing or moved HVAC ports, reciprocal pairs and offsets. File reopening needs its own native evidence."""
         return invoke("bsa.storey_connections.compare",local(before),local(after),tolerance_mm=tolerance_mm)
+
+    @server.tool(annotations=write)
+    def bsa_issue_public_vav_floor(out:str,models:str|None=None)->dict[str,Any]:
+        """Recognize the complete public office floor, author the scheduled native VAV branches, save and reopen the RVT and issue the drawings with the configured local hosts."""
+        if not (revit and pyrevit_runner and options.get("autocad")):
+            raise ValueError("The office issue needs the configured Revit, private runner and AutoCAD hosts")
+        return invoke("bsa.public_floor.issue",local(out),revit=revit,runner=pyrevit_runner,autocad=options["autocad"],
+                      models=local(models) if models else None)
+
+    @server.tool(annotations=write)
+    def bsa_issue_revit_storey(models:str,selection:str,out:str)->dict[str,Any]:
+        """Issue a storey plan and editable Revit schedules from the selected local model copies and a model-bound member selection. Save and reopen the issued copy and export the sheets."""
+        if not (revit and pyrevit_runner and options.get("autocad")):
+            raise ValueError("The native storey issue needs the configured Revit, private runner and AutoCAD")
+        return invoke("bsa.storey_issue.run",local(models),local(selection),local(out),revit=revit,runner=pyrevit_runner,autocad=options["autocad"])
 
     @server.tool(annotations=read)
     def bsa_list_coordination_tools()->list[dict[str,str]]:
@@ -665,6 +680,7 @@ def main():
     create_server(execute_options=options,pdftoppm=a.pdftoppm.resolve() if a.pdftoppm else None,
                   report_font=a.report_font.resolve() if a.report_font else None,
                   web_ifc_runtime=a.web_ifc_runtime, cadquery_python=a.cadquery_python, horizun=a.horizun,kselect_python=a.kselect_python,
+                  revit=a.revit,pyrevit_runner=a.pyrevit_runner,
                   fds_release=a.fds_release.resolve() if a.fds_release else None).run(transport='stdio')
 
 

@@ -27,6 +27,7 @@ OPERATIONS=frozenset('bsa.'+module+'.'+name for module,names in {
     'revit_hvac_placement':'run','revit_terminal_link':'run',
     'revit_floor':'graph','revit_storey_mcp':'run','floor_branches':'plan','floor_network_check':'check','floor_network_sheet':'run',
     'terminal_product':'run', 'report_sheets':'fan lighting','storey_schedule':'run','storey_connections':'compare',
+    'public_floor':'issue', 'storey_issue':'run',
     'project_start':'start', 'engineering_handoff':'template run verify',
     'workflow':'execute', 'workflow_status':'diagnose', 'source_page':'run',
     'visual_transcription':'prepare', 'source_review':'run',

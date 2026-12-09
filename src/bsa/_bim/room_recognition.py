@@ -10,20 +10,22 @@ from . import moosas, workspace
 from .cli import digest
 
 
-def spaces(model):
+def spaces(model, *, interior_rings=False):
     rows = []
     for space in model.spaceList:
         footprint = space.force_2d()
-        if footprint.geom_type != "Polygon" or footprint.interiors:
+        if footprint.geom_type != "Polygon" or (footprint.interiors and not interior_rings):
             raise ValueError("The spatial-polygons/1 exchange requires a single exterior ring")
         rows.append(dict(id=str(space.id), area_m2=float(space.area), height_m=float(space.height),
                          floor_elevation_m=float(space.floor.level + space.floor.offset),
                          is_open=bool(space.is_open()),
                          boundary_vertices=[list(p[:2]) for p in footprint.exterior.coords]))
+        if interior_rings:
+            rows[-1]["interior_rings"] = [[list(p[:2]) for p in ring.coords] for ring in footprint.interiors]
     return sorted(rows, key=lambda row: row["id"])
 
 
-def run(source, out):
+def run(source, out, *, interior_rings=False, single_enclosure=False):
     source, out = Path(source).resolve(), Path(out).resolve()
     if not workspace.allowed(source) or not workspace.intake_output(out) or source.suffix.lower() != ".geo":
         raise ValueError("Select project GEO surfaces and a new project output")
@@ -44,18 +46,25 @@ def run(source, out):
 
             report["dependencies"] = {p: version(p) for p in ("numpy", "shapely", "scipy", "networkx")}
             original = geom.POINT_PRECISION
+            level_area = geom.LEVEL_MIN_AREA
             try:
                 geom.POINT_PRECISION = report["point_grid_m"]
+                if single_enclosure:
+                    # The native storey is identified independently. A shaft or closet alone
+                    # is allowed to occupy less area than MOOSAS's whole-level discovery cutoff.
+                    geom.LEVEL_MIN_AREA = 0.0
+                    report["level_selected_from_native_room"] = True
                 model = transform(str(source), stdout=log)
-                report["spaces"] = spaces(model)
+                report["spaces"] = spaces(model,interior_rings=interior_rings)
                 saved = out / "recognized.xml"
                 model.save(saved)
-                report["saved_reload_matches"] = spaces(MoosasModel.load(saved)) == report["spaces"]
+                report["saved_reload_matches"] = spaces(MoosasModel.load(saved),interior_rings=interior_rings) == report["spaces"]
                 if not report["saved_reload_matches"]:
                     raise ValueError("The saved XML/GEO geometry differs from the recognized room")
                 report["execution"] = "completed"
             finally:
                 geom.POINT_PRECISION = original
+                geom.LEVEL_MIN_AREA = level_area
                 report["point_grid_restored"] = geom.POINT_PRECISION == original
         except Exception as exc:
             traceback.print_exc(file=log)

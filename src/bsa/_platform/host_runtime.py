@@ -6,7 +6,7 @@ PATH_ARGUMENTS={
     'autocad':'file','pdftoppm':'file','energyplus':'file',
     'ifcmcp-python':'file','three-phase-python':'file','graphviz':'file',
     'pdf2plot-python':'file','honeybee-python':'file','report-font':'file',
-    'fds-release':'file',
+    'fds-release':'file','revit':'file','pyrevit-runner':'file',
     'web-ifc-runtime':'directory','cadquery-python':'file','kselect-python':'file','horizun':'file','module-sources':'directory',
     'radiance-bin':'directory','moosas-upstream':'directory','moosas-deps':'directory',
 }

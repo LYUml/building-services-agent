@@ -21,8 +21,14 @@ Both covered all 244 members within the work order's numerical tolerances.
 Two native observations of this existing floor yielded 855 HVAC ports. Of 397 reciprocal
 pairs on the floor, 39 had separated origins at the 0.1 mm comparison tolerance.
 Another 61 references led outside the floor selection. The two observations agreed on
-these conditions. New VAV placement, native plan documentation, a saved RVT reopen and
-the full release installation remain open. [Native results and per-sheet hashes](evidence/snowdon-l2-mcp-schedules.json) · [Floor work order](../benchmarks/whole-floor/brief.json)
+these conditions. A dedicated Revit API job subsequently saved, closed and reopened a copy
+with editable native sheets and itemized schedules. The recovered storey has seven architectural
+rooms, seven mechanical spaces and three measured room voids. On the public Sales Office floor,
+BSA recognized all 16 rooms, retained the original 44 elements and issued two new VAVs and four
+ceiling terminals. The two new discharges carried 100 and 110 L/s. The native issue and the
+paper-space AutoCAD reopening are available through the installed MCP tools.
+The extra pyRevit source origin supplies the signed job-local runner. BSA maintains the native
+reader, family placement, connectors, sheet authoring and drawing reconciliation. [Native results and per-sheet hashes](evidence/snowdon-l2-mcp-schedules.json) · [Floor work order](../benchmarks/whole-floor/brief.json)
 
 BSA maintains the MOOSAS surface-to-room algorithm, space objects and XML/GEO readback
 in its Python package. The provider and native floor planner use this module by default.

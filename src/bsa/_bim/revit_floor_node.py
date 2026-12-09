@@ -11,6 +11,10 @@ def same_path(left, right):
 
 
 def active_copy():
+    if JOB.get("batch"):
+        if __revit__.ActiveUIDocument is not None:
+            raise ValueError("The private API job requires an empty user interface document")
+        return None
     ui = DocumentManager.Instance.CurrentUIApplication.ActiveUIDocument
     if ui is None or not same_path(ui.Document.PathName, JOB.get("anchor", JOB["model"])):
         raise ValueError("The selected standalone RVT must be the active Revit document")
@@ -317,7 +321,7 @@ def run_floor(doc=None, action=None, plan=None):
 
 def publish_native(path, report):
     with open(path + ".tmp", "w", encoding="utf-8") as stream:
-        json.dump(report, stream, indent=2, allow_nan=False)
+        json.dump(report, stream, indent=2, allow_nan=False, default=lambda value:int(str(value)))
     os.replace(path + ".tmp", path)
 
 

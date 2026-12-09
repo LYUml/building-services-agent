@@ -15,6 +15,10 @@ def catalogue():
     early="docs/research/reuse-candidates-2026-11-09.json"
     freecad="docs/cad/OSE_FREECAD_TRIAL.md"
     fittings="docs/air/FITTING_UPSTREAM_SCREEN.md"
+    add("pyrevitlabs/pyRevit","callable","bsa coordination issue-office",
+        "Run a fixed native Revit API job in a dedicated licensed process and close/reopen the working copy",
+        "docs/REUSE_SURVEY.md",source_boundary="external_runtime",source_evidence="locks/pyrevit-runner-windows.json",
+        decision="Setup installs the pinned external command runtime privately. BSA owns the floor authoring and verification code.")
     add("KLEGB/MOOSAS","callable","bsa coordination rooms / floor-plan","Boundary recognition, area and height in the source frame","docs/evidence/native-sales-floor.json",
         source_boundary="vendored_source", source_evidence="src/bsa/_bim/moosas/upstream.json",
         decision="Maintain the recognition geometry and native persistence in BSA.")

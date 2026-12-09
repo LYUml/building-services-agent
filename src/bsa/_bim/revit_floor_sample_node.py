@@ -4,7 +4,7 @@ import time
 
 def sample():
     host = active_copy()
-    app = host.Application
+    app = __revit__.Application if JOB.get("batch") else host.Application
     root = os.path.dirname(JOB["output"])
     if os.path.exists(JOB["output"]) or os.path.exists(os.path.join(root, "inventory.json")):
         raise ValueError("This sample has already started. Preserve its results and select a fresh run.")
@@ -44,10 +44,11 @@ def sample():
 if "JOB" in globals() and JOB["action"] == "sample":
     try:
         import clr
-        clr.AddReference("RevitServices")
         clr.AddReference("RevitAPI")
         from Autodesk.Revit import DB
-        from RevitServices.Persistence import DocumentManager
+        if not JOB.get("batch"):
+            clr.AddReference("RevitServices")
+            from RevitServices.Persistence import DocumentManager
         from System.Collections.Generic import List
         report = sample()
     except Exception:
