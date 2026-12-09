@@ -54,7 +54,7 @@ def setup(work, source, inventory):
     (work/"floor.json").write_text(json.dumps(raw,indent=2),encoding="utf-8")
 
 
-def measure(args):
+def measure(args, *, prompt=None):
     work = args.work.resolve()
     if work.is_relative_to(HERE.parents[1]):
         raise ValueError("Use an external isolated benchmark workspace")
@@ -92,7 +92,8 @@ def measure(args):
     if args.arm=="bsa":
         env["BSA_PROJECT_ROOT"]=str(work)
         cmd.extend(["-c","shell_environment_policy.set.BSA_PROJECT_ROOT="+json.dumps(str(work))])
-    prompt=COMMON+"\n"+PHASES[args.phase]
+    if prompt is None:
+        prompt=COMMON+"\n"+PHASES[args.phase]
     if args.attempt:
         prompt+="\nRead operator-feedback.json for the result of your preceding submission and revise it."
     (log/"prompt.txt").write_text(prompt,encoding="utf-8")

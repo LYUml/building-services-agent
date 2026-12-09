@@ -10,8 +10,9 @@ import venv
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://github.com/LYUml/building-services-agent.git'
 PROFILES = {
-    'cad': ['drawing', 'mcp', 'codex-setup', 'documents', 'modules', 'reports'],
-    'hvac': ['drawing', 'mcp', 'codex-setup', 'documents', 'modules', 'reports', 'network', 'spatial', 'rooms'],
+    'cad': ['drawing', 'mcp', 'codex-setup', 'documents', 'modules', 'reports', 'vector-charts'],
+    'hvac': ['drawing', 'mcp', 'codex-setup', 'documents', 'modules', 'reports', 'vector-charts',
+             'network', 'spatial', 'rooms', 'clash', 'ids', 'bcf', 'section'],
 }
 
 
@@ -124,6 +125,10 @@ def main(argv=None):
         command += ['-c', ROOT / 'locks/hvac-mcp-windows-py312.txt']
     run(command)
     run([python, '-m', 'pip', 'check'])
+    drawing_engines = {}
+    if os.name == 'nt' and args.profile == 'hvac':
+        from setup_drawing_engines import install
+        drawing_engines = install(ROOT, owned, python)
     autocad = args.autocad
     if autocad is None and os.name == 'nt':
         candidates = sorted((Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Autodesk').glob('AutoCAD */accoreconsole.exe'))
@@ -151,7 +156,7 @@ def main(argv=None):
     run([python, '-m', 'bsa.drawing_document', ROOT/'examples/drawing-document.json', '--out', sample],
         env={**os.environ, 'BSA_PROJECT_ROOT': str(owned)})
     print(f'Editable example drawing: {sample / "Drawing.dxf"}')
-    receipt = dict(schema='bsa.setup/1', profile=args.profile, python=str(python),
+    receipt = dict(schema='bsa.setup/1', profile=args.profile, python=str(python), drawing_engines=drawing_engines,
                    skills_installed=True, example_dxf=str(sample/'Drawing.dxf'),
                    skill_count=skills_result['skill_count'],
                    project=str(selected or ROOT), mcp_contract_verified=True, stdio_transport_verified=True,

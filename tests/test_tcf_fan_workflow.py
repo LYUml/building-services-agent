@@ -28,9 +28,9 @@ class TCFFanWorkflowTests(unittest.TestCase):
         _,inputs=validate_plan(root/'plan.json');self.assertIn(root/'extraction/disjoint-paths.json',inputs)
         self.assertIn(ROOT/'src/bsa/_air/rectangular_fan.py',inputs)
 
-    def test_missing_runtime_stays_pending_without_generated_results(self):
+    def test_default_packaged_runtime_replays_source_but_keeps_missing_design_inputs_pending(self):
         r=self.runner['run'](self.root/'missing',PDF,EXTRACTION)
-        self.assertEqual(r['states']['research'],'pending');self.assertFalse((self.root/'missing/workflow/research').exists())
+        self.assertEqual(r['states']['research'],'pending');self.assertTrue((self.root/'missing/workflow/research/tcf-research.json').is_file())
 
     def test_upstream_failure_blocks_research(self):
         path=self.stage('upstream');p=path.parent/'project.json';data=json.loads(p.read_text());data['supply']['total_pressure_pa']=1;p.write_text(json.dumps(data))

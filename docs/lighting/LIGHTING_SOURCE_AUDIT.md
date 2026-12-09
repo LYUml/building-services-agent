@@ -8,7 +8,7 @@ runs. The current HVAC project submission is unchanged.
 
 ## Executed chain
 
-Existing DIALux toolkit CLI → thin lighting provider → module result → common
+Packaged DIALux summary reader → lighting provider → module result → common
 model/input catalogue → HTML report → checkpoint/typed change impact → new
 calculation/report. Existing knowledge retrieval also indexes the verified
 lighting inputs, retaining entity/parameter identity and original JSON pointer.
@@ -25,15 +25,7 @@ per-value role/pointer bindings are checked against the original JSON sources.
 The source adapter expects the existing design/layout/report binding structure;
 it is not a generic importer for arbitrary DIALux projects.
 
-The host must provision `BSA_DIALUX_TOOLKIT_ROOT`, an existing absolute checkout
-at `ade128b7ae446c6ea253776a5ead866280d6bf4a`, with its existing interpreter and
-clean tracked files. The host documents profile supplies pypdf7.0.0. Source
-documents cannot select commands/interpreters. The bridge invokes only the fixed
-`report-read` CLI, verifies the explicit room header and maps its two adjacent
-summary pages to physical pages of the original PDF. Missing configuration
-returns unavailable; extraction/source failures cannot become empty success.
-The upstream root has no identified license (NOASSERTION); no code is vendored
-or redistributed. See ../REUSE_SURVEY.md and THIRD_PARTY.md.
+BSA reads the two selected physical PDF pages with its own English room-summary parser. It checks the same room/scene on both pages, the ground area and heights, measured versus target columns, named workplane, missing-value dashes and unit-bearing space density. The DIALux Toolkit reference at `ade128b7ae446c6ea253776a5ead866280d6bf4a` has no identified root redistribution licence. The BSA parser was implemented from the native printed fields. `bsa coordination lighting-sheet` issues the editable result sheet and `bsa.lighting-source-power` reconciles connected power against the source. [Parser](../../src/bsa/lighting_audit/runtime.py)
 
 ## Real evidence
 
@@ -81,7 +73,7 @@ Private local review entry:
   whole-repository discovery.
 
 Use the existing source-bound workflow/MCP operations with the selected study's
-explicit host project/toolkit roots. `bsa workflow verify` and
+explicit host project root. `bsa workflow verify` and
 `bsa engineering-data verify` reconstruct source evidence; changing source or
 method bytes intentionally invalidates old receipts. Preserve the original
 workflow/checkpoint before revising copied inputs. No original coursework file

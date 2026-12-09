@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/ckjellson/textalloc",
+  "commit": "5ab4319e9798e76e07d05eb105b555855061e05f",
+  "license": "MIT",
+  "upstream_files": {
+    "textalloc/candidates.py": "322873a2f0af7ee6fc5991dbfb894329157d217701e6d09861c9f95ce89a3954",
+    "textalloc/non_overlapping_boxes.py": "3c85397fad53df6649abf7c04a8b5d8af4de58954fb9ce75f543d4a710ca9f20",
+    "textalloc/overlap_functions.py": "705bb9599f645d48b25b8dff063f66dec32eac9b796e4650f807b01b2635a655",
+    "LICENSE": "d9b24521a649d527a63905677809b68dfdd13084c0c249d57ec10605c7a959f6"
+  },
+  "files": {
+    "__init__.py": "908275e42c6ecd3e5c799dd8f1e5b155aa66d35888dd0332184b903805593bfd",
+    "candidates.py": "322873a2f0af7ee6fc5991dbfb894329157d217701e6d09861c9f95ce89a3954",
+    "LICENSE": "d9b24521a649d527a63905677809b68dfdd13084c0c249d57ec10605c7a959f6",
+    "non_overlapping_boxes.py": "61b3035aab30037e621dadcc4a904929451b5e01be9df218fbbeb8a9c12c28d8",
+    "overlap_functions.py": "705bb9599f645d48b25b8dff063f66dec32eac9b796e4650f807b01b2635a655"
+  },
+  "adaptations": "Three allocation modules from PyPI 1.2.4; local package imports. Drawing boxes come from editable DXF. The matplotlib frontend is excluded.",
+  "version": "1.2.4"
+}

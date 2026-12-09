@@ -10,7 +10,6 @@ from bsa.cli import digest
 
 ROOT=Path(__file__).resolve().parents[1]
 
-@unittest.skipUnless((adapter.UPSTREAM/'.git').exists(),'requires pinned upstream checkout')
 class AutoCADScheduleTests(unittest.TestCase):
     def setUp(self):
         temp=tempfile.TemporaryDirectory(dir=ROOT/'runs');self.addCleanup(temp.cleanup);self.root=Path(temp.name)

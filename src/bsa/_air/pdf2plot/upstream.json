@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/adamkucharski/pdf2plot",
+  "commit": "99a8ee1d1e24a0859fea1cd06011280734ab82cb",
+  "license": "MIT",
+  "upstream_files": {
+    "pdf2plot_helper.py": "72ccfed8245478411160013455536e1eb4d4039930bfcde3d00601bef0008b1f",
+    "LICENSE": "1349538ec53a65b9368acd2651f9735babeb1ea56b14564dd44d59c935ada810"
+  },
+  "files": {
+    "__init__.py": "908275e42c6ecd3e5c799dd8f1e5b155aa66d35888dd0332184b903805593bfd",
+    "LICENSE": "1349538ec53a65b9368acd2651f9735babeb1ea56b14564dd44d59c935ada810",
+    "pdf2plot_helper.py": "409aa1357fc6c064be6696437e452d7d36c0d377ac6e598ffa4abe94a3a5bca3"
+  },
+  "adaptations": "Portable vector renderer and anchor/export helper. BSA calls its calibration in process and omits the optional matplotlib preview on engineering CSV exports."
+}

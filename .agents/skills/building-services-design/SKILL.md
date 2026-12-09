@@ -10,6 +10,8 @@ Use `bsa coordination providers` for the installed analysis and exchange provide
 The [coordination guide](../../../docs/workflow/COORDINATION_TOOLS.md) includes
 source-backed examples, native file checks and the supported scope of each task.
 
+Use `bsa coordination terminal-product` for saved GRD selections, `lighting-sheet` for a two-page English DIALux room summary, and `fan-curves` for the TCF M300 native vector chart. The installed source also provides view packing, callout placement and CAD schedule editing. Match the page, unit and calculation surface before carrying any value into a project issue.
+
 For a supply-duct plan or revision, trace flow from the source to each specified
 outlet before placing airflow labels. Split the run at each takeoff. For a
 single-source tree with specified terminal duties and no other flow paths,
@@ -436,7 +438,7 @@ For a reviewed single-system HVAC plan, use `python -m bsa.hvac_package <plan.js
 
 For HVAC coursework, use `mep-network-analysis` to build a source-classified `air_allocation` producer, then `terminal_throw` and `duct_schedule` consumers with `depends_on` on that producer. Omit duplicate consumer flow/turndown inputs; explicit terminal membership binds the supply tree. Duct sections may screen sourced candidate dimensions, retaining failures. Read docs/air/AIR_ALLOCATION.md and docs/air/DUCT_SCHEDULE.md for the actual contracts. For an existing single-line sheet, docs/cad/DUCT_SHEET.md provides source/centreline/TEXT-bound schedule updates; chain `duct_sheet_native` to that producer for fresh AutoCAD save/reopen/scaled plotting. Actual plotted-page review remains separate from machine execution. Keep requirements for original sources, ADPI, routing, jurisdiction rules and final CAD/report acceptance alongside calculations; successful numerical tasks do not accept those requirements.
 
-For source-native TCF graph research, workflow tcf_fan_research inherits a rectangular native producer and takes pdf/extraction/basis. Use explicit --pdf2plot-python at CLI level; never a plan executable. Require sourced inlet pressure/speed, native source speed order and all artifact checks. Missing runtime remains pending without output. Numerical endpoint success cannot clear this research-only pending task or downstream acceptance; use diagnosis actions to preserve unresolved source/manufacturer/installation/hardware requirements. Read docs/air/RECTANGULAR_FAN.md.
+For source-native TCF graph research, workflow tcf_fan_research inherits a rectangular native producer and takes pdf/extraction/basis. The Setup profile supplies the vector reader and calibration. Require sourced inlet pressure/speed, native source speed order and all artifact checks. Numerical endpoint success cannot clear this research-only pending task or downstream acceptance; use diagnosis actions to preserve unresolved source/manufacturer/installation/hardware requirements. Read docs/air/RECTANGULAR_FAN.md.
 
 Use diagnosis.json `actions` as a source-bound, deduplicated recovery queue. Each root includes its recorded scope, evidence, input blockers, affected tasks and full affected requirement records. Resolve actual source/runtime/adapter issues, then execute a new run; this queue does not infer engineering causes, select repairs, resume tasks or approve requirements. Keep independent manual-review roots visible. Add --review <new-file-outside-run.json> to the unified workflow command to prepare the pending full-requirement review in the same invocation.
 

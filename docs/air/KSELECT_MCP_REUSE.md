@@ -2,9 +2,8 @@
 
 `bsa coordination terminal-product` and `bsa_verify_terminal_product` now check one
 to ten scheduled marks through the pinned 0.1.1 upstream report verifier and generate
-an editable product schedule. Configure `--kselect-python` with the toolkit's isolated
-interpreter. The CLI also accepts `--autocad` for DWG creation, a separate native
-reopen and fixed-scale plot. MCP receives the executable paths at server startup.
+an editable product schedule. The BSA package contains the Apache-2.0 request validator and PDF verifier from the pinned toolkit. Both CLI and MCP use the installed BSA interpreter. Supply `--autocad` for DWG creation, independent reopening and a fixed-scale plot.
+
 The input schema is `bsa.terminal-product/1`. Each entry in `terminals` supplies a
 unique `mark`, project PDF path and `request` with model, neck_in, module, border,
 airflow and airflow_unit. The upstream verifier checks all seven selection conditions.
@@ -17,13 +16,9 @@ marks, border, units, duties, pressure, throw and NC were visually checked. A
 wrong neck and a wrong airflow were both rejected. The public floor uses a different
 152.4 mm neck. Its schedule retains the values from its own native families.
 
-The user-owned [K-Select Agent Toolkit](https://github.com/LYUml/k-select-agent-toolkit)
-0.1.1 at commit `3eecd3710e976927c4b7c639900e833d12150453` is consumed through
-its existing MCP stdio server. No duplicate MCP, GUI backend or catalogue engine
-is added. Its Apache-2.0 license and NOTICE identify the bundled CLI-Anything REPL
-at `34f519533bc175d2fe287ab8316b0dd99bb9cc43`; manufacturer executables/databases
-are separate proprietary software. No upstream source or native PDF is published
-in this repository.
+BSA maintains the portable verifier from commit `3eecd3710e976927c4b7c639900e833d12150453` under `src/bsa/_air/kselect`. Its Apache-2.0 licence, upstream NOTICE and file hashes ship with both wheel and ZIP. Users supply their native selection PDFs. [Source manifest](../../src/bsa/_air/kselect/upstream.json)
+
+### Earlier live-toolkit trial
 
 Actual initialize/get_capabilities/get_status/verify_result calls execute using
 the toolkit's isolated installed runtime. The live session is blocked by an

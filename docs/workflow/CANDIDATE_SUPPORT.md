@@ -83,8 +83,7 @@ whitelist; other capabilities retain their original execution paths.
 No computer-use mechanism is needed by these MCP adapter execution paths.
 AutoCAD work uses explicit host native processes and saved-data adapters.
 Software installation/licensing, file access, startup executable paths, font and
-plotting configuration are host preparation. External tools such as K-Select
-retain their own integration scope. The catalogue does not imply their
+plotting configuration are host preparation. Saved GRD selections and DIALux reports use the local BSA parsers. The catalogue does not imply their
 GUI or API is controlled by this server. Source interpretation, visual inspection,
 missing manufacturer facts and engineering decisions still require the host AI
 or a reviewer; they are not silently approved by tool success.

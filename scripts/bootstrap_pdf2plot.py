@@ -1,22 +1,17 @@
-"""Fetch exact MIT upstream helper files; optionally create isolated pinned runtime."""
+"""Locate the shipped MIT vector helper; optionally recreate the legacy isolated test runtime."""
 import argparse
-from hashlib import sha256
-import json
 from pathlib import Path
 import subprocess
 import sys
-from urllib.request import urlopen
 ROOT=Path(__file__).resolve().parents[1]
 
 
 def run(install=False):
-    lock=json.loads((ROOT/'adapters/pdf2plot/lock.json').read_text())
-    destination=ROOT/'tools'/('pdf2plot-'+lock['commit'][:7]);destination.mkdir(parents=True,exist_ok=True)
-    for name,expected in lock['files'].items():
-        path=destination/name
-        data=path.read_bytes() if path.exists() else urlopen('https://raw.githubusercontent.com/adamkucharski/pdf2plot/'+lock['commit']+'/'+name,timeout=30).read()
-        if sha256(data).hexdigest()!=expected:raise ValueError('upstream file pin mismatch: '+name)
-        if not path.exists():path.write_bytes(data)
+    sys.path.insert(0, str(ROOT/'src'))
+    from bsa.vector_calibration import provenance
+    from bsa.pdf2plot import pdf2plot_helper
+    provenance()
+    destination=Path(pdf2plot_helper.__file__).parent
     if install:
         runtime=ROOT/'tools/pdf2plot-runtime';python=runtime/'Scripts/python.exe'
         if not python.exists():subprocess.run([sys.executable,'-m','venv',str(runtime)],check=True)

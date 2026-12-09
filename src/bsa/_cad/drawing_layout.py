@@ -1,6 +1,5 @@
 """Pack declared 2D views with pinned rectpack, preserving model dimensions."""
 import copy
-import importlib.metadata
 import json
 import math
 from pathlib import Path
@@ -14,12 +13,9 @@ from .cli import digest
 
 
 def upstream():
-    import rectpack
-    pin=json.loads((Path(__file__).resolve().parents[3]/'third_party/rectpack-0.2.2.json').read_text())
-    if importlib.metadata.version('rectpack')!=pin['version']:raise ValueError('Pinned rectpack0.2.2 required')
-    folder=Path(rectpack.__file__).parent
-    if any(digest(folder/name)!=sha for name,sha in pin['runtime_files'].items()):raise ValueError('Pinned rectpack source changed')
-    return rectpack,pin
+    from . import rectpack
+    from .packaged_source import manifest
+    return rectpack, manifest(Path(rectpack.__file__).parent)
 
 
 def compose(spec):

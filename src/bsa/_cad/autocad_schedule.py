@@ -1,20 +1,16 @@
 """Source-calculated duct schedules written with a pinned upstream DXF backend."""
 import argparse
 import json
-import importlib.metadata
-import os
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import ezdxf
 from . import air_allocation,duct_schedule,duct_sheet,duct_sheet_native,duct_equivalent,air_load,service_areas,air_tree_flow,native_cad,cad_sheet
-from .autocad_source import local,UPSTREAM,COMMIT
+from .autocad_source import local,COMMIT
 from . import autocad_source,cad_intake,workspace
 from .cli import digest
 from .workspace import ROOT,project_root
 
-WORKER=ROOT/'scripts/write_uc4n_schedule.py'
+from . import cad_schedule_entities as entities
 SCOPE='Fresh source calculations and bounded table/flow-arrow writing; original assignment and engineering/visual gaps remain'
 CONTROLS=[air_allocation,duct_schedule,duct_sheet,duct_sheet_native,duct_equivalent,air_load,service_areas,air_tree_flow,native_cad,cad_sheet,autocad_source,cad_intake,workspace]
 
@@ -29,7 +25,7 @@ def source_files(source,project,binding,allocation_project,native_settings,autoc
     if allocation_project:
         path=Path(allocation_project).resolve();data=json.loads(path.read_text())
         files.extend([local(path.parent/data['boundary']),*map(local,air_allocation.reference_files(path,data))])
-    files.extend([Path(__file__),WORKER,*[Path(m.__file__) for m in CONTROLS]])
+    files.extend([Path(__file__),*entities.methods(),*[Path(m.__file__) for m in CONTROLS]])
     if autocad is not None:files.append(Path(autocad).resolve())
     return set(p.resolve() for p in files)
 
@@ -69,11 +65,9 @@ def run(source,project,binding,out,*,allocation_project=None,native_settings=Non
         target=out/'Supply Air Distribution.dxf'
         request=dict(source=str(source),source_sha256=digest(source),target=str(target),edits=edits,arrow_layer=arrow_layer,arrows=arrows)
         request_path=out/'writer-request.json';request_path.write_text(json.dumps(request,indent=2),encoding='utf-8')
-        temp=out/'temp';temp.mkdir();env={**os.environ,'BSA_PROJECT_ROOT':str(project_root() or ROOT),'CAD_LAUNCH':'never','ALLOWED_PATHS':str(project_root() or ROOT),'TEMP':str(temp),'TMP':str(temp)}
-        completed=subprocess.run([sys.executable,'-X','utf8',str(WORKER),str(request_path)],cwd=ROOT,env=env,text=True,encoding='utf-8',capture_output=True)
-        (out/'writer.log').write_text(completed.stdout+completed.stderr,encoding='utf-8')
-        result['worker_returncode']=completed.returncode
-        if completed.returncode:raise ValueError('Pinned upstream writing failed; inspect writer.log')
+        writer=entities.write(request)
+        (out/'writer.json').write_text(json.dumps(writer,indent=2),encoding='utf-8')
+        result['worker_returncode']=0
         layers=json.loads(Path(native_settings).read_text())['layers'] if native_settings else sorted({original.entitydb[e['handle']].dxf.layer for e in edits}|({arrow_layer} if arrows else set()))
         comparison=correspondence(source,expected,target,layers)
         result.update(status='written',sections=len(schedule['sections']),bound_cells=len(edits),changed_cells=sum(e['before']!=e['text'] for e in edits),arrow_lines=len(arrows),upstream_commit=COMMIT,layers=layers,comparison=comparison,original_blocks_preserved=True,original_modelspace_preserved_except_bound_cells=True)
@@ -100,9 +94,8 @@ def verify(out):
     for name,sha in record['artifacts'].items():
         path=(out/name).resolve()
         if not path.is_relative_to(out) or not path.is_file() or digest(path)!=sha:raise ValueError('Schedule drawing artifact changed')
-    if subprocess.check_output(['git','-C',str(UPSTREAM),'rev-parse','HEAD'],text=True).strip()!=COMMIT or subprocess.check_output(['git','-C',str(UPSTREAM),'status','--porcelain'],text=True).strip():raise ValueError('Upstream source changed')
     writer=json.loads((out/'writer.json').read_text())
-    if writer['upstream_commit']!=COMMIT or writer['versions']!={k:importlib.metadata.version(k) for k in ['ezdxf','pydantic','numpy']} or writer['source_unchanged'] is not True or writer['target_sha256']!=digest(out/'Supply Air Distribution.dxf'):raise ValueError('Upstream writer identity differs')
+    if writer['upstream_commit']!=COMMIT or writer['versions']!=entities.versions() or writer['source_unchanged'] is not True or writer['target_sha256']!=digest(out/'Supply Air Distribution.dxf'):raise ValueError('Upstream writer identity differs')
     # Reconstruct the numerical producer and expected edits separately from saved assertions.
     with tempfile.TemporaryDirectory(dir=out.parent,prefix='schedule-audit-') as folder:
         temp=Path(folder);options={}

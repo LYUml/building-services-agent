@@ -12,7 +12,7 @@ remove grids, smooth data, fit engineering correlations or accept duct designs.
 
 Reuse: [Huang Jianing's scientific-plot-digitizer](https://github.com/huangjn58/scientific-plot-digitizer)
 commit `165b2b3e954e7185359e37f274d9c2dc5b1304f6`, MIT, copyright2026 Huang Jianing.
-The original script and license are retained in third_party/scientific-plot-digitizer.
+The original script and license are retained in src/bsa/_workflow/plot_digitizer.
 Only its pixel_to_data function is invoked; its executable path is fixed and its
 SHA256 is checked before loading. The upstream automatic-mask CLI is not invoked.
 No full upstream skill installation or automatic extraction integration is claimed.

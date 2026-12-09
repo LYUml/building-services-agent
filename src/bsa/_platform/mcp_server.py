@@ -72,6 +72,22 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
         return catalogue()
 
     @server.tool(annotations=write)
+    def bsa_draw_lighting_results(pdf:str,pages:list[int],header:str,out:str,native_sheet:bool=False)->dict[str,Any]:
+        """Draw an editable lighting results schedule from the selected physical report pages."""
+        if native_sheet and not options.get('autocad'):
+            raise ValueError('Configure AutoCAD for native lighting sheets')
+        return invoke('bsa.report_sheets.lighting',local(pdf),pages,header,local(out),
+                      autocad=options.get('autocad') if native_sheet else None)
+
+    @server.tool(annotations=write)
+    def bsa_draw_fan_curves(pdf:str,out:str,native_sheet:bool=False)->dict[str,Any]:
+        """Read six TCF M300 speed curves, calibrate native vector points and issue an editable sheet."""
+        if native_sheet and not options.get('autocad'):
+            raise ValueError('Configure AutoCAD for native fan sheets')
+        return invoke('bsa.report_sheets.fan',local(pdf),local(out),
+                      autocad=options.get('autocad') if native_sheet else None)
+
+    @server.tool(annotations=write)
     def bsa_verify_terminal_product(schedule:str,out:str,native_sheet:bool=False)->dict[str,Any]:
         """Verify saved native diffuser reports against scheduled marks and draw their measured performance."""
         if native_sheet and not options.get('autocad'):

@@ -3,7 +3,6 @@ from bsa import module_source
 import argparse
 import json
 import importlib.metadata as metadata
-import importlib
 from pathlib import Path
 
 RECEIPTS=('drawing-result.json','layout-result.json','labels-result.json','revision-result.json',
@@ -35,18 +34,8 @@ def workflow_inputs(project):
         files.add(path)
 
     def upstream(name):
-        if name == 'rectpack':
-            pinfile = workspace.ROOT/'third_party'/'rectpack-0.2.2.json'
-        else:
-            from .drawing_labels import PIN_FILE
-            pinfile = PIN_FILE
-        pin=json.loads(pinfile.read_text());folder=Path(importlib.import_module(name).__file__).resolve().parent
-        if metadata.version(name)!=pin['version']:raise ValueError('Pinned drawing upstream required: '+name)
-        files.add(pinfile)
-        for relative,expected in pin['runtime_files'].items():
-            path=folder/relative
-            if digest(path)!=expected:raise ValueError('Drawing upstream source changed: '+name)
-            files.add(path)
+        from .packaged_source import sources
+        files.update(sources(Path(__file__).parent / name))
 
     if schema=='bsa.drawing-document/1':drawing_document.validate(spec)
     elif schema=='bsa.drawing-layout/1':

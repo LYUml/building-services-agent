@@ -1,7 +1,6 @@
 """Source-bound manual raster points using pinned upstream axis calibration."""
 import argparse
 import csv
-import importlib.util
 import json
 import math
 from importlib.metadata import version
@@ -9,18 +8,17 @@ from pathlib import Path
 
 from PIL import Image
 from .cli import digest
-from .workspace import allowed
+from .workspace import ROOT, allowed
 
-ROOT=Path(__file__).resolve().parents[3]
-UPSTREAM=ROOT/'third_party/scientific-plot-digitizer/digitize_plot.py'
+from . import workspace
+UPSTREAM=Path(__file__).with_name('plot_digitizer')/'digitize_plot.py'
 UPSTREAM_SHA256='04c988d25acf72c127d9b575a44df22c8823a1d8d4f02b5c3c4f96405050834c'
 
 
 def upstream():
     if digest(UPSTREAM)!=UPSTREAM_SHA256:raise ValueError('Pinned upstream digitizer changed')
-    spec=importlib.util.spec_from_file_location('bsa_pinned_raster_digitizer',UPSTREAM)
-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-    return module.pixel_to_data
+    from .plot_digitizer.digitize_plot import pixel_to_data
+    return pixel_to_data
 
 
 def number(value):
@@ -39,7 +37,7 @@ def run(project,out):
     for axis in axes.values():
         if not isinstance(axis,dict) or set(axis)!={'quantity','unit'} or any(not isinstance(v,str) or not v.strip() for v in axis.values()):raise ValueError('Nonempty axis quantity/unit required')
     pins={str(project):before,str(Path(__file__)):digest(Path(__file__)),str(UPSTREAM):UPSTREAM_SHA256,
-          str(ROOT/'src/bsa/_platform/workspace.py'):digest(ROOT/'src/bsa/_platform/workspace.py')}
+          str(Path(workspace.__file__)):digest(Path(workspace.__file__))}
     for name in ('source','image'):
         entry=data[name]
         if set(entry)!=({'path','sha256','locator'} if name=='source' else {'path','sha256'}):raise ValueError('Exact source/image identity required')

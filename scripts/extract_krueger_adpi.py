@@ -19,12 +19,13 @@ def digest(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def extract(pdf,output):
     import fitz
     from extract_tcf_vectors import split_lines
+    from bsa.vector_calibration import provenance, export_paths
     pdf,output=Path(pdf).resolve(),Path(output).resolve()
     project=Path(__import__('os').environ.get('BSA_PROJECT_ROOT',ROOT)).resolve()
     if not pdf.is_relative_to(project) or not output.is_relative_to(project) or output.exists() or output==pdf or output in pdf.parents:raise ValueError('Explicit selected project and fresh separate output required')
-    lock=json.loads((ROOT/'adapters/pdf2plot/lock.json').read_text(encoding='utf-8'))
-    helper=ROOT/'tools/pdf2plot-99a8ee1/pdf2plot_helper.py'
-    if digest(pdf)!=SOURCE_SHA or digest(helper)!=lock['files']['pdf2plot_helper.py'] or importlib.metadata.version('PyMuPDF')!='1.26.7':raise ValueError('Exact source/helper/runtime required')
+    lock=provenance()
+    if digest(pdf)!=SOURCE_SHA or importlib.metadata.version('PyMuPDF')!='1.26.7':
+        raise ValueError('Exact source and pinned PDF reader required')
     with fitz.open(pdf) as source:
         page=source[10];drawings=page.get_drawings();text=page.get_text()
         if 'CIRCULAR CEILING PATTERN' not in text or '80 Btuh/ft' not in text:raise ValueError('Type 3 source/legend differs')
@@ -41,10 +42,7 @@ def extract(pdf,output):
     output.mkdir(parents=True)
     raw=dict(canvas=dict(height=height),paths=[dict(id=i,points=[dict(x=x,y=height-y) for x,y in f]) for i,f in enumerate(fragments)])
     raw_path=output/'native-paths.json';raw_path.write_text(json.dumps(raw),encoding='utf-8')
-    command=[sys.executable,'-X','utf8',str(helper),'export',str(raw_path),'--x-left',f'@{left}:0','--x-right',f'@{right}:2.5','--y-bottom',f'@{bottom}:60','--y-top',f'@{top}:100','--data','0','1','2','3','4','--output',str(output/'calibrated.csv')]
-    process=subprocess.run(command,capture_output=True,text=True,encoding='utf-8')
-    (output/'export.log').write_text(process.stdout+process.stderr,encoding='utf-8')
-    if process.returncode:raise ValueError('Unchanged upstream linear calibration failed')
+    export_paths(raw_path, output/'calibrated.csv', (left,0), (right,2.5), (bottom,60), (top,100), range(5))
     with (output/'calibrated.csv').open(encoding='utf-8') as f:csv_rows=list(csv.DictReader(f))
     reconstructed=[];maximum=0
     for index,(fragment,load) in enumerate(zip(fragments,[20,40,40,60,80]),1):

@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/LYUml/k-select-agent-toolkit",
+  "commit": "3eecd3710e976927c4b7c639900e833d12150453",
+  "license": "Apache-2.0",
+  "upstream_files": {
+    "cli_anything/kselect/core.py": "4c7cbc281c9029f35ff744ce74649f5f138f26ba51cb379613b5cd8b5244243c",
+    "LICENSE": "0cff1a8ac2a381870a2c57cbe9b25f95bea0925b39b7fbf6a04ec23df7c77760",
+    "NOTICE": "9413c91366abe98cbe4237c153d5e06581062c3e47da452a488295f39bedb9c6"
+  },
+  "files": {
+    "__init__.py": "908275e42c6ecd3e5c799dd8f1e5b155aa66d35888dd0332184b903805593bfd",
+    "core.py": "4c7cbc281c9029f35ff744ce74649f5f138f26ba51cb379613b5cd8b5244243c",
+    "LICENSE": "0cff1a8ac2a381870a2c57cbe9b25f95bea0925b39b7fbf6a04ec23df7c77760",
+    "NOTICE": "9413c91366abe98cbe4237c153d5e06581062c3e47da452a488295f39bedb9c6"
+  },
+  "adaptations": "Portable request and saved GRD PDF verifier; unchanged upstream source. No manufacturer application or catalogues."
+}

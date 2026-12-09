@@ -101,8 +101,10 @@ def process(source, out, cadquery_python, *, action='run', autocad=None):
     source, out = Path(source).resolve(), Path(out).resolve()
     if not workspace.allowed(source) or not workspace.intake_output(out) or out==source or out in source.parents or action not in ('run','verify'):
         raise ValueError('Use a project fitting source and a separate output within the selected workspace')
-    if not cadquery_python or not Path(cadquery_python).is_file():
-        raise ValueError('Configure the host Python from the pinned CadQuery runtime')
+    if cadquery_python is None:
+        cadquery_python = workspace.ROOT / '.bsa/cadquery/Scripts/python.exe'
+    if not Path(cadquery_python).is_file():
+        raise ValueError('Run the Windows HVAC Setup profile or supply a pinned CadQuery interpreter')
     spec = cadquery_rect_round.validate(json.loads(source.read_text(encoding='utf-8-sig')))
     operands = [row['id'].casefold()+suffix for row in spec['cases'] for suffix in ('','-inner','-outer')]
     if len(operands)!=len(set(operands)):

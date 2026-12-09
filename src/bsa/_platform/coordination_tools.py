@@ -1,4 +1,5 @@
 """Discover task-level drawing tools and invoke existing model and geometry providers."""
+import argparse
 import json
 from importlib import import_module
 from pathlib import Path
@@ -9,6 +10,8 @@ from . import workspace
 
 def catalogue():
     rows = [
+        ('lighting report to editable results sheet','bsa coordination lighting-sheet','bsa_draw_lighting_results','saved DIALux report, two physical pages and room/scene header','editable room dimensions, named surfaces, illuminance, uniformity and power density'),
+        ('manufacturer fan performance drawing','bsa coordination fan-curves','bsa_draw_fan_curves','TCF M300 catalogue PDF','six calibrated speed curves, CSV and editable log-scale fan sheet'),
         ('wall openings','bsa ifc-openings run','bsa_author_ifc_openings','issued IFC4 + requests CSV','revised IFC4, schedule, dimensioned wall sheets'),
         ('independent wall sections','bsa ifc-openings sections','bsa_section_ifc_openings','issued IFC4, requests, revised issue and tolerance','web-ifc cross-sections and contour residuals'),
         ('issued IFC properties','bsa ifc-openings ids','bsa_audit_opening_ids','opening issue and requested properties','buildingSMART IDS and IfcTester audit'),
@@ -72,10 +75,18 @@ def configure(sub):
     commands.add_parser('list',help='List task, CLI, MCP tool and file exchange for each operation')
     commands.add_parser('providers',help='List the registered engineering providers with their capabilities and payload contracts')
     commands.add_parser('upstreams',help='List upstreams, source maintenance boundaries, BSA entries and evidence')
+    for name in ('lighting-sheet', 'fan-curves'):
+        report = commands.add_parser(name, help='Issue an editable sheet from a saved native report')
+        report.add_argument('pdf', type=Path)
+        report.add_argument('--out', type=Path, required=True)
+        report.add_argument('--autocad', type=Path, help='AutoCAD Core Console for DWG reopen and plot')
+        if name == 'lighting-sheet':
+            report.add_argument('--pages', type=int, nargs=2, required=True)
+            report.add_argument('--header', required=True, help='Room and light scene as printed in the report')
     product=commands.add_parser('terminal-product',help='Verify native K-Select PDFs and draw a diffuser product schedule')
     product.add_argument('schedule',type=Path)
     product.add_argument('--out',type=Path,required=True)
-    product.add_argument('--kselect-python',type=Path,required=True)
+    product.add_argument('--kselect-python', type=Path, help=argparse.SUPPRESS)
     product.add_argument('--autocad',type=Path,help='AutoCAD Core Console for native save, reopen and plot')
     module=commands.add_parser('module',help='Run a source-bound request with a selected registered provider and verify its result')
     module.add_argument('request',type=Path);module.add_argument('--provider',required=True);module.add_argument('--out',type=Path,required=True)
@@ -85,7 +96,7 @@ def configure(sub):
     room.add_argument('--moosas-upstream',type=Path);room.add_argument('--moosas-deps',type=Path)
     fitting=commands.add_parser('fitting',help='Build or reopen a CadQuery fitting and its editable collar sections')
     fitting.add_argument('action',choices=('run','verify'));fitting.add_argument('source',type=Path)
-    fitting.add_argument('--out',type=Path,required=True);fitting.add_argument('--cadquery-python',type=Path,required=True)
+    fitting.add_argument('--out',type=Path,required=True);fitting.add_argument('--cadquery-python',type=Path,help='Override the Setup-managed CadQuery interpreter')
     fitting.add_argument('--autocad',type=Path,help='Produce and reopen DWG and a fixed-scale PDF')
     native=commands.add_parser('revit-terminal',help='Place or verify one reviewed native Revit air terminal and its straight duct in a working copy')
     native.add_argument('action',choices=('connect','verify'))
@@ -119,6 +130,12 @@ def dispatch(args):
     elif args.operation=='terminal-product':
         from .terminal_product import run
         result=run(args.schedule,args.out,args.kselect_python,autocad=args.autocad)
+    elif args.operation in ('lighting-sheet', 'fan-curves'):
+        from . import report_sheets
+        if args.operation == 'lighting-sheet':
+            result = report_sheets.lighting(args.pdf, args.pages, args.header, args.out, autocad=args.autocad)
+        else:
+            result = report_sheets.fan(args.pdf, args.out, autocad=args.autocad)
     elif args.operation=='providers':
         result=providers()
     elif args.operation=='module':

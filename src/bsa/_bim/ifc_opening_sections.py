@@ -45,9 +45,12 @@ def check(source, requests, issue, node='node', tolerance_mm=None, *, runtime=No
             normal = wall.frame[:3,1]
             origin = wall.frame[:3,3] + normal*wall.size[1]*fraction
             planes.append(dict(host=guid, fraction=fraction, normal=web_coords(normal), point=web_coords(origin)))
-    runtime = Path(runtime or workspace.ROOT/'adapters/web-ifc').resolve()
+    managed = workspace.ROOT / '.bsa/web-ifc'
+    runtime = Path(runtime or (managed if managed.is_dir() else workspace.ROOT/'adapters/web-ifc')).resolve()
+    if node == 'node' and (runtime / 'node/node.exe').is_file():
+        node = str(runtime / 'node/node.exe')
     if not (runtime/'node_modules/web-ifc/web-ifc-node.wasm').is_file():
-        raise ValueError('Install the pinned web-ifc package with npm ci in the host web-ifc runtime directory')
+        raise ValueError('Run the Windows HVAC Setup profile or supply a pinned web-ifc runtime')
     process = subprocess.run([node, str(Path(__file__).with_name('wall-sections.cjs')), str(source), str(revised), str(runtime)],
                              input=json.dumps(planes), text=True, capture_output=True, timeout=180)
     if process.returncode:

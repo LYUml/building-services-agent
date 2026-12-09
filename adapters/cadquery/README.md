@@ -7,8 +7,7 @@ has LGPL-2.1 with the OCCT exception. Notices are in THIRD_PARTY.md.
 
 `bsa coordination fitting run` and `verify` now call this isolated worker and
 measure the saved STEP to produce editable collar details. The MCP tools are
-`bsa_make_fitting_detail` and `bsa_verify_fitting_detail`. Set the host's
-`--cadquery-python` for both. See the [accepted measurements and scope](../../docs/workflow/COORDINATION_TOOLS.md).
+`bsa_make_fitting_detail` and `bsa_verify_fitting_detail`. Windows HVAC Setup provisions the worker automatically. Both operations accept an optional host override through `--cadquery-python`. See the [accepted measurements and scope](../../docs/workflow/COORDINATION_TOOLS.md).
 
 For the standalone geometry worker:
 Use an isolated environment and expose this repository's src through PYTHONPATH.

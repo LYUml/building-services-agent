@@ -51,9 +51,23 @@ schedule. Use the separate [K-Select input and output contract](../air/KSELECT_M
 
 The [reopened delivery record](../evidence/coordination-tools.json) contains measured values, artifact hashes and review scope. The [historical reuse survey](../REUSE_SURVEY.md) records prior tools, trials and host limitations. [Wall benchmark](../../benchmarks/ifc-openings/README.md) · [Fitting benchmark](../../benchmarks/fitting-detail/README.md)
 
+## Installed report drawings
+
+The source ZIP and wheel contain the engineering modules used by these commands. Setup provisions their pinned Python dependencies. Native DWG save, reopen and plotting use the installed AutoCAD Core Console supplied with `--autocad`.
+
+| Task | Normal entry | Result |
+| --- | --- | --- |
+| Diffuser selection | `bsa coordination terminal-product selection.json --out issue` | HV-02, editable selection cells, seven identity/duty checks and source hashes |
+| Fan catalogue | `bsa coordination fan-curves tcf-m300.pdf --out issue` | HV-03, six editable log-scale polylines, native source paths and CSV |
+| Lighting room summary | `bsa coordination lighting-sheet report.pdf --pages 254 255 --header "exact room and light scene" --out issue` | EL-01, named surfaces, reported values, physical pages and source hash. Select the actual pages of the supplied report. |
+| Bound duct schedule | `bsa autocad-sheet run --help` | Recalculated TEXT cells, independent replay, source-preserving flow arrows and optional native A1 plot |
+
+The corresponding report MCP tools are `bsa_verify_terminal_product`, `bsa_draw_fan_curves` and `bsa_draw_lighting_results`. Use a fresh output folder for each issue. The two-page lighting reader works on English room summaries. It reads recorded results. The fan chart covers the pinned catalogue and speeds. A project duty and manufacturer tolerances are separate inputs.
+
 ## Run a project task
 
-Use a source checkout and the optional engines for the task. Set `BSA_PROJECT_ROOT` to an existing project directory for external work. Install the pinned CadQuery environment from `adapters/cadquery/requirements.lock` in a separate interpreter. Install web-ifc with `npm ci --prefix adapters/web-ifc --ignore-scripts --no-audit`. For a deployed BSA wheel, `--web-ifc-runtime` identifies the host directory containing that npm installation.
+Run the Windows HVAC Setup profile to install the pinned CadQuery worker, IFC libraries and web-ifc/Node reader. The two CLI and MCP operations locate these engines automatically. An alternate preconfigured installation can still select the host paths explicitly. Use `BSA_PROJECT_ROOT` to identify the project directory.
+
 
 ```powershell
 bsa coordination fitting run benchmarks/fitting-detail/source.json --out runs/fitting-issue --cadquery-python C:/envs/cadquery/Scripts/python.exe

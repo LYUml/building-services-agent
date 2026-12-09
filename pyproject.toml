@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "building-services-agent"
-version = "0.1.0b3"
+version = "0.1.0b4"
 description = "Source-backed MEP workflows from requirements to drawings and analysis"
 requires-python = ">=3.11"
 dependencies = ["ezdxf==1.4.5"]
@@ -12,12 +12,13 @@ dependencies = ["ezdxf==1.4.5"]
 [project.optional-dependencies]
 drawing = ["pypdf==7.0.0", "numpy==2.5.4", "fonttools==4.68.0", "pyparsing==3.3.3", "typing_extensions==4.16.0"]
 raster = ["numpy==2.5.4", "Pillow==13.0.0"]
-drawing-layout = ["rectpack==0.2.2"]
-drawing-labels = ["textalloc==1.2.4", "numpy==2.5.4", "matplotlib==3.11.2", "tqdm==4.70.1", "packaging==26.3"]
+drawing-layout = []
+drawing-labels = ["numpy==2.5.4"]
+vector-charts = ["PyMuPDF==1.26.7"]
 codex-setup = ["tomlkit==0.15.1"]
-autocad-source = ["pydantic==2.14.3", "numpy==2.5.4", "fastmcp==3.4.11"]
+autocad-source = ["ezdxf==1.4.5"]
 mcp = ["mcp==1.30.0", "pypdf==7.0.0", "Pillow==13.0.0"]
-vendor-bim = ["olefile==0.47"]
+vendor-bim = []
 revit-metadata = ["rvt==0.25.0"]
 modules = ["jsonschema==4.26.0"]
 demand = ["scipy==1.18.1", "numpy==2.5.4"]
@@ -45,9 +46,18 @@ bsa = "bsa.cli:main"
 bsa-mcp = "bsa.mcp_server:main"
 
 [tool.setuptools.package-data]
-"bsa" = ["_cad/textalloc-1.2.4.json", "_bim/wall-sections.cjs"]
+"bsa" = ["_bim/wall-sections.cjs"]
 "bsa._water.hydro_vendor" = ["*.json", "LICENSE"]
 "bsa._bim.moosas" = ["upstream.json", "LICENSE", "NOTICE", "db/template/library.json"]
+
+"bsa._air.kselect" = ["LICENSE", "upstream.json", "NOTICE"]
+"bsa._air.pdf2plot" = ["LICENSE", "upstream.json"]
+"bsa._cad.uc4n" = ["LICENSE", "upstream.json"]
+"bsa._cad.rectpack" = ["LICENSE", "upstream.json"]
+"bsa._cad.textalloc" = ["LICENSE", "upstream.json"]
+"bsa._workflow.plot_digitizer" = ["LICENSE", "upstream.json"]
+
+"bsa._bim.olefile" = ["LICENSE", "CONTRIBUTORS.txt", "upstream.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

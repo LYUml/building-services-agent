@@ -1,6 +1,5 @@
 """Pinned textalloc candidate placement over actual CAD text boxes and lines."""
 import copy
-import importlib.metadata
 import json
 import math
 from pathlib import Path
@@ -11,18 +10,13 @@ from . import drawing_document as drawing,workspace
 from .cli import digest
 from .route_drawing_qa import enters
 
-PIN_FILE = Path(__file__).with_name('textalloc-1.2.4.json')
+PIN_FILE = Path(__file__).with_name('textalloc') / 'upstream.json'
+
 
 def upstream():
-    import textalloc
-    from textalloc.non_overlapping_boxes import get_non_overlapping_boxes,find_nearest_point_on_box
-    pin=json.loads(PIN_FILE.read_text())
-    if importlib.metadata.version('textalloc')!=pin['version']:raise ValueError('Pinned textalloc1.2.4 required')
-    folder=Path(textalloc.__file__).parent
-    if any(digest(folder/name)!=sha for name,sha in pin['runtime_files'].items()):raise ValueError('Pinned textalloc source changed')
-    for name,version in pin['dependencies'].items():
-        if importlib.metadata.version(name)!=version:raise ValueError('Pinned text-layout dependency required: '+name)
-    return get_non_overlapping_boxes,find_nearest_point_on_box,pin
+    from .textalloc.non_overlapping_boxes import get_non_overlapping_boxes, find_nearest_point_on_box
+    from .packaged_source import manifest
+    return get_non_overlapping_boxes, find_nearest_point_on_box, manifest(PIN_FILE.parent)
 
 
 def intersects(a,b):

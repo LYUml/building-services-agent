@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/U-C4N/Autocad-MCP",
+  "commit": "6f6a538255ca9f885232e845ac32f10b4433fe3e",
+  "license": "MIT",
+  "upstream_files": {
+    "backends/ezdxf_backend.py": "21d64b8349770a1df5839cb8d05d41139da26da10af828e7d6bf2e2eb03babde",
+    "backends/base.py": "85158e2cd508863034a09e2a40d319772bd81b3bfbe9cafd26d6bb1944ef2d61",
+    "backends/entity_fields.py": "5cf078fd6b0485113b199ae50783a87365cdc0caa8a55f436037772d96b6c567",
+    "backends/ocs.py": "376d77179bb61a086060a21d3487378ab0c03136d8457718640f1bebdd23bf40",
+    "engineering/measure.py": "b7c18c4773c726b5de9e3e425499d9ddb375070000d841252100dd23857fd71b",
+    "LICENSE": "f9410dc1ff812329c0f62163197a2d9d13ae1d3779008f85b1d3e4b769b55588"
+  },
+  "files": {
+    "__init__.py": "908275e42c6ecd3e5c799dd8f1e5b155aa66d35888dd0332184b903805593bfd",
+    "entities.py": "ab5d7c4c6d2ed0f18ad5638e2d98e39fdc871ce444ca23aabfbaf1e38d4bd9ba",
+    "entity_fields.py": "b3ae8c7a9ffbc16a9c191287bd703e9f037194f16835de6debfc385f405189f2",
+    "LICENSE": "f9410dc1ff812329c0f62163197a2d9d13ae1d3779008f85b1d3e4b769b55588",
+    "measure.py": "b7c18c4773c726b5de9e3e425499d9ddb375070000d841252100dd23857fd71b",
+    "ocs.py": "376d77179bb61a086060a21d3487378ab0c03136d8457718640f1bebdd23bf40"
+  },
+  "adaptations": "Direct excerpts of modelspace entity and layer readers and data structures. BSA maintains synchronous file-scoped schedule editing, WCS reading, editable dimension/hatch details and guarded AutoCAD output."
+}

@@ -17,10 +17,10 @@ class DrawingWorkflowInputTests(unittest.TestCase):
 
     def test_embedded_layout_and_labels_pin_actual_upstream_files(self):
         from bsa.drawing_labels import PIN_FILE
-        for name,pin in [('layout',ROOT/'third_party'/'rectpack-0.2.2.json'),('labels',PIN_FILE)]:
+        for name,pin in [('layout',ROOT/'src/bsa/_cad/rectpack/upstream.json'),('labels',PIN_FILE)]:
             project=self.stage(name);files=drawing_access.workflow_inputs(project)
             self.assertIn(pin,files)
-            self.assertTrue(any('site-packages' in str(p) and p.name=='__init__.py' for p in files))
+            self.assertTrue(any(p.parent==pin.parent and p.name=='__init__.py' for p in files))
             self.assertIn(ROOT/'src/bsa/_cad/drawing_document.py',files)
             self.assertFalse(drawing_access.needs_graphviz(project))
 

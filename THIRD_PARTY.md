@@ -1,5 +1,24 @@
 # Attribution and upstream integration register
 
+## Drawing sources shipped from beta.4
+
+The installed package maintains the following source selections. Manifests identify the original revision, covered files and local adaptations. Earlier trials below refer to their recorded releases.
+
+| Maintained source | Drawing operation | Licence and origin |
+| --- | --- | --- |
+| K-Select Agent Toolkit 0.1.1 | GRD performance requests and native PDF verification | Apache-2.0, including upstream NOTICE. [Manifest](src/bsa/_air/kselect/upstream.json) |
+| U-C4N/Autocad-MCP | WCS entity, layer, dimension and hatch fields for guarded CAD inventory and revisions | MIT. [Manifest](src/bsa/_cad/uc4n/upstream.json) |
+| pdf2plot | Native vector coordinates and linear/logarithmic axis calibration | MIT. [Manifest](src/bsa/_air/pdf2plot/upstream.json) |
+| rectpack 0.2.2 | Fixed-scale view packing | Apache-2.0. [Manifest](src/bsa/_cad/rectpack/upstream.json) |
+| textalloc 1.2.4 | Candidate generation and label collision checks | MIT. [Manifest](src/bsa/_cad/textalloc/upstream.json) |
+| olefile 0.47 | Revit family PartAtom compound streams | BSD terms plus the original PIL notice. [Manifest](src/bsa/_bim/olefile/upstream.json) |
+| scientific-plot-digitizer | Calibrated raster points, also included in the wheel | MIT. [Manifest](src/bsa/_workflow/plot_digitizer/upstream.json) |
+
+The Windows installer downloads Node 26.13.0 and web-ifc 0.0.81 into the private project runtime. It checks the Node distribution SHA-256 and npm integrity, verifies extracted file hashes and retains both licence files. The isolated CadQuery worker installs the existing locked package versions. [Windows runtime manifest](adapters/web-ifc/windows-runtime.json) · [CadQuery lock](adapters/cadquery/requirements.lock)
+
+BSA's DIALux reader was written from the English report layout and the required page/surface contract. The DIALux Agent Toolkit served as a compatibility reference. Manufacturer programs, databases, native reports, and Autodesk executables are supplied by their respective owners. PyMuPDF 1.26.7 is a separately installed dependency under its AGPL/commercial licensing. [BSA reader](src/bsa/lighting_audit/runtime.py) · [PyMuPDF pin](adapters/pdf2plot/lock.json)
+
+
 The sales-floor benchmark obtains two hash-pinned RVTs from Autodesk's public
 mechanical-systems training lesson. The ZIP, RVTs, licensed Revit/Dynamo host and AutoCAD
 engine remain external. BSA's original native adapter calls the installed Revit API and the

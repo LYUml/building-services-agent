@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import re
+import sys
 import subprocess
 import tempfile
 
@@ -163,7 +164,7 @@ def square_grid_envelope(tables,curves,turndown,density,specific_heat,temperatur
         actual_room_load_verified=False,ADPI_verified=False,design_accepted=False)
 
 
-def run(plan,workflow,curves_dir,performance_pdf,policy,output,pdf2plot_python):
+def run(plan,workflow,curves_dir,performance_pdf,policy,output,pdf2plot_python=None):
     plan,workflow,curves_dir,performance_pdf,policy,output=map(local,(plan,workflow,curves_dir,performance_pdf,policy,output))
     if output.exists() or any(output==p or output in p.parents or p.is_dir() and p in output.parents for p in (plan,workflow,curves_dir,performance_pdf,policy)):raise ValueError('Fresh separate project output required')
     if not verify_workflow(workflow)['integrity_pass']:raise ValueError('Existing workflow source changed')
@@ -185,18 +186,25 @@ def run(plan,workflow,curves_dir,performance_pdf,policy,output,pdf2plot_python):
     if digest(curve_pdf)!=CURVE_SHA:raise ValueError('Original manufacturer curve document changed')
     curves=json.loads((curves_dir/'curves.json').read_text(encoding='utf-8'))
     if curves['source_pdf_sha256']!=CURVE_SHA or curves['ADPI_verified'] is not False:raise ValueError('Unaccepted source-bound curve extraction required')
-    runtime=Path(pdf2plot_python).resolve();worker=ROOT/'scripts/extract_krueger_adpi.py'
+    runtime=Path(pdf2plot_python or sys.executable).resolve();worker=ROOT/'scripts/extract_krueger_adpi.py'
     if not runtime.is_file():raise ValueError('Explicit isolated PDF runtime required')
     with tempfile.TemporaryDirectory(dir=output.parent,prefix='adpi-source-replay-') as temp:
         folder=Path(temp)/'curves'
         process=subprocess.run([str(runtime),str(worker),str(curve_pdf),'--out',str(folder)],cwd=ROOT,capture_output=True,text=True,encoding='utf-8')
-        if process.returncode or json.loads((folder/'curves.json').read_text(encoding='utf-8'))!=curves:raise ValueError('Saved curve data differs from actual source/helper replay')
+        if process.returncode:
+            raise ValueError('Failed to reopen the manufacturer curve source')
+        replay = json.loads((folder/'curves.json').read_text(encoding='utf-8'))
+        legacy_pin = json.loads((ROOT/'adapters/pdf2plot/lock.json').read_text(encoding='utf-8'))
+        if curves.get('upstream') == legacy_pin and replay['upstream']['commit'] == legacy_pin['commit']:
+            replay['upstream'] = legacy_pin
+        if replay != curves:
+            raise ValueError('Saved curve data differs from actual source replay')
     maximum_load=original['load']['sensible_trial_kW_thermal']*1000/original['load']['inputs']['area']['value']
     minimum_load=maximum_load*original['turndown']
     W_M2_PER_BTUH_FT2=1055.05585262/3600/(.3048**2)
     if not 40<maximum_load/W_M2_PER_BTUH_FT2<60 or not 20<minimum_load/W_M2_PER_BTUH_FT2<40:raise ValueError('Inherited conditional loads are outside the selected paired-curve brackets')
     tables=catalogue(performance_pdf)
-    pins={str(path):digest(path) for path in [plan,workflow/'workflow.json',source_project,boundary_path,workflow/task['id']/'allocation.json',performance_pdf,policy,curve_pdf,curves_dir/'curves.json',Path(__file__),runtime,worker,ROOT/'scripts/extract_tcf_vectors.py',ROOT/'tools/pdf2plot-99a8ee1/pdf2plot_helper.py']}
+    pins={str(path):digest(path) for path in [plan,workflow/'workflow.json',source_project,boundary_path,workflow/task['id']/'allocation.json',performance_pdf,policy,curve_pdf,curves_dir/'curves.json',Path(__file__),runtime,worker,ROOT/'scripts/extract_tcf_vectors.py',ROOT/'src/bsa/_air/pdf2plot/pdf2plot_helper.py']}
     scenarios=[]
     for name,points in [('original-80',p['terminals'])]+[(f'grid-{idx+1}',grid(boundary,spec['split_y_m'],pair)) for idx,pair in enumerate(grids)]:
         allocation=prepare(mapping(boundary),points,p['load_inputs'],p['turndown'])
@@ -246,7 +254,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest='command',required=True);q=sub.add_parser('run')
     for name in ('plan','workflow','curves','performance_pdf','policy'):q.add_argument(name)
-    q.add_argument('--out',required=True);q.add_argument('--pdf2plot-python',required=True)
+    q.add_argument('--out',required=True);q.add_argument('--pdf2plot-python')
     sub.add_parser('verify').add_argument('output');a=p.parse_args()
     r=verify(a.output) if a.command=='verify' else run(a.plan,a.workflow,a.curves,a.performance_pdf,a.policy,a.out,a.pdf2plot_python)
     print(json.dumps({k:r[k] for k in ('status','scenario_count','neck_comparisons','ADPI_verified')}))

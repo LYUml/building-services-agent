@@ -16,7 +16,7 @@ def run(pdf,extraction,out):
     if out.exists() or not out.is_relative_to(ROOT):raise ValueError('new repository-local output required')
     before={str(p):digest(p) for p in (pdf,extraction/'extraction.json',extraction/'disjoint-paths.json')}
     out.mkdir(parents=True)
-    command=[str(ROOT/'tools/pdf2plot-runtime/Scripts/python.exe'),str(ROOT/'scripts/check_tcf_interpolation.py'),'--pdf',str(pdf),'--extraction',str(extraction),'--out',str(out/'source-audit')]
+    command=[sys.executable,str(ROOT/'scripts/check_tcf_interpolation.py'),'--pdf',str(pdf),'--extraction',str(extraction),'--out',str(out/'source-audit')]
     worker=subprocess.run(command,capture_output=True,text=True)
     (out/'source-worker.log').write_text(worker.stdout+worker.stderr,encoding='utf-8')
     if worker.returncode:raise ValueError('native source interpolation audit did not pass')

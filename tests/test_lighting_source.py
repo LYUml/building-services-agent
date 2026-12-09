@@ -85,11 +85,11 @@ class LightingSourceTests(unittest.TestCase):
         save('request.json',request)
         return request
 
-    def test_missing_host_reader_is_unavailable_not_empty_success(self):
+    def test_packaged_reader_rejects_invalid_report_without_sibling_checkout(self):
         with tempfile.TemporaryDirectory(dir=ROOT/'runs') as tmp,patch.dict('os.environ',{'BSA_DIALUX_TOOLKIT_ROOT':''}):
             root=Path(tmp);self.fixture(root)
             r=run(root/'request.json','bsa.lighting-source-power',root/'unavailable')
-            self.assertEqual(r['execution']['status'],'unavailable');self.assertIsNone(r['payload'])
+            self.assertEqual(r['execution']['status'],'failed');self.assertIsNone(r['payload'])
             verify_result(root/'unavailable/result.json')
 
     def test_provider_export_replays_and_rejects_coherently_rehashed_calculation(self):

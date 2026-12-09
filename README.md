@@ -6,7 +6,7 @@ The host interprets sources and assumptions; tool success is not design approval
 
 Download the named source ZIP from [GitHub Releases](https://github.com/LYUml/building-services-agent/releases).
 On Windows x64, extract it and run **Setup.cmd**. The HVAC installation provisions Python,
-the room-recognition dependencies and the project skills. With Revit 2027 and AutoCAD installed
+the HVAC drawing dependencies, including isolated CadQuery and web-ifc engines, and the project skills. The release includes the GRD selection reader, DIALux report reader, fan-curve extraction, CAD schedule editor and view/label layout algorithms. With Revit 2027 and AutoCAD installed
 it opens an isolated copy of the public sales floor and issues an editable RVT, DWG and PDF.
 The [installation guide](docs/workflow/INSTALL.md) describes the native host prompts and output locations.
 

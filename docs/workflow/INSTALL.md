@@ -32,9 +32,9 @@ Use `--skip-floor` to install without opening the Autodesk sample, or
 `--profile cad` for just the drawing profile. Use `--revit` to select a Revit
 2027 executable outside its usual location. The package uses the user's licensed
 Revit, built-in Dynamo/PythonNet3 and AutoCAD installations.
-The optional manufacturer schedule adds the K-Select toolkit interpreter.
+Both setup profiles install the manufacturer-report and vector-chart dependencies. BSA includes the GRD verifier, DIALux room-summary reader, CAD inventory/editor, fan-curve calibration, view packing and label placement code.
 [Floor workflow and host settings](COORDINATION_TOOLS.md)
-Other optional solvers remain opt-in; see [capabilities](CANDIDATE_SUPPORT.md).
+The HVAC profile also installs a private CadQuery worker and a hash-verified Node/web-ifc reader, plus IFC, IDS and BCF packages. These are larger downloads on first setup. Other simulation solvers remain opt-in; see [capabilities](CANDIDATE_SUPPORT.md).
 Only one detected AutoCAD installation is selected automatically. With multiple
 installations, pass `--autocad` explicitly. No detected AutoCAD means native DWG
 execution remains unavailable; a successful MCP setup does not claim otherwise.

@@ -3017,3 +3017,7 @@ the actual discharge, diffuser neck and routing types in the selected sample. An
 native flex creation selected 304.8 mm and inserted eight reducers across four outlets.
 Sizing from the terminal connector before connection gave 152.4 mm throughout the four branches
 and removed the redundant reducers. [Native evidence](evidence/native-sales-floor.json).
+
+## Maintained Windows drawing modules
+
+Beta.4 records a maintenance disposition for each of 88 origins. Nine contribute source under BSA maintenance and two interfaces have local implementations. Source manifests cover the installed CAD, chart, product and family modules. The English DIALux summary reader was independently written from native report fields. [Decisions and source manifests](research/DRAWING_UPSTREAM_AUDIT.md)

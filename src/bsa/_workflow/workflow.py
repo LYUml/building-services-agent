@@ -672,7 +672,7 @@ def validate_plan(path):
                 raise ProjectError('Unknown duct sheet writer')
             if t.get('writer')=='uc4n':
                 from . import duct_sheet_provider,autocad_schedule
-                inputs.update([Path(duct_sheet_provider.__file__),Path(autocad_schedule.__file__),autocad_schedule.WORKER])
+                inputs.update([Path(duct_sheet_provider.__file__),Path(autocad_schedule.__file__),*autocad_schedule.entities.methods()])
                 inputs.update(Path(m.__file__) for m in autocad_schedule.CONTROLS)
             parent=t.get('depends_on')
             if parent not in ids or next(x for x in tasks if x['id']==parent)['kind']!='duct_schedule':
@@ -1805,7 +1805,6 @@ def execute(plan,out,energyplus=None,autocad=None,radiance_bin=None,ifcmcp_pytho
             elif t['kind']=='tcf_fan_research':
                 parent=t['depends_on']
                 if tasks[parent]['status']!='pass':reason='upstream native rectangular study did not pass; source fan research not executed'
-                elif not pdf2plot_python:reason='isolated pdf2plot Python runtime not supplied; source fan research not executed'
                 else:
                     from .tcf_fan_research import run
                     producer=next(x for x in p['tasks'] if x['id']==parent)

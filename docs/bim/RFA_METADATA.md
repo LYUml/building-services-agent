@@ -6,7 +6,7 @@ file reader, without loading Revit, its native API or a vendor family into a
 project. This does not remedy or bypass the documented native add-in policy
 failure. No BIM geometry parser or authoring engine is implemented here.
 
-Install optional `vendor-bim` dependencies (olefile==0.47), then run:
+After Setup, run the installed reader.
 
 ```powershell
 .venv/Scripts/python -m bsa.rfa_metadata path/to/source.rfa --out runs/new-metadata
@@ -36,8 +36,7 @@ source review and remaining submittal/connection gaps.
 
 Attribution: Philippe Lagadec's olefile, including inherited PIL authors and
 notices. The exact distributed license is retained in
-third_party/olefile/LICENSE.txt; no upstream implementation is modified or
-vendored. The optional dependency and executed wheel/source hashes pin reuse.
+src/bsa/_bim/olefile/LICENSE. The package contains the pinned Python 3 compound reader and its source manifest.
 
 Executed evidence: ../evidence/rfa-metadata-review.json records the actual
 manufacturer candidate read, two retained types, source/wheel/license hashes

@@ -102,3 +102,11 @@ src/bsa/_bim/moosas/model/** -text -whitespace
 src/bsa/_bim/moosas/transform/** -text -whitespace
 src/bsa/_bim/moosas/utils/** -text -whitespace
 src/bsa/_bim/moosas/LICENSE -text -whitespace
+
+src/bsa/_air/kselect/** -text -whitespace
+src/bsa/_air/pdf2plot/** -text -whitespace
+src/bsa/_cad/uc4n/** -text -whitespace
+src/bsa/_cad/textalloc/** -text -whitespace
+src/bsa/_cad/rectpack/** -text -whitespace
+src/bsa/_workflow/plot_digitizer/** -text -whitespace
+src/bsa/_bim/olefile/** -text -whitespace

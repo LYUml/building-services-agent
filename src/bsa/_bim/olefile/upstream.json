@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/decalage2/olefile",
+  "commit": "ae8e110e90965f2648052b29f1b3da2c39465001",
+  "version": "0.47",
+  "license": "BSD-2-Clause AND HPND",
+  "files": {
+    "__init__.py": "719e959251c94a8332354270e733ff8638781bf1ec6a9f921902a0b055692456",
+    "olefile.py": "17256b61ff3108dcc2ac3e6c6af8b61d359fa1c3ed647424be556331b892e93d",
+    "LICENSE": "cf1498d5b834b3758a89d06d224a1502c54a28b3a852f46130b761deaa4890d1",
+    "CONTRIBUTORS.txt": "ef32872f6aaf4ed1cc6e352d7d6267f94afbf42a79e8bc24a945f51026350327"
+  },
+  "upstream_files": {
+    "olefile/__init__.py": "719e959251c94a8332354270e733ff8638781bf1ec6a9f921902a0b055692456",
+    "olefile/olefile.py": "17256b61ff3108dcc2ac3e6c6af8b61d359fa1c3ed647424be556331b892e93d",
+    "LICENSE.txt": "cf1498d5b834b3758a89d06d224a1502c54a28b3a852f46130b761deaa4890d1",
+    "CONTRIBUTORS.txt": "ef32872f6aaf4ed1cc6e352d7d6267f94afbf42a79e8bc24a945f51026350327"
+  },
+  "adaptations": "Unmodified Python 3 implementation; BSA opens the RFA compound file in read-only mode."
+}

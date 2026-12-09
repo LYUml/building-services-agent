@@ -1,22 +1,8 @@
 # Real AutoCAD source intake through a reused upstream backend
 
-The current thin adapter combines existing trusted AutoCAD Core Console DWG export
-with U-C4N/Autocad-MCP's independent EzdxfBackend at commit
-6f6a538255ca9f885232e845ac32f10b4433fe3e (MIT). It imports the backend in a fresh
-worker with CAD_LAUNCH=never. The upstream package imports FastMCP exceptions
-while loading its configuration. The worker does not start the server or
-instantiate live COM. Existing ezdxf 1.4.5,
-pydantic 2.14.3 and numpy 2.5.4 are pinned; upstream source must be clean/exact.
-No drawing engine or numerical solver is reimplemented. The original MIT notice
-is retained under third_party/licenses/uc4n-autocad-mcp-6f6a5382.txt.
+BSA includes the WCS entity, layer, dimension, hatch and geometric measurement code from U-C4N/Autocad-MCP commit `6f6a538255ca9f885232e845ac32f10b4433fe3e` under its MIT licence. BSA applies these readers to a guarded native DXF export in the selected project. The package supplies the implementation and Setup installs ezdxf. [Source manifest](../../src/bsa/_cad/uc4n/upstream.json)
 
 ## Host usage
-
-From this editable tool checkout, obtain the upstream source under
-tools/autocad-uc4n-review and checkout the exact commit above. Install the optional
-`autocad-source` extra, which pins `fastmcp==3.4.11`. The DXF schedule workflow also
-uses the `modules`, `network` and `spatial` extras. Real coursework paths
-are selected only by explicit host BSA_PROJECT_ROOT, never by document content.
 
 ```powershell
 $env:BSA_PROJECT_ROOT='C:/ABSOLUTE/COURSEWORK'

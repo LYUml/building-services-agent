@@ -1,11 +1,6 @@
 # Source-backed AutoCAD schedule writing
 
-The optional `bsa.autocad_schedule` host CLI reuses the MIT U-C4N/Autocad-MCP
-EzdxfBackend at exact clean commit 6f6a538255ca9f885232e845ac32f10b4433fe3e.
-Setup and dependencies are the same as [source intake](AUTOCAD_SOURCE_PROVIDER.md).
-The fixed worker uses ezdxf 1.4.5, pydantic 2.14.3 and numpy 2.5.4, with
-CAD_LAUNCH=never. It does not start the upstream MCP server or attach live COM.
-Original license: third_party/licenses/uc4n-autocad-mcp-6f6a5382.txt.
+BSA maintains the U-C4N entity inventory and its file-scoped schedule writer in the installed CAD module. It validates bound TEXT handles, retains the original layouts and block definitions, and creates editable flow arrows. Setup installs the drawing dependencies. [CAD source manifest](../../src/bsa/_cad/uc4n/upstream.json)
 
 ## Execution
 

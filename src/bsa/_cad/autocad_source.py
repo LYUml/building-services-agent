@@ -1,18 +1,13 @@
 """Native DWG intake plus a pinned independent upstream DXF inspection backend."""
 import argparse
 import json
-import importlib.metadata
-import os
 from pathlib import Path
 import shutil
-import subprocess
-import sys
 from . import cad_intake,workspace,native_cad
 from .cli import digest
 
-WORKER=workspace.ROOT/'scripts/probe_uc4n_inventory.py'
-UPSTREAM=workspace.ROOT/'tools/autocad-uc4n-review'
-COMMIT='6f6a538255ca9f885232e845ac32f10b4433fe3e'
+from . import cad_schedule_entities as entities
+COMMIT = entities.COMMIT
 SCOPE='Native-exported source inventory with pinned upstream DXF inspection; not physical scale, design, native write or plot acceptance'
 
 
@@ -26,9 +21,7 @@ def local(path,output=False):
 def run(source,out,*,autocad=None):
     source,out=local(source),local(out,True)
     if source.suffix.lower() not in ('.dwg','.dxf') or not source.is_file() or out.exists() or out==source or out in source.parents:raise ValueError('Existing source and fresh separate output required')
-    head=subprocess.check_output(['git','-C',str(UPSTREAM),'rev-parse','HEAD'],text=True).strip()
-    if head!=COMMIT or subprocess.check_output(['git','-C',str(UPSTREAM),'status','--porcelain'],text=True).strip():raise ValueError('Clean pinned upstream checkout required')
-    pins={str(p):digest(p) for p in [source,Path(__file__),WORKER,Path(cad_intake.__file__),Path(native_cad.__file__),Path(workspace.__file__)]}
+    pins={str(p):digest(p) for p in [source,Path(__file__),*entities.methods(),Path(cad_intake.__file__),Path(native_cad.__file__),Path(workspace.__file__)]}
     engine=Path(autocad).resolve() if autocad is not None else None
     if source.suffix.lower()=='.dwg':
         if engine is None or not engine.is_file():raise ValueError('Explicit host AutoCAD executable required for DWG')
@@ -39,13 +32,8 @@ def run(source,out,*,autocad=None):
         cad_intake.run(source,out/'native-intake',exe=engine)
         export=out/'native-intake'/('native/source-export.dxf' if source.suffix.lower()=='.dwg' else 'source-copy.dxf')
         copied=out/'upstream-input.dxf';shutil.copyfile(export,copied)
-        temp=out/'temp';temp.mkdir()
-        root=workspace.project_root() or workspace.ROOT
-        env={**os.environ,'BSA_PROJECT_ROOT':str(root),'CAD_LAUNCH':'never','TEMP':str(temp),'TMP':str(temp)}
-        completed=subprocess.run([sys.executable,'-X','utf8',str(WORKER),'--source',str(copied),'--baseline',str(out/'native-intake/inventory.json'),'--out',str(out/'upstream')],cwd=workspace.ROOT,env=env,capture_output=True,text=True,encoding='utf-8')
-        (out/'upstream.log').write_text(completed.stdout+completed.stderr,encoding='utf-8')
-        result['worker_returncode']=completed.returncode
-        if completed.returncode:raise ValueError('Upstream inspection failed; inspect upstream.log')
+        entities.inspect(copied, out/'native-intake/inventory.json', out/'upstream')
+        result['worker_returncode']=0
         result['status']='inspected'
     except Exception as exc:result['error']=type(exc).__name__+': '+str(exc)
     result['inputs_unchanged']=all(Path(p).is_file() and digest(Path(p))==sha for p,sha in pins.items())
@@ -62,13 +50,16 @@ def verify(out):
     for name,sha in record['artifacts'].items():
         path=(out/name).resolve()
         if not path.is_relative_to(out) or not path.is_file() or digest(path)!=sha:raise ValueError('Inspection artifact changed or missing')
-    head=subprocess.check_output(['git','-C',str(UPSTREAM),'rev-parse','HEAD'],text=True).strip()
-    if head!=COMMIT or record.get('upstream_commit')!=COMMIT or subprocess.check_output(['git','-C',str(UPSTREAM),'status','--porcelain'],text=True).strip():raise ValueError('Upstream source changed')
+    if record.get('upstream_commit')!=COMMIT or any(record['inputs'].get(str(p))!=digest(p) for p in entities.methods()):
+        raise ValueError('Packaged CAD inventory source changed')
     baseline=json.loads((out/'native-intake/inventory.json').read_text());saved=json.loads((out/'upstream/inventory.json').read_text())
     expected=cad_intake.inventory(out/'upstream-input.dxf')
     canonical={r['handle']:(r['type'],r['layer']) for r in expected['entities']}
     actual={r['handle']:(r['type'],r['layer']) for r in saved['entities']}
-    if saved.get('versions')!={p:importlib.metadata.version(p) for p in ['ezdxf','pydantic','numpy']} or saved.get('upstream_commit')!=COMMIT:raise ValueError('Upstream runtime versions differ')
+    rebuilt=entities.inventory(out/'upstream-input.dxf')
+    if any(saved.get(k)!=json.loads(json.dumps(v)) for k,v in rebuilt.items()):
+        raise ValueError('Inventory geometry or layout details differ from source replay')
+    if saved.get('versions')!=entities.versions() or saved.get('upstream_commit')!=COMMIT:raise ValueError('Upstream runtime versions differ')
     if canonical!={r['handle']:(r['type'],r['layer']) for r in baseline['entities']} or actual!=canonical or len(actual)!=len(saved['entities']) or {r['name'] for r in saved['layers']}!={r['name'] for r in expected['layers']}:raise ValueError('Saved upstream inventory differs from exported source')
     import ezdxf
     doc=ezdxf.readfile(out/'upstream-input.dxf')

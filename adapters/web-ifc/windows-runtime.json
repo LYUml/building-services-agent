@@ -1,0 +1,13 @@
+{
+  "node_url": "https://nodejs.org/dist/v26.13.0/node-v26.13.0-win-x64.zip",
+  "node_archive_sha256": "dcc60d59a0746999f99064a01c020445d54d84228c691cdbf25b49ac3b59150a",
+  "node_archive_directory": "node-v26.13.0-win-x64",
+  "files": {
+    "node/node.exe": "14319838b3f355e0398c13569a90270bce4fc68f25189f58c59b03dadae0e6d5",
+    "node/LICENSE": "cbc91dba25c546898544155e1c0fce897f00e3f1df0afc795b8da891d38f92d9",
+    "node_modules/web-ifc/package.json": "f589edd533bcb88f5c04d41e2c23b5ff8206a25c29811693e2cac3196827d6bb",
+    "node_modules/web-ifc/web-ifc-api-node.js": "39e8678ab9875455e32967b1c27319708a2702c1e37f690016ceeeabbc9847ea",
+    "node_modules/web-ifc/web-ifc-node.wasm": "6636f2668572fa70a434b3720feb47bd87b0bf773007821df851f5575af5145e",
+    "node_modules/web-ifc/LICENSE.md": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  }
+}

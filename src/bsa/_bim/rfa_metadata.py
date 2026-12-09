@@ -1,6 +1,6 @@
 """Read saved RFA PartAtom text with olefile; never invokes Revit or verifies geometry."""
 import argparse
-import importlib.metadata
+from .packaged_source import sources
 import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -41,10 +41,9 @@ def partatom(data):
 
 
 def inspect(source):
-    import olefile
+    from . import olefile
     source=Path(source).resolve()
     if not allowed(source) or source.suffix.lower()!='.rfa':raise ValueError('Selected RFA source required')
-    if importlib.metadata.version('olefile')!='0.47':raise ValueError('Pinned olefile0.47 required')
     before=digest(source)
     with olefile.OleFileIO(source,write_mode=False,raise_defects=olefile.DEFECT_INCORRECT) as compound:
         if not compound.exists('PartAtom') or compound.get_size('PartAtom')>LIMIT:raise ValueError('Bounded saved PartAtom stream required')
@@ -52,7 +51,7 @@ def inspect(source):
         inventory=[dict(path='/'.join(p),size=compound.get_size(p)) for p in compound.listdir()]
         issues=[dict(kind=kind.__name__,message=str(message)) for kind,message in compound.parsing_issues]
     metadata=partatom(data)
-    paths=[source,Path(__file__).resolve(),Path(olefile.olefile.__file__).resolve()]
+    paths=[source,Path(__file__).resolve(),*sources(Path(olefile.__file__).parent)]
     pins={str(p):digest(p) for p in paths}
     if digest(source)!=before:raise ValueError('RFA changed during metadata read')
     result=dict(schema='bsa.rfa-metadata/1',source=str(source),inputs=pins,olefile_version='0.47',

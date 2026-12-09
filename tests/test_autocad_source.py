@@ -11,7 +11,6 @@ from bsa.native_cad import DEFAULT_EXE
 
 ROOT=Path(__file__).resolve().parents[1]
 
-@unittest.skipUnless((adapter.UPSTREAM/'.git').exists() and importlib.util.find_spec('ezdxf'),'requires pinned upstream checkout and existing DXF runtime')
 class AutoCADSourceTests(unittest.TestCase):
     def setUp(self):
         import ezdxf

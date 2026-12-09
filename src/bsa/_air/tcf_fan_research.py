@@ -3,6 +3,8 @@ import json
 import math
 from pathlib import Path
 import subprocess
+import sys
+from . import workspace
 from .cli import digest
 from .engine import ProjectError
 from .rectangular_binding import verified_study
@@ -28,9 +30,9 @@ def sources(pdf,extraction,basis):
 
 def run(project,model,binding,ifc,analysis,pdf,extraction,basis,out,python):
     paths=[Path(p).resolve() for p in (project,model,binding,ifc,analysis,pdf,extraction,basis)]
-    out,python=[Path(p).resolve() for p in (out,python)]
+    out,python=[Path(p).resolve() for p in (out,python or sys.executable)]
     tracked=set(paths)|sources(*paths[5:])
-    if out.exists() or not out.is_relative_to(ROOT) or any(out==p or out in p.parents for p in tracked) or not python.is_file():raise ProjectError('new separate research output and explicit runtime required')
+    if out.exists() or not workspace.intake_output(out) or any(out==p or out in p.parents for p in tracked) or not python.is_file():raise ProjectError('new separate research output and explicit runtime required')
     before={str(p):digest(p) for p in tracked}
     verified_study(*paths[:5])
     data=json.loads(paths[0].read_text(encoding='utf-8-sig'));b=json.loads(paths[7].read_text(encoding='utf-8-sig'))

@@ -9,6 +9,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
 from bsa.curve_interpolation import curve_bound
 from extract_tcf_vectors import split_lines,PDF_SHA,SPEEDS
+from bsa import workspace
 
 
 def digest(path):return sha256(Path(path).read_bytes()).hexdigest()
@@ -17,7 +18,7 @@ def digest(path):return sha256(Path(path).read_bytes()).hexdigest()
 def run(pdf,extraction,out):
     import fitz
     pdf,extraction,out=[Path(p).resolve() for p in (pdf,extraction,out)]
-    if out.exists() or not out.is_relative_to(ROOT) or out==extraction or out in extraction.parents:raise ValueError('new separate repository output required')
+    if out.exists() or not workspace.intake_output(out) or out==extraction or out in extraction.parents:raise ValueError('new separate repository output required')
     if digest(pdf)!=PDF_SHA or importlib.metadata.version('PyMuPDF')!='1.26.7':raise ValueError('pinned source/runtime required')
     report=extraction/'extraction.json';raw=extraction/'disjoint-paths.json'
     before={str(p):digest(p) for p in (pdf,report,raw)}

@@ -2,6 +2,8 @@
 
 ## Current stage
 
+The Windows drawing profile now includes product and lighting report readers, editable fan charts, source-preserving schedule edits, fixed-scale layout and label placement. See the per-repository maintenance decisions in [the drawing inventory](research/DRAWING_UPSTREAM_AUDIT.md).
+
 The ordered architecture stage is complete for scoped user review: module
 boundaries, common source-linked data, knowledge retrieval, change impact and
 real HVAC/lighting verification. User acceptance is pending. The first source-layout
