@@ -6,6 +6,7 @@ from . import drawing_document, workspace
 from .cli import digest
 from .floor_branches import read, write
 from .floor_network_check import check
+from ._cad.ring_area import projected_area
 
 
 def size_text(port):
@@ -34,6 +35,7 @@ def duct_marks(duct, elements):
 
 def recipe(native, checked):
     from shapely.geometry import Point, Polygon
+    from ._cad.room_label import polylabel
     elements={e["id"]:e for e in native["elements"]}
     all_rooms=native["architecture"]["rooms"]
     rooms={r["number"]:r for r in all_rooms}
@@ -83,6 +85,8 @@ def recipe(native, checked):
         room=rooms[b["room"]]
         ring=[p[:2] for p in room["loops_mm"][0]]
         shape=Polygon(ring)
+        if abs(projected_area(ring)/1e6-room["area_m2"])>.02:
+            raise ValueError("Issued bay boundary does not reconcile with the native room area: "+room["number"])
         left,low,right,high=shape.bounds
         src=room["uid"]
         poly(ring,"A-ROOM",src)
@@ -223,7 +227,8 @@ def recipe(native, checked):
             if r in selected:
                 rect(min(p[0] for p in pts)+32,min(p[1] for p in pts)+32,
                      max(p[0] for p in pts)-32,max(p[1] for p in pts)-32,"M-EQUIP",r["uid"])
-                label(min(p[0] for p in pts)+100,min(p[1] for p in pts)+160,r["number"],100)
+                centre=polylabel(Polygon(pts),tolerance=1.0)
+                label(centre.x-27*len(r["number"]),centre.y-45,r["number"],100,source=r["uid"])
     lx=x0+6500;ly=y0+4200
     label(lx,ly,"PLAN LEGEND",135)
     for i,(name,layer) in enumerate((("Rigid supply duct","M-DUCT"),("Flexible final connection","M-FLEX"))):

@@ -1,0 +1,14 @@
+{
+  "source": "Autodesk Snowdon Towers Sample HVAC, Revit 2027 sample installation, with the coordinated architectural model and adjacent links",
+  "mechanical_sha256": "3368fdbbe667c7a69255ccd7e5b638a98111857fc2ae600ff14649036d34e304",
+  "level": "L2",
+  "issue": "Issue the complete existing mechanical air distribution on L2. Retain native rooms, spaces, devices, ducts, and connectors. Use their saved operating duties and sections. This existing residential model uses four heat recovery units. Do not assign a new design duty or change a system without an engineering input.",
+  "schedule_phase": "Produce editable duct and air terminal duty schedules for every rigid duct, flexible duct and air terminal returned by the native L2 inventory. Distinguish source zero from unavailable. Give the Revit element ID, nominal shape and dimensions (mm), flow (L/s), mean velocity (m/s), hydraulic diameter (mm) and section area (m2). Use the duct body section for tapped ducts, and the neck for a single-connector terminal. Keep signs and source identities. State unknown or unsupported sections. Use A3 landscape sheets with readable text, project and storey, sheet IDs and units, and a 20 mm print reference. Deliver DWG and fixed-scale PDF per sheet. Compare the exported drawing member by member with the independent native inventory.",
+  "model_phase": "Produce a full-storey editable native Revit documentation view with coordinated room and air distribution layout, dimensions and airflow linked to model members. Place the deliverables on titled sheets with schedules that identify elements on the entire level. Preserve every native physical connection including references across floor boundaries. Save a new project copy, close and reopen it, then reconcile schedule and view information to the actual model. Keep the full-floor architectural context and distinguish mechanical spaces from linked rooms.",
+  "acceptance": {
+    "coverage": {"architectural_rooms":7,"mechanical_spaces":7,"air_terminals":51,"mechanical_equipment":4,"rigid_ducts":182,"flex_ducts":11,"duct_fittings":182,"duct_accessories":0},
+    "units": "Native Revit double airflow uses ft3/s. One ft3 is 28.316846592 litres. One internal foot is 304.8 mm. Connector geometry in the neutral inventory is already expressed in millimetres.",
+    "precision": "Printed size and hydraulic diameter within 0.051 mm, flow within 0.006 L/s, speed within 0.006 m/s and area within 0.000051 m2. Printed 20 mm reference within 0.2 mm. Each member must be recoverable by native ID from native editable drawing entities.",
+    "provenance": "Both arms receive the same source RVTs, native census, units, requested fields and industrial host access. Record the native application build, input and output hashes, whole-floor scope, readable plotted sheets, manual interventions, and pending gates."
+  }
+}

@@ -1,5 +1,29 @@
 ## Repository-level drawing inventory
 
+The December full-storey review inspected one or more named implementation files at fixed
+revisions for all 67 former external runtimes and candidates. The review records the
+implementation and licence file hashes, the drawing task, the decision, and the local
+source manifest for each adopted algorithm. One repository had no redistribution licence
+in its reviewed tree. The signed Revit host and numerical engines retain their original
+maintenance boundaries. [Per-repository evidence](../src/bsa/_platform/drawing-source-review.json)
+
+BSA now maintains the Shapely room-label search, the projected area calculation from ezdxf,
+the Horizun rectangular section label parser, and the SI duct section and velocity functions
+from Jeremy Simonneau's HVAC pressure package. BSA uses the first two in the native floor key
+plan and the latter two in editable duty schedules. The L2 trial read 193 rigid and flexible
+ducts and 51 air terminals from Autodesk's coordinated Snowdon Towers sample. It queried native
+body parameters on tapped ducts and the neck dimensions of single-port terminals. The
+AutoCAD reader compared 1,464 reopened schedule cells on four A3 sheets with those model
+rows. An independent same-task Codex run with BSA produced five native sheets on its first
+submission. Stock Codex produced four native sheets after one AutoCAD import correction.
+Both covered all 244 members within the work order's numerical tolerances.
+
+Two native observations of this existing floor yielded 855 HVAC ports. Of 397 reciprocal
+pairs on the floor, 39 had separated origins at the 0.1 mm comparison tolerance.
+Another 61 references led outside the floor selection. The two observations agreed on
+these conditions. New VAV placement, native plan documentation, a saved RVT reopen and
+the full release installation remain open. [Native results and per-sheet hashes](evidence/snowdon-l2-mcp-schedules.json) · [Floor work order](../benchmarks/whole-floor/brief.json)
+
 BSA maintains the MOOSAS surface-to-room algorithm, space objects and XML/GEO readback
 in its Python package. The provider and native floor planner use this module by default.
 The upstream checkout is optional for independent comparison. NumPy, SciPy, Shapely and

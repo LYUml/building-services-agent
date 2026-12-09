@@ -111,3 +111,7 @@ src/bsa/_cad/textalloc/** -text -whitespace
 src/bsa/_cad/rectpack/** -text -whitespace
 src/bsa/_workflow/plot_digitizer/** -text -whitespace
 src/bsa/_bim/olefile/** -text -whitespace
+src/bsa/_cad/room_label/** -text -whitespace
+src/bsa/_cad/ring_area/** -text -whitespace
+src/bsa/_cad/duct_label/** -text -whitespace
+src/bsa/_air/section_duty/** -text -whitespace

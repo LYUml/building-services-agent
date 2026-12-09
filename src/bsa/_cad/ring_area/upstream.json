@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/mozman/ezdxf",
+  "commit": "84ae31976940f99e6d5f4d3b2e9131da02b574fe",
+  "license": "MIT",
+  "upstream_files": {
+    "src/ezdxf/math/construct2d.py": "075357f3993b721cd7a658cc4be09a47bacde7e95dd76e5107417485fd57a66e",
+    "LICENSE": "db97ca426fc0d2b8124145de0f36181db73e6e713ce642d42fed2efc442edf19"
+  },
+  "files": {
+    "__init__.py": "5b7cd91b0d198b72bc269549a19ebe5be04c0ee52cbee85c31bbfcf723ebfedf",
+    "LICENSE": "db97ca426fc0d2b8124145de0f36181db73e6e713ce642d42fed2efc442edf19"
+  },
+  "adaptations": "Scalar shoelace sum adapted from construct2d.area and np_area. Translate to the first vertex for numerical stability and accept native 3D rings."
+}

@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/HorizunGroup/horizun-revit-mcp",
+  "commit": "d1c94a0f7bbf5875199f2ebd1bfcc618d3049b6f",
+  "license": "Apache-2.0",
+  "upstream_files": {
+    "src/Horizun.Revit/Core/CadDuctSections.cs": "3c052e6dff1196effaa44a5b02f30b9e125f9aa1afc08ecbd6c14c3d66c76638",
+    "LICENSE": "a7965e9d98308b81ebf69330c5474849287fdf66b91f3d159fffd1773ebf90b4",
+    "NOTICE": "3c870fea355917c18c7a1851a0d83640c0b3c9e3a2c2eb0fca6a81db4f9ad379"
+  },
+  "files": {
+    "__init__.py": "5800067406fb8b300d184dd48f7ae95838347e4171251d3d3655fe02219a54b4",
+    "LICENSE": "a7965e9d98308b81ebf69330c5474849287fdf66b91f3d159fffd1773ebf90b4",
+    "NOTICE": "3c870fea355917c18c7a1851a0d83640c0b3c9e3a2c2eb0fca6a81db4f9ad379"
+  },
+  "adaptations": "Ported Plain and ParseSize to Python. Preserve explicit dimensions, reject zero, and convert per-axis inch or millimetre suffixes to mm."
+}

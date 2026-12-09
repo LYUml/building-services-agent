@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "building-services-agent"
-version = "0.1.0b4"
+version = "0.1.0b5.dev0"
 description = "Source-backed MEP workflows from requirements to drawings and analysis"
 requires-python = ">=3.11"
 dependencies = ["ezdxf==1.4.5"]
@@ -46,7 +46,7 @@ bsa = "bsa.cli:main"
 bsa-mcp = "bsa.mcp_server:main"
 
 [tool.setuptools.package-data]
-"bsa" = ["_bim/wall-sections.cjs"]
+"bsa" = ["_bim/wall-sections.cjs", "_platform/drawing-source-review.json"]
 "bsa._water.hydro_vendor" = ["*.json", "LICENSE"]
 "bsa._bim.moosas" = ["upstream.json", "LICENSE", "NOTICE", "db/template/library.json"]
 
@@ -58,6 +58,10 @@ bsa-mcp = "bsa.mcp_server:main"
 "bsa._workflow.plot_digitizer" = ["LICENSE", "upstream.json"]
 
 "bsa._bim.olefile" = ["LICENSE", "CONTRIBUTORS.txt", "upstream.json"]
+"bsa._air.section_duty" = ["LICENSE", "upstream.json"]
+"bsa._cad.room_label" = ["LICENSE", "MAPBOX-LICENSE", "upstream.json"]
+"bsa._cad.ring_area" = ["LICENSE", "upstream.json"]
+"bsa._cad.duct_label" = ["LICENSE", "NOTICE", "upstream.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

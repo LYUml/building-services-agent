@@ -1,0 +1,306 @@
+{
+  "schema": "bsa.snowdon-storey-milestone/1",
+  "date": "2026-12-09",
+  "scope": "Existing L2 duct and air-terminal schedules from Autodesk Snowdon Towers. Full native floor plan and publication gates remain open.",
+  "source_url": "https://help.autodesk.com/cloudhelp/2025/ENU/Revit-GetStarted/files/GUID-61EF2F22-3A1F-4317-B925-1E85F138BE88.htm",
+  "inputs": {
+    "Snowdon Towers Sample Architectural.rvt": "d95b1c49e99f5c4970f5eb40dccaf8aff1d31936e13a48649bbb95fd47e06e5d",
+    "Snowdon Towers Sample Electrical.rvt": "6fee0a5c7fd8a1fd51ae0f04bb0066b24220d0ce5fe57fbcad4c88200af380d9",
+    "Snowdon Towers Sample HVAC.rvt": "3368fdbbe667c7a69255ccd7e5b638a98111857fc2ae600ff14649036d34e304",
+    "Snowdon Towers Sample Plumbing.rvt": "638ee19b1351bdf57d0af2b53ca5ea70f59beaa288afc53cdec16b0f7f3f753b",
+    "Snowdon Towers Sample Site.rvt": "6c98e49a85732eca48a405c9573230c42e16c5f5402ac1b2b35d5d6e03c31e6c",
+    "Snowdon Towers Sample Structural.rvt": "a27b606280e9f8824023bc35854d515fa306d86a46977c55c5d67e6d9e081f1c"
+  },
+  "native_read": {
+    "mcp": "bsa_read_revit_storey",
+    "transport": "BSA stdio MCP to process-selected signed Revit MCP",
+    "bridge_commit": "f0384484ea994c93e16dddf9e023dc18b76cbc67",
+    "level": "L2",
+    "counts": {
+      "Rooms": 7,
+      "Spaces": 7,
+      "Air Terminals": 51,
+      "Mechanical Equipment": 4,
+      "Ducts": 182,
+      "Flex Ducts": 11,
+      "Duct Fittings": 182,
+      "Duct Accessories": 0
+    },
+    "inventory_sha256": "50d3146a20ac4024502505ceab35386ff970dad0779c88bcbf09a3f05e5b33b7",
+    "host_interface_actions": 0,
+    "host_build": "Autodesk Revit 27.3.0.28"
+  },
+  "native_cad": {
+    "mcp": "bsa_draw_revit_storey_schedule",
+    "transport": "BSA stdio MCP to installed AutoCAD Core Console",
+    "members": 244,
+    "total_cells": 1464,
+    "host_interface_actions": 0,
+    "pages": [
+      {
+        "sheet": "M-S01",
+        "members": 61,
+        "cells": 366,
+        "dwg_sha256": "98b85eb826b547d5dc260a57748615ac176055f6172a756d61aac19c641fcecc",
+        "pdf_sha256": "d8a2d54016ff346001b4a342113f7100774bf02c14fad6b1f0e9cc04810d3c91",
+        "reopened_export_sha256": "bc255a1f8d1001ff1913da7a3f2338782bbff7d36323ec6fff1dcb4187b9f8dd",
+        "print_reference_mm": 20.023667,
+        "expected_reference_mm": 20.0,
+        "visual_review": "A3 plot reviewed. Both columns, page number, legend, titles, reference line and last rows are inside the frame and legible."
+      },
+      {
+        "sheet": "M-S02",
+        "members": 61,
+        "cells": 366,
+        "dwg_sha256": "f6e77ee0402977ca58b2658298e8f749c2ffa8198c3d030b2b05ad54f70ed283",
+        "pdf_sha256": "cf12fce87f67bada962fbad5dbd72aab1389b4a322ed81695bce01c2996e94c7",
+        "reopened_export_sha256": "0886dd4f1aa35a674665d7ca9ff0797f29babe7da616d4b3a123ba09c3e17fc4",
+        "print_reference_mm": 20.023667,
+        "expected_reference_mm": 20.0,
+        "visual_review": "A3 plot reviewed. Both columns, page number, legend, titles, reference line and last rows are inside the frame and legible."
+      },
+      {
+        "sheet": "M-S03",
+        "members": 61,
+        "cells": 366,
+        "dwg_sha256": "2af34b473293db5e44856f8660fa8310dfa4b37492696b8a46415f08d72ba61d",
+        "pdf_sha256": "c2dccec71594896f5f9ea74586f2040abe50a753e5d018a140d43d1766ac475e",
+        "reopened_export_sha256": "bc02ba9b1eb1dea7b4c9b94b4ffecde15afe90986df0589ee917813d40aba932",
+        "print_reference_mm": 20.023667,
+        "expected_reference_mm": 20.0,
+        "visual_review": "A3 plot reviewed. Both columns, page number, legend, titles, reference line and last rows are inside the frame and legible."
+      },
+      {
+        "sheet": "M-S04",
+        "members": 61,
+        "cells": 366,
+        "dwg_sha256": "43d9db356519ea87ca4aac96a0f6a515b5e46e8195686c566a3a70bf38cd0aa8",
+        "pdf_sha256": "4e4dadb5c39bfa41224f2dcb0d33fec2beacc044ba7a49fc19bbd5786d3655cd",
+        "reopened_export_sha256": "97bbb1e60cf56d89e3799a3740c6562e36e4fe609a853997e534d6bc2b1b285b",
+        "print_reference_mm": 20.023667,
+        "expected_reference_mm": 20.0,
+        "visual_review": "A3 plot reviewed. Both columns, page number, legend, titles, reference line and last rows are inside the frame and legible."
+      }
+    ],
+    "host_build": "AutoCAD Core Console 26.0.118.0.0"
+  },
+  "comparison": {
+    "stock": {
+      "execution": {
+        "arm": "stock",
+        "phase": "drawing",
+        "seconds": 382.5,
+        "exit_code": 0,
+        "model": "gpt-6.2-sol",
+        "usage": {
+          "input_tokens": 792175,
+          "cached_input_tokens": 686848,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 14564,
+          "reasoning_output_tokens": 1944
+        },
+        "tool_calls": 18
+      },
+      "input_sha256": "50d3146a20ac4024502505ceab35386ff970dad0779c88bcbf09a3f05e5b33b7",
+      "prompt_sha256": "60925aabfb1b65167b69f51665a80a48546c42db7443c86b2be3e9fc98dbfcd0",
+      "submission_sha256": "a58fa587c73ad2fa82484e282800d865d35d6020911aa1c848163da29cb13c00",
+      "matched": 244,
+      "expected": 244,
+      "missing": [],
+      "duplicates": [],
+      "numeric_differences": 0,
+      "editable_dxf_pass": true,
+      "sheets": 4,
+      "operator_dwg_reopen": {
+        "pass_native": false,
+        "completed_pages": 0,
+        "application_error": "First submitted DXF refused by AutoCAD on import. LAYER table lacked PlotStyleName.",
+        "exit_code": 53
+      },
+      "retry_after_operator_feedback": {
+        "execution": {
+          "arm": "stock",
+          "phase": "drawing",
+          "seconds": 274.69,
+          "exit_code": 0,
+          "model": "gpt-6.2-sol",
+          "usage": {
+            "input_tokens": 1270327,
+            "cached_input_tokens": 1206400,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 8363,
+            "reasoning_output_tokens": 1862
+          },
+          "tool_calls": 33
+        },
+        "prompt_sha256": "8c721e9b7fffd7ba5658f364de88273eaf5c826a2e1e0956c5ca2c876dd43d70",
+        "submission_sha256": "2dd70029c57489850f524ac891e3ea0edba1b0955d5e6e80ea5535293a81d34d",
+        "operator_dwg_reopen": {
+          "pass_native": true,
+          "pages": 4,
+          "members": 244,
+          "cell_errors": 0,
+          "visual_review": "Reviewed each A3 plot including both table columns, footer, title and reference line.",
+          "native_pages": [
+            {
+              "sheet": "M-L2-601",
+              "dwg_sha256": "3513287fce07a851b1f1a0bdd025543fb4fb11b7b0ecb9c32826773914cb6725",
+              "reopened_sha256": "05962f5a6e42dd9c7c026cf5a249bc25b6c23ecb321ef1d74b00682dce40bb8a",
+              "pdf_sha256": "dffe7d335149988958b7e96cdad01d3b3c50363b3d2912a67c2eb31f34ccdee2",
+              "entities": 660,
+              "reference_mm": 19.981333333333282
+            },
+            {
+              "sheet": "M-L2-602",
+              "dwg_sha256": "5990e15efb73f04f3bd8f092ed6a87e2bdf08d9529f30bffcfd5d54cedc30333",
+              "reopened_sha256": "50569d1100eda850e70a25e0fc2209ae11079dd670965e24031316ae8cce3170",
+              "pdf_sha256": "7c443384a4dfcd4cf1eba58bebca75a5b678ca044715d58f24a77e2e924311eb",
+              "entities": 650,
+              "reference_mm": 19.981333333333282
+            },
+            {
+              "sheet": "M-L2-603",
+              "dwg_sha256": "cfa1dfaa9ce82d258592a0bd5f04d47d3efa87d00e1dd483266073d5fc76862f",
+              "reopened_sha256": "80192b3c6518a72f9cc8047b7653909f70c768c6ff6de6994f717bead687717e",
+              "pdf_sha256": "ca0e971949b3aa0a21c495a6124d8d82a523d6bff4e2b38d33d3306e8748da65",
+              "entities": 650,
+              "reference_mm": 19.981333333333282
+            },
+            {
+              "sheet": "M-L2-604",
+              "dwg_sha256": "36ac543955b661d67e687b2d03499be5113d394a3bf881174bb4134f76ec35f3",
+              "reopened_sha256": "00c19a34bc19dcc0689ee72ab1e868f34a8433fa9359115bf2c3f2126fabeaad",
+              "pdf_sha256": "e47b712158adbc16e795048607833789ebf1b01cc4217adaa0832a497c5254c8",
+              "entities": 527,
+              "reference_mm": 19.981333333333282
+            }
+          ]
+        }
+      }
+    },
+    "bsa": {
+      "execution": {
+        "arm": "bsa",
+        "phase": "drawing",
+        "seconds": 275.88,
+        "exit_code": 0,
+        "model": "gpt-6.2-sol",
+        "usage": {
+          "input_tokens": 927392,
+          "cached_input_tokens": 859648,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 9174,
+          "reasoning_output_tokens": 838
+        },
+        "tool_calls": 20
+      },
+      "input_sha256": "50d3146a20ac4024502505ceab35386ff970dad0779c88bcbf09a3f05e5b33b7",
+      "prompt_sha256": "779304ec90aece94ec5806223313bb1eb5e188576b345dce441080af17bd2e02",
+      "submission_sha256": "c06a245aa64d89413500a01adb9a0191833f71d227b1d8d4c631a4b19c9640bf",
+      "matched": 244,
+      "expected": 244,
+      "missing": [],
+      "duplicates": [],
+      "numeric_differences": 0,
+      "editable_dxf_pass": true,
+      "sheets": 5,
+      "operator_dwg_reopen": {
+        "pass_native": true,
+        "pages": 5,
+        "members": 244,
+        "cell_errors": 0,
+        "visual_review": "Reviewed each A3 plot including both table columns, footer, title and reference line.",
+        "native_pages": [
+          {
+            "sheet": "M-S01",
+            "dwg_sha256": "562561523aa561eeb3c8df0b20f15da110a02c305170c6f6fc193ecc8003bd11",
+            "reopened_sha256": "abd70e48ac55d62af8d584dbd02bc913ecff9738939f895bc8540c554a5991e9",
+            "pdf_sha256": "9ff5d59880f14c7c9c9b6582b1122c3d23e4cb093cad07ffa528b11f55cb69d7",
+            "entities": 371,
+            "reference_mm": 19.98133333333334
+          },
+          {
+            "sheet": "M-S02",
+            "dwg_sha256": "86dcf58c43b852a2854b8921f19b10158068799f6efe27c2063d18ac2dcb487b",
+            "reopened_sha256": "dbb80a2e08cfa074d8843ae3809841d8e29ec0f6d994ea0eb6fbf27b1fb82058",
+            "pdf_sha256": "0c5604cfb5c767942475b717bb50ade7184d47e6e9f0bd2e08c5dd80e7f7a32c",
+            "entities": 371,
+            "reference_mm": 19.98133333333334
+          },
+          {
+            "sheet": "M-S03",
+            "dwg_sha256": "4b6313376d8ce84df605cf33eb73bdef6d5aa92c0a049663e3c050975bf7eda8",
+            "reopened_sha256": "604c92d56244fdcd956295e8faabc281e450e827e418d67d3e4e7318b86faafd",
+            "pdf_sha256": "b29c2ac3f93a8e2438fc95ed4a8c64654bd399ab707408fadda4fceaee46d031",
+            "entities": 371,
+            "reference_mm": 19.98133333333334
+          },
+          {
+            "sheet": "M-S04",
+            "dwg_sha256": "904eae8379aa8ff9206a9f749b9b64efbaaef26f513b903c0d6beb87e4532ca4",
+            "reopened_sha256": "b28ad53307d3a199b5a211de30beeb30c93d7a5da3178bc66442bf7f5ec52700",
+            "pdf_sha256": "66cd41a40961ec4d91dc03a3ae20f6a0172d82f864c021dae06040d82dbb2da0",
+            "entities": 378,
+            "reference_mm": 19.98133333333334
+          },
+          {
+            "sheet": "M-S05",
+            "dwg_sha256": "6023827fce59aad95db2df9c2497b1c208b3d216c01927762380c91914c2b73f",
+            "reopened_sha256": "075d4dbd031552730f0ae298d813f859c282b2a3ef78a55eb3f8d742aca45f65",
+            "pdf_sha256": "eeb163419d99774bd53e3c824e975b43a762c193bf7fec200ae778f1a50aa2b5",
+            "entities": 392,
+            "reference_mm": 19.98133333333334
+          }
+        ]
+      }
+    },
+    "scope": "Schedule phase only, identical stock model, native census, output task, field tolerances, isolated Codex model and reasoning effort. The BSA arm could discover its installed project tools. Both submitted editable DXFs."
+  },
+  "acceptance": {
+    "whole_floor_native_rvt_reopen": false,
+    "complete_plan_and_connections": false,
+    "clean_release_setup": false,
+    "published": false,
+    "native_blocker": "Autodesk Revit reported license revocation after local Autodesk sign-out at 22:31 Hong Kong time. The signed pyRevit batch runner has not executed a native save and reopen.",
+    "product_native_schedule_dwgs": 4,
+    "product_visually_reviewed_pdfs": 4
+  },
+  "notes": [
+    "The earlier read-only population survey used Dynamo's interface. All three BSA MCP operations reported here ran without GUI actions.",
+    "Sample L2 contains heat recovery units. This schedule test did not add a VAV branch.",
+    "Source room identity and area do not themselves verify perimeter loops or a room recognition method.",
+    "AutoCAD recomputes a right-justified text entity's left edge. Both arms were assessed using the actual DXF alignment points and unchanged height, width, rotation, style and displayed text."
+  ],
+  "connection_comparison": {
+    "mcp": "bsa_compare_revit_storey_connections",
+    "scope": "Two separately acquired native observations of the same live RVT. No save or reopen between observations.",
+    "host_interface_actions": 0,
+    "before_sha256": "23afb861541d84927c0f1609fb207cb8b220ebee40929d0300b598ee6c787c96",
+    "after_sha256": "50d3146a20ac4024502505ceab35386ff970dad0779c88bcbf09a3f05e5b33b7",
+    "tolerance_mm": 0.1,
+    "observed_ports": 855,
+    "reciprocal_pairs": 397,
+    "coincident_pairs": 358,
+    "after_offsets": 39,
+    "unresolved_reference_counts": {
+      "outside_storey": 61
+    },
+    "native_reopen_verified": false,
+    "max_offset_mm": 47.827,
+    "example_offset": {
+      "ports": [
+        [
+          1382112,
+          2
+        ],
+        [
+          1392356,
+          1
+        ]
+      ],
+      "distance_mm": 9.525
+    },
+    "changed_port_positions": 0,
+    "added_or_removed_pairs": 0
+  }
+}

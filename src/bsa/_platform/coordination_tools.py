@@ -26,6 +26,9 @@ def catalogue():
         ('IFC port issues','bsa ifc-port-bcf','bsa_export_ifc_port_bcf','saved IFC and positional tolerance','BCF 3 archive, components and camera views'),
         ('air terminal placement','bsa revit-prepare-hvac-placement','bsa_review_revit_hvac_placement','floor export, point proposals and optional RVT/type mapping','placement review and model-bound native rehearsal'),
         ('native Revit air terminal and duct','bsa coordination revit-terminal','bsa_connect_revit_terminal','reviewed working RVT, placement and approved straight duct basis','native family, duct and reciprocal connector readback'),
+        ('whole-storey native MCP inventory','bsa coordination read-storey','bsa_read_revit_storey','active RVT path, its Revit PID, level name and optional architectural link title','native room and space census, section parameters, duct and terminal connections'),
+        ('whole-storey duct and terminal schedule','bsa coordination storey-schedule','bsa_draw_revit_storey_schedule','native storey inventory and the corresponding saved RVT','editable sheets with native sections, duties, hydraulic diameters and velocities'),
+        ('whole-storey HVAC connection changes','bsa coordination storey-connections','bsa_compare_revit_storey_connections','two complete native storey observations and a connector-position tolerance in mm','added or missing peers, moved ports, pre-existing offsets and references outside the selected floor'),
         ('native floor inventory and VAV branches','bsa coordination floor-graph','bsa_prepare_native_floor_graph','working RVT, selected architectural link, optional reviewed branch plan','manual native Dynamo graph and saved room, host-face and connector readback'),
         ('linked rooms to two-outlet VAV branches','bsa coordination floor-plan','bsa_plan_native_floor_branches','native floor inventory, issued room duties and native family mapping','MOOSAS boundary checks and source-bound device and route plan'),
         ('reopened native floor verification','bsa coordination floor-check','bsa_check_native_floor','original native inventory, reopened inventory, source duties and saved RVT','preserved elements, reciprocal HVAC topology, linked ceiling support, sizes and flow reconciliation'),
@@ -75,6 +78,22 @@ def configure(sub):
     commands.add_parser('list',help='List task, CLI, MCP tool and file exchange for each operation')
     commands.add_parser('providers',help='List the registered engineering providers with their capabilities and payload contracts')
     commands.add_parser('upstreams',help='List upstreams, source maintenance boundaries, BSA entries and evidence')
+    read_storey=commands.add_parser('read-storey',help='Read the whole native storey through the Revit MCP bridge')
+    read_storey.add_argument('model',type=Path)
+    read_storey.add_argument('--pid',type=int,required=True)
+    read_storey.add_argument('--level',required=True)
+    read_storey.add_argument('--architecture',help='Exact loaded architectural document title')
+    read_storey.add_argument('--out',type=Path,required=True)
+    read_storey.add_argument('--horizun',type=Path)
+    schedules=commands.add_parser('storey-schedule',help='Draw measured duct and air terminal schedules for one storey')
+    schedules.add_argument('inventory',type=Path)
+    schedules.add_argument('model',type=Path)
+    schedules.add_argument('--out',type=Path,required=True)
+    schedules.add_argument('--autocad',type=Path)
+    contacts=commands.add_parser('storey-connections',help='Compare native HVAC peers and positions on a whole storey')
+    contacts.add_argument('before',type=Path)
+    contacts.add_argument('after',type=Path)
+    contacts.add_argument('--tolerance-mm',type=float,default=.1)
     for name in ('lighting-sheet', 'fan-curves'):
         report = commands.add_parser(name, help='Issue an editable sheet from a saved native report')
         report.add_argument('pdf', type=Path)
@@ -145,6 +164,15 @@ def dispatch(args):
     elif args.operation=='revit-terminal':
         from .revit_terminal_link import run
         result=run(args.review,args.route,args.model,args.out,args.horizun,verify=args.action=='verify',saved_model=args.saved_model)
+    elif args.operation=='read-storey':
+        from .revit_storey_mcp import run
+        result=run(args.model,args.pid,args.level,args.out,architecture=args.architecture,bridge=args.horizun)
+    elif args.operation=='storey-schedule':
+        from .storey_schedule import run
+        result=run(args.inventory,args.model,args.out,autocad=args.autocad)
+    elif args.operation=='storey-connections':
+        from .storey_connections import compare
+        result=compare(args.before,args.after,tolerance_mm=args.tolerance_mm)
     elif args.operation=='floor-graph':
         from .revit_floor import graph
         result=graph(args.model,args.link,args.out,action=args.action,plan=args.plan)

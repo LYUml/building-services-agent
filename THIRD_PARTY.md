@@ -1,5 +1,16 @@
 # Attribution and upstream integration register
 
+The floor issue ships four additional source modules. Each linked manifest gives the pinned
+commit, original file hashes, local file hashes and changes. The corresponding directory
+contains the licence and any additional attribution.
+
+| Original work | Shipped algorithm | Manifest |
+| --- | --- | --- |
+| Shapely contributors and Mapbox polylabel | Interior label point in an irregular room polygon | [BSD-3-Clause and Mapbox notice](src/bsa/_cad/room_label/upstream.json) |
+| Manfred Moitzi and ezdxf contributors | Projected area of a closed room boundary | [MIT](src/bsa/_cad/ring_area/upstream.json) |
+| Horizun Group | Parse displayed rectangular duct sizes and identify the unit of each axis | [Apache-2.0 and NOTICE](src/bsa/_cad/duct_label/upstream.json) |
+| Jeremy Simonneau | Cross-section area, rectangular hydraulic diameter and mean velocity | [MIT](src/bsa/_air/section_duty/upstream.json) |
+
 ## Drawing sources shipped from beta.4
 
 The installed package maintains the following source selections. Manifests identify the original revision, covered files and local adaptations. Earlier trials below refer to their recorded releases.

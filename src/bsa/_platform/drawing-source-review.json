@@ -1,0 +1,1208 @@
+[
+  {
+    "repository": "DynamoDS/DynamoRevit",
+    "previous_boundary": "external_runtime",
+    "review_revision": "d86447d0f6d13b1b70caee70252c87920703fe08",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/DynamoRevit/DynamoRevit.cs",
+      "sha256": "83cd6b93d2f019cf0989a8a144fdb6f99b04e72aea696433752fb91532d2f007",
+      "bytes": 55756
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "ec1fe45049abf566d3e86f51ce815c1fd52de7c3095eeef71f72fb5c144f837d",
+      "bytes": 11347
+    },
+    "finding": "Keep Autodesk's in-process document context and journal command. Native room and connector logic can live in BSA independently of Dynamo model startup and scheduler lifecycle.",
+    "existing_entry": "bsa coordination floor-graph"
+  },
+  {
+    "repository": "HorizunGroup/horizun-revit-mcp",
+    "previous_boundary": "external_runtime",
+    "review_revision": "d1c94a0f7bbf5875199f2ebd1bfcc618d3049b6f",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "src/Horizun.Revit/Core/CadDuctSections.cs",
+      "sha256": "3c052e6dff1196effaa44a5b02f30b9e125f9aa1afc08ecbd6c14c3d66c76638",
+      "bytes": 45324
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "a7965e9d98308b81ebf69330c5474849287fdf66b91f3d159fffd1773ebf90b4",
+      "bytes": 11343
+    },
+    "finding": "Port CadDuctSections.Plain and ParseSize for independent DWG W × H readback. Continue using the installed signed bridge for typed native Revit operations.",
+    "existing_entry": "bsa coordination revit-terminal",
+    "local_source": "src/bsa/_cad/duct_label/upstream.json"
+  },
+  {
+    "repository": "chuongmep/OpenMEP",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "b172d526b91bdf818f602dfecbc92a3d77be9645",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "OpenMEPRevit/Element/Fitting.cs",
+      "sha256": "2a3bb7befa5f71bd5597c97ca5373e39b0d497391494d56eb5ab9e7bc32bf53f",
+      "bytes": 14290
+    },
+    "license_file": {
+      "path": "LICENSE.md",
+      "sha256": "6e2da27c48827fe12f2317f5013923e99b7b9575bd37324ccbf53b278776a78a",
+      "bytes": 1066
+    },
+    "finding": "Fitting.ConnectorInfo wraps Revit connector objects for Dynamo. BSA needs persistent element/port identifiers, dimensions and reciprocal physical peers after closing the file. Existing native reader supplies these fields.",
+    "existing_entry": null
+  },
+  {
+    "repository": "rui-branco/revit-mcp",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "0a99726d2fc95f71c24b373cbd74bda0d5e907d8",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "revit-bridge/handlers/src/Endpoints/ModelEndpoints.cs",
+      "sha256": "750e1f2cfc67693a956f3258eec043d785c7dae0cfe6dea89d29810abcb646f8",
+      "bytes": 81647
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "957a1746215e472b893b9fc130c7c120e5b416a7a09ccee795513d0d88410960",
+      "bytes": 1067
+    },
+    "finding": "ModelEndpoints creates architectural geometry and terrain. It provides no replacement for native HVAC end ports on the proposed issue. Keep the typed host operations.",
+    "existing_entry": null
+  },
+  {
+    "repository": "lookup-foundation/RevitLookup",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "766aa41a3821b64befc0b81e3c6b164725b26e87",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "source/RevitLookup/Decomposition/Descriptors/ConnectorDescriptor.cs",
+      "sha256": "19ebb6733d875b7885396f1e6c102ccc6f691470e783921a014e9ec704733f27",
+      "bytes": 2434
+    },
+    "license_file": {
+      "path": "LICENSE.md",
+      "sha256": "d86940d8aaacec162675b9a1585d90d1fb4f920a1891f62de536647ecdec67b0",
+      "bytes": 1096
+    },
+    "finding": "ConnectorDescriptor exposes individual connector properties through an interactive inspector. Preserve the existing batch end-port readback for element-to-element reconciliation.",
+    "existing_entry": null
+  },
+  {
+    "repository": "geberit/Revit.TestRunner",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "6cd268d32e56f309d2a4c02a21ad452273827843",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "src/Revit.TestRunner.Addin/Runner/ReflectionRunner.cs",
+      "sha256": "1c4f2c23fb25d6bf1cd94dc3c2703d9fed8671ca17fafa18424226966011ede0",
+      "bytes": 6883
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "eaf193a8e13c43937987664b6099d61649aa4f9f431f9db7cdfd0a1e8eb94860",
+      "bytes": 1064
+    },
+    "finding": "ReflectionRunner executes test groups inside a particular licensed Revit build. Keep the test host for native regressions; it contains no drawing operation.",
+    "existing_entry": null
+  },
+  {
+    "repository": "DrunkOnJava/rvt-rs",
+    "previous_boundary": "external_runtime",
+    "review_revision": "13ede98b786e84975c6ab0b7d67e3ce197136745",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/basic_file_info.rs",
+      "sha256": "a82073b00be1880cbade41d888b1bc78926fd15963a20ea78d3e8860ecb689f8",
+      "bytes": 22377
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "695b2081d14e924747438aa1ca7afb59a0f32a5d0948aa52240e37e0fcf4baf1",
+      "bytes": 11284
+    },
+    "finding": "The Rust BasicFileInfo parser reads offline container metadata. Keep the compiled reader for its version and storage compatibility. It cannot inventory active native duct ports.",
+    "existing_entry": "bsa revit-file-metadata"
+  },
+  {
+    "repository": "autodesk-platform-services/aps-revit-automation-cli",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "dcfdf26e4c2540e2d4f45dd6d2117b979795e0f6",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/RevitCli/Commands/RunCommand.cs",
+      "sha256": "35f46cbda93ac0845d712ddf25a3ea55017b3909a7b1f91fa9f890ee796e1c7f",
+      "bytes": 1378
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "e196e2b6f53e778fe22873e8fb059a812de772670e0930820cd69c9b8eeca61a",
+      "bytes": 1083
+    },
+    "finding": "RunCommand assembles a service work item and uses APS app bundles. Local file access, geometry and reconnect checks have a different execution context.",
+    "existing_entry": null
+  },
+  {
+    "repository": "autodesk-platform-services/aps-da-cli",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "438f18ee667f77c28f998b13cb71d3c797349fa3",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "index.js",
+      "sha256": "3d2ee77ea8761eef5d6eaa596a63249105fb68443f18dca9c74c6a5a7cdfac4c",
+      "bytes": 24611
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "14af1d280fce5e129704e505c171863d837b117567078261efc041422adc982b",
+      "bytes": 1065
+    },
+    "finding": "The JS client signs and publishes app bundles and activities. Its contribution is licensed cloud job orchestration; the local release requires no service credentials.",
+    "existing_entry": null
+  },
+  {
+    "repository": "IfcOpenShell/IfcOpenShell",
+    "previous_boundary": "external_runtime",
+    "review_revision": "6a5283ac797d2acc5ce2cbbde0fb544fea83f426",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "src/ifcopenshell-python/ifcopenshell/api/system/connect_port.py",
+      "sha256": "b577d0309dd92fa6e3c0134abd25bbbfe3c148a0c94ff08f8b69e6ffa62e783e",
+      "bytes": 9472
+    },
+    "license_file": {
+      "path": "COPYING.LESSER",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "bytes": 7652
+    },
+    "finding": "connect_port operates on IfcRelConnectsPorts and updates competing port relations. Keep the schema-aware API behind the IFC route; its relationships cannot establish a Revit physical connection.",
+    "existing_entry": "bsa ifc-openings run / ids; bsa workflow; bsa ifc-port-bcf"
+  },
+  {
+    "repository": "Show2Instruct/bonsai-mcp",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "12cf135f6985cd042a6205c163bdfacdca23de3a",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/bonsai_mcp/server.py",
+      "sha256": "76f662571a4ef06988cfb6a425f604ff9222218a3b465ca77a4c2eff5c0005b7",
+      "bytes": 36054
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "f25483f83c0406f57e815d84c02eeb68acff2a14c0c04bc7b1d687f9837b1213",
+      "bytes": 1070
+    },
+    "finding": "The server exposes a Blender add-on transport and live scene resources. Neither side creates a native Revit terminal or a saved AutoCAD sheet.",
+    "existing_entry": null
+  },
+  {
+    "repository": "ThatOpen/engine_web-ifc",
+    "previous_boundary": "external_runtime",
+    "review_revision": "8e36c2f5291b1708e2efbdbf7f198ae90daa4a2a",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/cpp/web-ifc/geometry/IfcGeometryProcessor.cpp",
+      "sha256": "310e9bdc13ff468b361256139cf6ff45b11bdf0fce6ebeeabe2df39b2a09d4e7",
+      "bytes": 140146
+    },
+    "license_file": {
+      "path": "LICENSE.md",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "bytes": 16725
+    },
+    "finding": "IfcGeometryProcessor applies placement and Boolean operations through the compiled IFC mesh processor. Retain it as an independent reader of IFC openings.",
+    "existing_entry": "bsa ifc-openings sections"
+  },
+  {
+    "repository": "elalish/manifold",
+    "previous_boundary": "external_runtime",
+    "review_revision": "ce50d78021d64507f89e8c9fc2c2e51018117857",
+    "pin_basis": "source release v3.5.4",
+    "implementation": {
+      "path": "src/cross_section/cross_section.cpp",
+      "sha256": "47a7b03fe85564ced8ae940e96249e3942dc6afbfcc7f083bd55efd7e631563b",
+      "bytes": 24975
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    "finding": "CrossSection composes polygon offsets, Boolean operations and a numerical kernel. Continue using the pinned geometry kernel for topology and clashes.",
+    "existing_entry": "bsa ifc-openings verify"
+  },
+  {
+    "repository": "mozman/ezdxf",
+    "previous_boundary": "external_runtime",
+    "review_revision": "84ae31976940f99e6d5f4d3b2e9131da02b574fe",
+    "pin_basis": "source release v1.4.5",
+    "implementation": {
+      "path": "src/ezdxf/math/construct2d.py",
+      "sha256": "075357f3993b721cd7a658cc4be09a47bacde7e95dd76e5107417485fd57a66e",
+      "bytes": 11238
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "db97ca426fc0d2b8124145de0f36181db73e6e713ce642d42fed2efc442edf19",
+      "bytes": 1071
+    },
+    "finding": "Port the projected polygon area used by construct2d.area/np_area to check room-ring boundaries against the native area at building survey coordinates. Keep the DXF entity and writer engine.",
+    "existing_entry": "bsa drawing run; bsa coordination floor-sheet",
+    "local_source": "src/bsa/_cad/ring_area/upstream.json"
+  },
+  {
+    "repository": "gitlab.com/graphviz/graphviz",
+    "previous_boundary": "external_runtime",
+    "review_revision": "13b1922ae3dc871de82fcff4879cb7f67482b8db",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "lib/dotgen/position.c",
+      "sha256": "807176d04f5a08eb8bff4d22556f51f906826eb495a83b0ca60fae3b48ec2dcd",
+      "bytes": 32943
+    },
+    "license_file": {
+      "path": "COPYING",
+      "sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
+      "bytes": 14198
+    },
+    "finding": "dotgen/position.c computes ranks and coordinates in its internal graph and spline data structures. Keep the graph layout engine for system schematics.",
+    "existing_entry": "bsa drawing run"
+  },
+  {
+    "repository": "DomCR/ACadSharp",
+    "previous_boundary": "external_runtime",
+    "review_revision": "eafa2282075de6379a302f3cb2f6c5407f2e0a51",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/ACadSharp/IO/DwgReader.cs",
+      "sha256": "9401c39caba423398bce298df16afc2234e3bbb94f77721c951ed8267a49953b",
+      "bytes": 45953
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "3ca5f3195b1f3056543596f7bb413bb143484c53ca9def699af8f7964f509190",
+      "bytes": 1072
+    },
+    "finding": "DwgReader reconstructs document objects from linked file sections. Keep this independent DWG reader; the Autodesk reopen and plot are still separate checks.",
+    "existing_entry": "bsa dwg-readback"
+  },
+  {
+    "repository": "dcc-mcp/dcc-mcp-autocad",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "d2acd4859b5a724b6032bd3044684291972a26e2",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "src/dcc_mcp_autocad/skills/autocad-drawings/scripts/add_entities.py",
+      "sha256": "6e9a2d7178728d39f14658fd9c21765257cf070934cdcff98e8e09ba23fc688a",
+      "bytes": 1466
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "1e336c929a185ded569ea848b23afff478aaba73452e73a9910b86d9923516ce",
+      "bytes": 1077
+    },
+    "finding": "add_entities.py is a command front end into a separate AutoCAD bridge. Existing BSA entity authoring already covers the local editing and round-trip evidence.",
+    "existing_entry": null
+  },
+  {
+    "repository": "thewisekape/autocad-mcp",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "7034dc444ba5b5680145a1eff52b4d83a262a75a",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "src/autocad_mcp/server.py",
+      "sha256": "52d26ef048877c9a14c3ecd9105fc95c7fc0aa8296ee4c08a4d771081d5aed42",
+      "bytes": 67064
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "f73ea4f8799e2901d48a2e7d1a02127301f0b351ed5212a67b631183ef2e0f9c",
+      "bytes": 10762
+    },
+    "finding": "The server exposes tool registration and a live desktop transport. It introduces a second command channel for the same CAD operations.",
+    "existing_entry": null
+  },
+  {
+    "repository": "LibreDWG/libredwg",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "8fa6b5438e3d6cfb866354769cd97b7705fa1f07",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/decode.c",
+      "sha256": "bf82325fc1138d233129de8f2a9e9911f603c068e9042f37f585dc8d0836ff3b",
+      "bytes": 280736
+    },
+    "license_file": {
+      "path": "COPYING",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "bytes": 35147
+    },
+    "finding": "src/decode.c dispatches DWG codecs by version. Keep the version-specific trial status and native AutoCAD verification; the file is not a standalone drawing algorithm.",
+    "existing_entry": null
+  },
+  {
+    "repository": "qcad/qcad",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "e2d476306282f58070b687ff2c16983dcad63f3d",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/entity/RDimAlignedData.cpp",
+      "sha256": "5f930e1095af7f556c78e0a40dcf2d60669fb57867b86a77d081b727d3fb35cb",
+      "bytes": 4480
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "89bf0f4be87cf5f909b1621521afa06d97371cac869c49a18a85d758cac903ff",
+      "bytes": 1736
+    },
+    "finding": "RDimAlignedData recomputes dimension definition points inside the QCAD entity hierarchy. BSA already emits editable aligned DIMENSION entities and checks their native geometry.",
+    "existing_entry": null
+  },
+  {
+    "repository": "CadQuery/cadquery",
+    "previous_boundary": "external_runtime",
+    "review_revision": "037c089c891b346ef7522dafad7cbea5d933f960",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "cadquery/occ_impl/shapes.py",
+      "sha256": "347c984f51cb79b7f16d1913d10072a6be53e09342fef65c935c4c39cf3f7e6d",
+      "bytes": 264399
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "7345486c76eb0160046e06c9c77797294979e15fc7cd1502d5c9cb650931bb84",
+      "bytes": 11485
+    },
+    "finding": "occ_impl.shapes uses OCCT for lofts, solids and STEP exchange. Keep shape construction definitions local and the interoperable BRep kernel in its pinned worker.",
+    "existing_entry": "bsa coordination fitting"
+  },
+  {
+    "repository": "CadQuery/OCP",
+    "previous_boundary": "external_runtime",
+    "review_revision": "d3fe8a125c5911a5d1cecd17007218f390d6fbae",
+    "pin_basis": "source release 7.8.1.1",
+    "implementation": {
+      "path": "opencascade/BRepOffsetAPI_ThruSections.hxx",
+      "sha256": "9586c72f2f86202b31f46696086c356ebef482da5b96b2a36978be261a644d85",
+      "bytes": 9061
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "a13caea71627202ad33cc4cafafdd18e667e16716488f8d9c568127121fb89fd",
+      "bytes": 11346
+    },
+    "finding": "The generated ThruSections binding directly wraps OCCT C++ loft construction. It has no independent geometry implementation to extract.",
+    "existing_entry": "bsa coordination fitting"
+  },
+  {
+    "repository": "Open-Cascade-SAS/OCCT",
+    "previous_boundary": "external_runtime",
+    "review_revision": "bd2a789f15235755ce4d1a3b07379a2e062fdc2e",
+    "pin_basis": "source release V7_8_1",
+    "implementation": {
+      "path": "src/BRepOffsetAPI/BRepOffsetAPI_ThruSections.cxx",
+      "sha256": "0860e0c73764e9ccfee5a71b86f304aad65f8e8ecfe543841ee89f900c72eb05",
+      "bytes": 51154
+    },
+    "license_file": {
+      "path": "LICENSE_LGPL_21.txt",
+      "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c",
+      "bytes": 26434
+    },
+    "finding": "BRepOffsetAPI_ThruSections constructs topology from OCCT wires and surfaces. Preserve the tested kernel and keep parametrisation and section checks in BSA.",
+    "existing_entry": "bsa coordination fitting"
+  },
+  {
+    "repository": "FreeCAD/FreeCAD",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "344524bb075ca85893a1a468908f7d380581f5b6",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/Mod/PartDesign/App/FeatureLoft.cpp",
+      "sha256": "aef3ced416023b03850d94ed614d42029cc7dc36cd26835e8fcfee0b95110049",
+      "bytes": 16720
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "7ffe1954587c77dfba1cf8eb9b2ea743671fa6e63f9e7a2f258119d42e14eefe",
+      "bytes": 27030
+    },
+    "finding": "PartDesign::Loft constructs a feature using the Part feature hierarchy and shape tools. The native engine and persistence model are integral to this operation.",
+    "existing_entry": null
+  },
+  {
+    "repository": "rkrenzler/ose-piping-workbench",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "690ab65511be2cdbe8ce292cb59e5335d157ac09",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "OsePiping/Elbow.py",
+      "sha256": "0f274ec5f104340aa010fdc34de9efd843a516e1ec6b3ade96b7f9aec61d0976",
+      "bytes": 12003
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "1a45b1d0a8603dfe2cfc644f9dab970b1762f92babe2aac6eb2f5d4572c4a680",
+      "bytes": 7653
+    },
+    "finding": "Elbow.Dimensions builds socket shoulders from defined catalogue dimensions. Use only when actual socket insertion/shoulder data and a matching product are available; the full-floor duct issue provides neither.",
+    "existing_entry": null
+  },
+  {
+    "repository": "oddtopus/dodo",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "91b6ee4cd03270bc107512212d1573b913ebc5c3",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "pFeatures.py",
+      "sha256": "732a8a9453b8ab21fe0d39c69c2b0f0837c8d76eae6121d71a856656cd193516",
+      "bytes": 29779
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "bytes": 7652
+    },
+    "finding": "pFeatures.Pipe and Elbow construct FreeCAD Part shapes. nearestPort is a geometric convenience; BSA already validates native paired endpoints, orientation and size.",
+    "existing_entry": null
+  },
+  {
+    "repository": "neka-nat/freecad-mcp",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "ec8abf21fb9e9ed4bbcbba497515e088423ad251",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "addon/FreeCADMCP/rpc_server/rpc_server.py",
+      "sha256": "b7f5ac1d226724d43f345fbd3b5caf00c907207e721f479ac340a420f09dc8ab",
+      "bytes": 27027
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "396a409dd7ea20bb4f0bf2e2478daae4b8e28648d3c2d5b56f53b5b8715959c1",
+      "bytes": 1077
+    },
+    "finding": "The RPC server schedules operations on a running FreeCAD GUI. It cannot supply Part geometry or save the licensed native Revit/AutoCAD issue on its own.",
+    "existing_entry": null
+  },
+  {
+    "repository": "specklesystems/speckle-server",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "51d43b91c4681a75bff8b285da7f443a4599da67",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "packages/objectsender/src/utils/Serializer.ts",
+      "sha256": "f440e3b7086b6040a55b903933adcbc5febe618cbd79205317c43104d10af19b",
+      "bytes": 7665
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "87f24ea3751107c898723a6c6aac917fb394cd8c8a3bc53df49e7adb89f76813",
+      "bytes": 12240
+    },
+    "finding": "The Serializer chunks object references for a Speckle transfer. The full-floor job has no server-side sharing requirement and the serializer carries no native port or sheet lifecycle.",
+    "existing_entry": null
+  },
+  {
+    "repository": "CalebBell/fluids",
+    "previous_boundary": "external_runtime",
+    "review_revision": "7737f7051109d4de62cfccfc38af37a9214c3103",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "fluids/core.py",
+      "sha256": "4d947467f453d52d606acdbfd562759c3f6f6a083dfa9f0434e009b6c26b9a29",
+      "bytes": 80644
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "89e1ac506f4cae373e1f5c20700c73d69892cef189f6de8dd26301acaa0710aa",
+      "bytes": 1090
+    },
+    "finding": "core.Reynolds requires independently specified fluid properties and velocity. Keep the existing pinned analysis engine for pressure/flow work. The sample specifies native airflow and size without a design viscosity.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "USEPA/WNTR",
+    "previous_boundary": "external_runtime",
+    "review_revision": "388958845c3209ace9a5bd1b105097977eec2d67",
+    "pin_basis": "source release 1.5.0",
+    "implementation": {
+      "path": "wntr/sim/epanet.py",
+      "sha256": "8524923840b3619085ea186f96c60adaeaabe5e4e050eee76477e0402b4c2121",
+      "bytes": 6040
+    },
+    "license_file": {
+      "path": "LICENSE.md",
+      "sha256": "1ea2266f0cd710165d06807307f86553ce0ac7f7b6755f5bd2a9929a88900dd1",
+      "bytes": 4787
+    },
+    "finding": "EpanetSimulator writes input and invokes a hydraulic simulation engine. Keep the solver bridge for water calculations; attaching its equations to an air drawing would change their domain.",
+    "existing_entry": "bsa coordination module"
+  },
+  {
+    "repository": "OpenWaterAnalytics/EPANET",
+    "previous_boundary": "external_runtime",
+    "review_revision": "4d8d82ddc260fce216af9321fc3d9a4646ac6827",
+    "pin_basis": "source release v2.2",
+    "implementation": {
+      "path": "src/hydcoeffs.c",
+      "sha256": "66ca5de7772cf0969f33011fbb49b3481826ba7f21fc39d9dbe949a73de19d2e",
+      "bytes": 33821
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "f1220870f3cefa06b61e8b6fa6d70adee45c71938418279438853402c8aaec25",
+      "bytes": 1070
+    },
+    "finding": "hydcoeffs.c assembles head-loss and demand coefficients with solver state. Keep the tested hydraulic solver for water networks.",
+    "existing_entry": "bsa coordination module"
+  },
+  {
+    "repository": "e2nIEE/pandapower",
+    "previous_boundary": "external_runtime",
+    "review_revision": "df5bf0f238e2675c82b7264049447bae668b2040",
+    "pin_basis": "source release v3.4.0",
+    "implementation": {
+      "path": "pandapower/build_branch.py",
+      "sha256": "8a0e9dc8b2177a7585bc15c928bc386152ea4184fe1c602b7321953e9ca9b549",
+      "bytes": 76913
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "62330a1b7ae6420ef224d8b1894626696201c8f2b5c3cd78d829f069a55607d1",
+      "bytes": 1646
+    },
+    "finding": "build_branch constructs PYPOWER line and transformer arrays from network tables. Keep the numerical electrical engine and the separately maintained SLD projection.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "shapely/shapely",
+    "previous_boundary": "external_runtime",
+    "review_revision": "ec8f6cd42d2f36a75808f8f44f4b8f08405f181a",
+    "pin_basis": "source release 2.0.7",
+    "implementation": {
+      "path": "shapely/algorithms/polylabel.py",
+      "sha256": "bc7f74e0e7154a557e50a22c72da79e15064501cbcffe36e322c8bbd134f7257",
+      "bytes": 4692
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "4a207eac9bf257ed286e1c6f0fce253d1abfdb134fc61ec855e37f5692a3f754",
+      "bytes": 1583
+    },
+    "finding": "Maintain Shapely 2.0.7 polylabel in BSA for room label anchors, including holes and concave perimeters. Shapely/GEOS continues to supply polygon predicates and distances.",
+    "existing_entry": "bsa coordination floor-plan",
+    "local_source": "src/bsa/_cad/room_label/upstream.json"
+  },
+  {
+    "repository": "mikedh/trimesh",
+    "previous_boundary": "external_runtime",
+    "review_revision": "6c158cce226500fc64b12acd265af0cf01d1c212",
+    "pin_basis": "source release 5.2.0",
+    "implementation": {
+      "path": "trimesh/path/polygons.py",
+      "sha256": "3d3db55f82f8e0d7b926808e9cf73ed8707ab380eee36b6b720c6aec54773f77",
+      "bytes": 32878
+    },
+    "license_file": {
+      "path": "LICENSE.md",
+      "sha256": "fe27b5ef8710676cc85255da28a32f394e2ef3f4ce47075a1c732a9ea1d7bd03",
+      "bytes": 1090
+    },
+    "finding": "enclosure_tree resolves shells and holes with planar containment and graph dependencies. Native floor rings can be grouped directly by containment; keep trimesh for actual mesh intersections and section checks.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "ladybug-tools/honeybee-radiance",
+    "previous_boundary": "external_runtime",
+    "review_revision": "9c9a0806ce33cfa33f3771274f5ba2ba49d3ee37",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "honeybee_radiance/sensorgrid.py",
+      "sha256": "2fdd4c4aec4d107036b7fe465511246432c815201bb694b068478853d73fcfdb",
+      "bytes": 45146
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+      "bytes": 34523
+    },
+    "finding": "SensorGrid supplies sensor positions, directions and grid serialization to Honeybee simulations. Retain compatibility in the lighting engine. Radiance results must come from a scoped scene.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "LBNL-ETA/Radiance",
+    "previous_boundary": "external_runtime",
+    "review_revision": "488f05bb08b3f176729479e2eb6a1788d826c1dc",
+    "pin_basis": "official Radiance source mirror, master",
+    "implementation": {
+      "path": "src/rt/rtrace.c",
+      "sha256": "cc1729b7de755797674ff3fdd3ea7726b57e9437e276d2fa38201cbca7d82619",
+      "bytes": 20302
+    },
+    "license_file": {
+      "path": "License.txt",
+      "sha256": "1ce85220aa44606999b89105acefb879be6dcf285887251a51d56274295e93c6",
+      "bytes": 2456
+    },
+    "finding": "rtrace performs directional ray evaluation and sampling in its scene engine. Preserve the independently validated native executable for lighting analysis.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "NatLabRockies/OpenStudio",
+    "previous_boundary": "external_runtime",
+    "review_revision": "241b8abb4dec54be06778cb978a66cac7ed9c1f3",
+    "pin_basis": "source release v3.11.0",
+    "implementation": {
+      "path": "src/energyplus/ForwardTranslator/ForwardTranslateAirTerminalSingleDuctVAVReheat.cpp",
+      "sha256": "6ded7fa4342af9b3051b2f96dfa6f69b8a060fef4614b8ce5e9c1f5bac4bb594",
+      "bytes": 10883
+    },
+    "license_file": {
+      "path": "LICENSE.md",
+      "sha256": "25ae267f7da9379802d7b54d0a48c96c49ef0e46580479c737bcb17ef7163482",
+      "bytes": 2624
+    },
+    "finding": "ForwardTranslateAirTerminalSingleDuctVAVReheat translates an air terminal model into EnergyPlus object fields. It relies on the full model translator, not architectural air-terminal placement.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "NatLabRockies/EnergyPlus",
+    "previous_boundary": "external_runtime",
+    "review_revision": "cf7368216c73c43181e057fa33b479c4e0c86df0",
+    "pin_basis": "source release v25.2.0",
+    "implementation": {
+      "path": "src/EnergyPlus/SingleDuct.cc",
+      "sha256": "d63cc3dd6446584b1f421a0da555362ca3ab33faa039a21ddd38e6b39b815db3",
+      "bytes": 355184
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "722f94f361ce8636a722472155d82ba6da84a435e0d527d70918a467b275f15d",
+      "bytes": 3167
+    },
+    "finding": "SingleDuct.cc simulates terminal airflow and reheat under schedule and plant conditions. Keep it as a thermal simulation engine; it does not supply a native design flow for an arbitrary storey.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "NatLabRockies/openstudio-mcp",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "9f8b6bd0b5a58fd4f97cfd8b9f7393f222a1bb43",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "mcp_server/server.py",
+      "sha256": "13bbef76ac0aa5fc7c34ea28686fb7580dd61224b326ae56d97d947448cbeffe",
+      "bytes": 9220
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "25ae267f7da9379802d7b54d0a48c96c49ef0e46580479c737bcb17ef7163482",
+      "bytes": 2624
+    },
+    "finding": "The Python server orchestrates measures over a separate OpenStudio installation. Existing BSA simulation commands own the model and version-specific evidence.",
+    "existing_entry": null
+  },
+  {
+    "repository": "LBNL-ETA/EnergyPlus-MCP",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "ee32f2585966d8670b4a95014f631e0c6e0c50de",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "energyplus-mcp-server/energyplus_mcp_server/server.py",
+      "sha256": "47eeec65bec5f443887ce52739bd373061baa3cca726bd0bf7c163b280ada0f7",
+      "bytes": 6869
+    },
+    "license_file": {
+      "path": "License.txt",
+      "sha256": "107827bf9e23e3d5f25a285759d841f277b2c43000c16b0be2704372272cc29c",
+      "bytes": 2474
+    },
+    "finding": "The server registers simulation tools over FastMCP. Native model creation and execution belong to the existing EnergyPlus workflow.",
+    "existing_entry": null
+  },
+  {
+    "repository": "JeremySimonneau/hvac-fitting-loss",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "5158848247c35fb0a45b97a60c392829fac6b6d2",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "hvac_pressure/core.py",
+      "sha256": "8a424cccae5a800e1e6b36dbd84b8dbce42391fd5a6771ecb4e3db1c3914c8c1",
+      "bytes": 17416
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "11c4d457675d157e6ba74476045adea6bf16d4ee8ec41d3b6b5c63f99517598b",
+      "bytes": 1073
+    },
+    "finding": "Maintain the MIT round/rectangular section area, rectangular hydraulic diameter and mean velocity functions for the issued native duct schedule. The port uses no fitting table or default density.",
+    "existing_entry": null,
+    "local_source": "src/bsa/_air/section_duty/upstream.json"
+  },
+  {
+    "repository": "TunaLobster/pyduct",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "d6da49771f286637f8e18c4d52e6b52276642964",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "pyduct.py",
+      "sha256": "4c15e81a6ed6dda465687c5dd9b59d6bc719c5397e46de28762dd977d9bc1530",
+      "bytes": 27243
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "be15708aa33d447bffe8b1485acc6ead0bc4255d0ece246e831a55779344cf58",
+      "bytes": 1068
+    },
+    "finding": "get_little_f uses an imperial air-property approximation and scipy.fsolve. Its taper correlation depends on a round conical takeoff. Neither can supply an unqualified rectangular fitting K or a source-backed L2 pressure loss.",
+    "existing_entry": null
+  },
+  {
+    "repository": "Jebraouilyass/Revit_Extensions",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "6770f1f583e044b2caa7f9c7f318b07928e4b72d",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "MEPTools.extension/MEPTools.tab/Calculations.panel/CalcCoefficient.pushbutton/script.py",
+      "sha256": "1ac6f49cfdd7ada447faeba65dd068c2d84c4f6f5a2d597c0d556ab68047581f",
+      "bytes": 4670
+    },
+    "license_file": null,
+    "finding": "The injector interpolates coefficients and writes to selected Revit ducts. No top-level distribution licence was found in the pinned tree. No source was incorporated.",
+    "existing_entry": null
+  },
+  {
+    "repository": "DaltonGOO/RevitMEPTransparent",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "0af8102579d0ffc1f732e19583ae2966608ceced",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "src/RevitMEPTransparent/Servers/Duct/DuctFittingPressureDropServer.cs",
+      "sha256": "f8c2db086b09f8bf103f07eda7ee1ab6b2bad10c8e0407f6f9011a3c593ef6a9",
+      "bytes": 3423
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "5adc5bf855ba0b3b6309d485687a57d081ca5cff040e8812af9e4753237cf4e5",
+      "bytes": 1089
+    },
+    "finding": "The fitting server registers a native pressure-drop service but leaves the actual coefficient calculation unimplemented. There is no supported coefficient to print.",
+    "existing_entry": null
+  },
+  {
+    "repository": "pyswmm/swmm-python",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "91faab4da12a93331ca6eaa72fef0a26b3f5c064",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "swmm-toolkit/src/swmm/toolkit/solver.i",
+      "sha256": "c67c674ab859af295d1446b3f4ad553e11dbd0c024d113c76c3059aaf7296b97",
+      "bytes": 4708
+    },
+    "license_file": {
+      "path": "swmm-toolkit/LICENSE.md",
+      "sha256": "882185ef4aea93d73075ef4c0cfbc2762df57dbce7fcb525be1c623bbbad62cd",
+      "bytes": 7083
+    },
+    "finding": "solver.i binds SWMM solver routines through SWIG. Keep as a separate drainage candidate for a project with a rainfall and sewer boundary condition.",
+    "existing_entry": null
+  },
+  {
+    "repository": "USEPA/PPMtools",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "1c846f072e2d94a6aa1c667d7cc7da1cfb8778b9",
+    "pin_basis": "existing BSA review pin",
+    "implementation": {
+      "path": "fixtures.py",
+      "sha256": "a30e4f7b1f8f1ed61140bd8512069781b42412f9db895ce06fab46f2bcbb7e83",
+      "bytes": 23636
+    },
+    "license_file": {
+      "path": "LICENSE.md",
+      "sha256": "9fab906f007e43fe88cdfce340da104d1e83f92b2bba97c888a640aa2b62ce01",
+      "bytes": 1037
+    },
+    "finding": "Fixture generates stochastic draw events and pipe rinsing from usage schedules. This is a distinct water-age task and cannot supply a duct duty or a local-code fixture demand.",
+    "existing_entry": null
+  },
+  {
+    "repository": "firemodels/fds",
+    "previous_boundary": "external_runtime",
+    "review_revision": "e23ac026775a44bba8b0d38c524066d914f48445",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "Source/hvac.f90",
+      "sha256": "c7a24f24bd9fbfd9ecadc507b926b5d426a996ae32b762452b71aca62b77f3b4",
+      "bytes": 201788
+    },
+    "license_file": {
+      "path": "LICENSE.md",
+      "sha256": "38c542304b97afc4171a9b67866499eaf222509cab45c095ea69bf88d57755b7",
+      "bytes": 1828
+    },
+    "finding": "hvac.f90 couples duct networks with fire simulation cells. Keep the simulation and smoke boundary conditions in the FDS workflow.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "OpenFOAM/OpenFOAM-13",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "18870c24d21c6b982e2cdec27b2f59738cca5f90",
+    "pin_basis": "source release master",
+    "implementation": {
+      "path": "src/finiteVolume/cfdTools/general/porosityModel/DarcyForchheimer/DarcyForchheimer.C",
+      "sha256": "3ea671eed7b7707a45390f25683847ad74bd2e40caeef1f24b85ce2da5a8227c",
+      "bytes": 7986
+    },
+    "license_file": {
+      "path": "COPYING",
+      "sha256": "a62f4262b9739f43478d025ed9fc5419585ec27b4b50e88f55e3186141e18ef1",
+      "bytes": 35646
+    },
+    "finding": "DarcyForchheimer builds porous resistance tensors in a mesh porosity model. A source-verified CFD case is required to apply these terms to a drawing.",
+    "existing_entry": null
+  },
+  {
+    "repository": "sylvainHellin/cobbie",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "892ba9e26c093136940f077f5ded79076c4d3a1c",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/tools/manual/get_containing_rooms_for_entities_type.py",
+      "sha256": "2cc07b52fbefed3311aa20041f8968da82c5822be67018bf904e1d1cfcdf4682",
+      "bytes": 3763
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "8855bd84ac189af38849c0dc38b0cfe047c4e220d2c57d174d7f4e6ea610ba47",
+      "bytes": 863
+    },
+    "finding": "The containing-room query follows IFC relations for a specified entity class. The existing IFC inventory can supply spatial associations; this routine supplies no Revit linked-room geometric check.",
+    "existing_entry": null
+  },
+  {
+    "repository": "docling-project/docling",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "e9e63c0099a39e750161d31b4c1052589c2cb3bb",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "docling/pipeline/standard_pdf_pipeline.py",
+      "sha256": "96a18db2c2187e70f7eaed1a7334a312e436ca6261c8c11e3dcdf47e56a84c4a",
+      "bytes": 59779
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "edb765d1e3e60d0c7a7d5fba5f2bb2c3c29f7465cecb5c22cf1185c884954e4c",
+      "bytes": 1072
+    },
+    "finding": "The PDF pipeline runs model-based layout stages and page queues. Retain it as a candidate for input documents whose existing text/OCR route cannot extract the required fields.",
+    "existing_entry": null
+  },
+  {
+    "repository": "lbl-srg/modelica-buildings",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "8646cbec276ead8dec7b79c028e5499e194bc2dd",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "Buildings/Fluid/Actuators/Dampers/Exponential.mo",
+      "sha256": "6866cfeef70d4145a34015157936fa94e5648a5d721ee163852df95742da2603",
+      "bytes": 5064
+    },
+    "license_file": {
+      "path": "Buildings/UsersGuide/License.mo",
+      "sha256": "2a6390a2c10c9af282832c0853e0fd9f8fa3d476c8ef742eddc834a533345cc3",
+      "bytes": 5119
+    },
+    "finding": "Exponential.mo models a dynamic damper pressure-flow relation using Modelica fluid connectors. Preserve it for a simulation with actual control and pressure assumptions.",
+    "existing_entry": null
+  },
+  {
+    "repository": "MineDojo/Voyager",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "55e45a880755d0c8c66ca7fb5fe7962ac8974f89",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "voyager/agents/skill.py",
+      "sha256": "1029c13a2857f55b66ca677a52bc8c60bcfe115c7a860c51acc7d8eab40e31bc",
+      "bytes": 4990
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "2319d24336f653a0438af96fb57ccbabbfc9b8a0dd9ddbbfb9854701376adc01",
+      "bytes": 1070
+    },
+    "finding": "SkillManager stores and recalls agent programs in a game environment. The code supplies no engineering geometry, dimension, or native drawing operation.",
+    "existing_entry": null
+  },
+  {
+    "repository": "gepa-ai/gepa",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "ce5b0d6e3d6af6c6dbec6de2c54536bbb961d309",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "src/gepa/core/engine.py",
+      "sha256": "96779c98be8568eeb3899044cb37b0fb87d07a91af2979403dff2a7b6eeba365",
+      "bytes": 59528
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "10c47467a961feb40adf3294fe27dd9cba79d4d1b7cf27173b1c34586d4126c3",
+      "bytes": 1067
+    },
+    "finding": "The optimizer evaluates candidate programs through an objective and evaluator. Preserve native engineering checks as the source of pass/fail; the optimizer adds no sheet entity.",
+    "existing_entry": null
+  },
+  {
+    "repository": "ERGO-Code/HiGHS",
+    "previous_boundary": "external_runtime",
+    "review_revision": "ae2dc9ee986af5687dc9c0bf2759f3d5e8b558da",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "highs/lp_data/Highs.cpp",
+      "sha256": "97bba49c5c3af9d8fdcf75f7ae11bbfbfff616f554dd8aba1ea579ba27ec287d",
+      "bytes": 227323
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "795e6090936bcf2e1a0bfb339053de0c5bb6f3102035ead0ecc0ed4a7c41f1b7",
+      "bytes": 1062
+    },
+    "finding": "Highs.cpp owns optimization model state and whole-solver operations. Keep the solver dependency for constrained allocation where independently sourced constraints exist.",
+    "existing_entry": "python -m bsa.elbow_radius_selection"
+  },
+  {
+    "repository": "scipy/scipy",
+    "previous_boundary": "external_runtime",
+    "review_revision": "e4e854eaa8f18d807cd3496028e257e36caa93cc",
+    "pin_basis": "source release v1.18.1",
+    "implementation": {
+      "path": "scipy/optimize/_zeros_py.py",
+      "sha256": "a281c978f88f495b29e268392c8edeb3bc82503590d88f18da95a04ec0072f1d",
+      "bytes": 57031
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "221e59f5e910fd7f94e44f0dac77436a11338c285c6346232e4a850a50da0e94",
+      "bytes": 1531
+    },
+    "finding": "_zeros_py wraps scalar root solvers with explicit tolerances and convergence status. Keep SciPy for actual numerical balance and sizing solves.",
+    "existing_entry": "python -m bsa.elbow_radius_selection"
+  },
+  {
+    "repository": "pymupdf/PyMuPDF",
+    "previous_boundary": "external_runtime",
+    "review_revision": "8264a4b3798d06ec44af2e0e9d2a13abbc94e97d",
+    "pin_basis": "source release 1.26.7",
+    "implementation": {
+      "path": "src/utils.py",
+      "sha256": "2bd69e60870776a3cfdfcd1a7fe08c02446e2d75988f91a66ae4262f11a85a7a",
+      "bytes": 37694
+    },
+    "license_file": {
+      "path": "COPYING",
+      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
+      "bytes": 34520
+    },
+    "finding": "utils exposes page text blocks and words via the MuPDF page engine. Existing extraction depends on native page objects and registered fonts. Keep the pinned reader.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "ladybug-tools/ladybug",
+    "previous_boundary": "external_runtime",
+    "review_revision": "e6a50bc2126fbebca5aa383383f94cbfa0598349",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "ladybug/psychrometrics.py",
+      "sha256": "5d8c31a7fc3e9981f23a0a6f2abbd80b6946f8de65c02810109fb4febc6cde28",
+      "bytes": 19292
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+      "bytes": 34523
+    },
+    "finding": "psychrometrics computes air properties from specified dry-bulb and humidity conditions. The drawing source provides neither condition for issuing a calculated state.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "ladybug-tools/honeybee-energy",
+    "previous_boundary": "research_or_trial",
+    "review_revision": "976891f234e701e8efe3a13f8a1a432764a0278d",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "honeybee_energy/load/ventilation.py",
+      "sha256": "1e79f58a25d98d2fe069d13edebdd4bdda3fefe9720fb476d9530de35b8c8a5d",
+      "bytes": 36248
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+      "bytes": 34523
+    },
+    "finding": "Ventilation defines per-person, per-area, zone and air-change inputs. Preserve these as model-specific simulation requirements and use the actual RVT duty on the issue.",
+    "existing_entry": null
+  },
+  {
+    "repository": "py-pdf/pypdf",
+    "previous_boundary": "external_runtime",
+    "review_revision": "8eeb0509d712e324e68e2bd38aff69e3b672e0cd",
+    "pin_basis": "source release 7.0.0",
+    "implementation": {
+      "path": "pypdf/_page.py",
+      "sha256": "b2322d5590b52573e7933d2633edb9c5f54b7693a594e62c82665564823a984e",
+      "bytes": 104033
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "a97ac230e5f33ef10a5367a850eb01f91f1a0b064e34742c7794d2294557f524",
+      "bytes": 1605
+    },
+    "finding": "_page.py resolves page boxes, resources and transformation matrices with PDF object semantics. Keep the independent PDF reader for printed-sheet dimensions.",
+    "existing_entry": "bsa drawing run; bsa coordination floor-sheet"
+  },
+  {
+    "repository": "matplotlib/matplotlib",
+    "previous_boundary": "external_runtime",
+    "review_revision": "d3ca9172e392048ec242b90e8423e88d1a3000b2",
+    "pin_basis": "source release v3.11.2",
+    "implementation": {
+      "path": "lib/matplotlib/transforms.py",
+      "sha256": "109bd2c25aa8395cd25c11a94a3ac78a6f0c6da3db04500f486cc3967a6be0e8",
+      "bytes": 102198
+    },
+    "license_file": {
+      "path": "LICENSE/LICENSE",
+      "sha256": "5a1a81ea301728c8bba2933da832c0cd62229daf20893a024ab3d53244468dbc",
+      "bytes": 4830
+    },
+    "finding": "transforms.py implements affine and non-affine transform graphs including inverses. Keep the plotting dependency for analytical charts; use model millimetres in CAD.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "RapidAI/RapidOCR",
+    "previous_boundary": "external_runtime",
+    "review_revision": "0eef63ec6f4c73b61d94779a18aa9c164971bc4c",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "python/rapidocr/ch_ppocr_det/main.py",
+      "sha256": "2eafafe2e22f91493edce1f8acc7e4eb8ebb4af26e39466eeafe4e23802a76aa",
+      "bytes": 3438
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "3e0af25fdd06aa9586ae97adb00ea927ebe5a3805ac77d2d3a81ce5f55693333",
+      "bytes": 11422
+    },
+    "finding": "TextDetector sorts quadrilaterals by image-space rows before recognizing text. Existing OCR already returns ordered boxes; native DWG and PDF vector text has its own measured geometry.",
+    "existing_entry": "python -m bsa.ocr"
+  },
+  {
+    "repository": "PaddlePaddle/PaddleOCR",
+    "previous_boundary": "external_runtime",
+    "review_revision": "5cf92330404ea5860077b488557bdce2268e980e",
+    "pin_basis": "review snapshot, repository default",
+    "implementation": {
+      "path": "ppocr/postprocess/db_postprocess.py",
+      "sha256": "a7123cfab47c9f326f9442f4e3ec963694c53a12556fc13eb541169a8e66b67f",
+      "bytes": 9852
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e",
+      "bytes": 11376
+    },
+    "finding": "DBPostProcess converts detection probability maps to scored boxes. Keep trained text detection and image processing together in an optional OCR profile.",
+    "existing_entry": "python -m bsa.ocr"
+  },
+  {
+    "repository": "microsoft/onnxruntime",
+    "previous_boundary": "external_runtime",
+    "review_revision": "6af1a932e2286d5c58166085d24c68783033edee",
+    "pin_basis": "source release v1.31.1",
+    "implementation": {
+      "path": "onnxruntime/core/session/inference_session.cc",
+      "sha256": "bd9b3763fd5301522c0e5c82c74847e1aa8412fe8331f1c06955c806432f84bf",
+      "bytes": 240718
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "bytes": 1073
+    },
+    "finding": "InferenceSession implements model loading and execution-provider dispatch. This is a native inference runtime rather than a reusable engineering dimension method.",
+    "existing_entry": "python -m bsa.ocr"
+  },
+  {
+    "repository": "opencv/opencv-python",
+    "previous_boundary": "external_runtime",
+    "review_revision": "b83046cda41133f1bf2e73e99dba16a1248f103a",
+    "pin_basis": "source release 93",
+    "implementation": {
+      "path": "setup.py",
+      "sha256": "5b380b183fa3865b89efc30483ee640dc100d67512f6a066e7cb3f9e5eb989f6",
+      "bytes": 20942
+    },
+    "license_file": {
+      "path": "LICENSE.txt",
+      "sha256": "09d719058e782ac7bc71ba21c944e1136cde2bb957c0e888121f0218d6b5f02c",
+      "bytes": 1070
+    },
+    "finding": "setup.py builds and packages the compiled OpenCV extension. Keep it with the optional raster/OCR pipeline.",
+    "existing_entry": "python -m bsa.ocr"
+  },
+  {
+    "repository": "modelcontextprotocol/python-sdk",
+    "previous_boundary": "external_runtime",
+    "review_revision": "8c2fa6eabacde869d75568e33b9d466b58c2f512",
+    "pin_basis": "source release v1.30.0",
+    "implementation": {
+      "path": "src/mcp/server/fastmcp/server.py",
+      "sha256": "1b1c8cd4f6e350f7d4f62627764ed7c0f51e85872d32aba9d9da560a2bd2c50c",
+      "bytes": 54820
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "5e13dbbc1d120fc2a03cecde7c91424ae2d7de11b63d58ded2f4431e261ee50d",
+      "bytes": 1071
+    },
+    "finding": "FastMCP registers typed tools and dispatches sessions. Retain this pinned protocol transport and maintain project-path and engineering schemas locally.",
+    "existing_entry": "bsa-mcp"
+  },
+  {
+    "repository": "pytest-dev/pytest",
+    "previous_boundary": "external_runtime",
+    "review_revision": "ae1d0ff57b8bd4252da9ade7353523ac0ac73281",
+    "pin_basis": "source release 9.2.0",
+    "implementation": {
+      "path": "src/_pytest/runner.py",
+      "sha256": "4c296563915287ad67e3f7c6680fe9a302612d00c2752ae6ba9b86d04acdcbe7",
+      "bytes": 20342
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b",
+      "bytes": 1091
+    },
+    "finding": "_pytest.runner controls fixture setup, test call and teardown. Keep its version where the IFC rule executor requires it.",
+    "existing_entry": "bsa workflow"
+  },
+  {
+    "repository": "benjaminp/six",
+    "previous_boundary": "external_runtime",
+    "review_revision": "ebd9b3af90247b8858d415a05e96e9ee61e48d07",
+    "pin_basis": "source release 1.17.0",
+    "implementation": {
+      "path": "six.py",
+      "sha256": "c51c91f703d3d4b3696c923cb5fec213e05e75d9215393befac7f2fa6a3904df",
+      "bytes": 34703
+    },
+    "license_file": {
+      "path": "LICENSE",
+      "sha256": "4375ba20e2b9c6c4e7cad2940a628fd90e95cc3d50ee92aae755715d8ba1fbd0",
+      "bytes": 1066
+    },
+    "finding": "six.py implements Python version compatibility and import shims. Keep the small transitive WNTR dependency where its import is required.",
+    "existing_entry": null
+  }
+]

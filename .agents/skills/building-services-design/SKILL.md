@@ -5,6 +5,11 @@ description: Orchestrate building services assignments from a brief and source d
 
 # building-services-design
 
+Use typed BSA MCP tools for repeatable engineering work. Use the equivalent CLI or the installed
+host's documented API when a connector lacks an operation. For a recurring gap, add a scoped
+BSA module with a typed MCP entry and a native readback test. Reserve computer use for a
+visual check or a host step that requires a person. Record any such step in acceptance evidence.
+
 Use `bsa coordination list` to find the task, project inputs, CLI and MCP entry.
 Use `bsa coordination providers` for the installed analysis and exchange providers.
 The [coordination guide](../../../docs/workflow/COORDINATION_TOOLS.md) includes

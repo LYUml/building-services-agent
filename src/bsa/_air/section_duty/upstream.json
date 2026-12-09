@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/JeremySimonneau/hvac-fitting-loss",
+  "commit": "5158848247c35fb0a45b97a60c392829fac6b6d2",
+  "license": "MIT",
+  "upstream_files": {
+    "hvac_pressure/core.py": "8a424cccae5a800e1e6b36dbd84b8dbce42391fd5a6771ecb4e3db1c3914c8c1",
+    "LICENSE": "11c4d457675d157e6ba74476045adea6bf16d4ee8ec41d3b6b5c63f99517598b"
+  },
+  "files": {
+    "__init__.py": "5683971db487cac0b49d7707f4a0f2a22fbb2097590b7024f044afd7dd0f1a8f",
+    "LICENSE": "11c4d457675d157e6ba74476045adea6bf16d4ee8ec41d3b6b5c63f99517598b"
+  },
+  "adaptations": "Four SI functions retained without the source module imports of tables or interpolation."
+}

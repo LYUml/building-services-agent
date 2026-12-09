@@ -1,5 +1,21 @@
 # BIM and CAD coordination tools
 
+For a complete storey already open in Revit, call `bsa_read_revit_storey` with the active
+project copy, its process ID, the exact level and the architectural document title for
+linked rooms. The signed local bridge traverses every result page. The tool checks
+the document path and query coverage, records native member IDs, and keeps room and
+MEP space counts separate. Call `bsa_draw_revit_storey_schedule` with the returned
+inventory, the same saved RVT and a new output directory. Native sheet mode requires
+the host's configured AutoCAD Core Console. It produces editable DWGs and PDFs and
+checks the reopened schedule text against the native body or neck section. Equivalent
+CLI operations are `bsa coordination read-storey` and `bsa coordination storey-schedule`.
+
+Call `bsa_compare_revit_storey_connections` or `bsa coordination storey-connections`
+with two inventories to compare the floor's native connector references and their XYZ positions.
+The result identifies both ends of each offset and reports references to elements outside the
+selected floor. The default comparison tolerance is 0.1 mm. Use an independently acquired
+post-reopen inventory and host evidence to establish persistence after a model edit.
+
 The linked-floor workflow connects Revit room boundaries, MOOSAS recognition, native
 ceiling-mounted supply diffusers, fan-powered VAVs and duct routing to a reopened dimensioned
 DWG. Start with `bsa coordination floor-graph inventory` and `floor-plan`. Use the host's

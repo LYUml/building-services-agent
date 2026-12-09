@@ -1,4 +1,6 @@
 """Surveyed drawing repositories, engineering entry points and source maintenance boundaries."""
+import json
+from pathlib import Path
 
 
 def catalogue():
@@ -277,7 +279,20 @@ def catalogue():
     add("yaml/pyyaml","reference",None,"Development skill validation only. It contributes no separate engineering drawing operation","THIRD_PARTY.md",
         source_boundary="dev_only", source_evidence="pyproject.toml",
         decision="Use YAML validation only in development.")
+    reviewed = {r["repository"]: r for r in json.loads(
+        Path(__file__).with_name("drawing-source-review.json").read_text(encoding="utf-8"))}
     for item in rows:
         name=item["repository"]
         item["url"]="https://"+name if name.startswith("gitlab.com/") else "https://github.com/"+name
+        if name in reviewed:
+            review = reviewed[name]
+            item["source_review"] = review
+            item["maintenance_decision"] = review["finding"]
+            if review.get("local_source"):
+                keeps_runtime = review["previous_boundary"] == "external_runtime"
+                item["source_boundary"] = "source_and_runtime" if keeps_runtime else "vendored_source"
+                item["source_evidence"] = review["local_source"]
+                if not keeps_runtime:
+                    item.update(status="callable",entry="bsa coordination storey-schedule",
+                                use="SI section area, hydraulic diameter and velocity in a native duct duty schedule")
     return rows

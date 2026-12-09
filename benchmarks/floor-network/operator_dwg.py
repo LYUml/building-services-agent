@@ -10,11 +10,10 @@ from bsa.drawing_document import audit
 from bsa.native_cad import execute, lisp_string
 
 
-def issue(dxf, out, exe, settings):
+def convert(dxf, out, exe):
     dxf, out, exe = (Path(p).resolve() for p in (dxf, out, exe))
     if dxf.suffix.lower() != ".dxf" or not dxf.is_file() or not exe.is_file():
         raise ValueError("Select the submitted DXF and native AutoCAD Core Console")
-    original = digest(dxf)
     out.mkdir(parents=True, exist_ok=False)
     dwg = out / (dxf.stem + ".dwg")
     script = out / "save.scr"
@@ -23,6 +22,13 @@ def issue(dxf, out, exe, settings):
                       f'(progn (setvar "FILEDIA" 0) (setvar "CMDDIA" 0) (command "_.SAVEAS" "2018" {lisp_string(dwg)})))\n_.QUIT\n_Y\n',
                       encoding="ascii")
     execute(exe, dxf, script, out / "save.log", 120)
+    return dwg
+
+
+def issue(dxf, out, exe, settings):
+    dxf, out, exe = (Path(p).resolve() for p in (dxf, out, exe))
+    original = digest(dxf)
+    dwg = convert(dxf,out,exe)
     exported = export_dwg(dwg, out / "reopened", exe)
     drawing = audit(dxf, exported)
     trace = plot(dwg, dxf, settings, dwg.with_suffix(".pdf"), exe)

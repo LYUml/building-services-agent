@@ -130,11 +130,21 @@ def main(argv=None):
         from setup_drawing_engines import install
         drawing_engines = install(ROOT, owned, python)
     autocad = args.autocad
+    revit = args.revit
+    if revit is None and os.name == 'nt':
+        installed = Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Autodesk/Revit 2027/Revit.exe'
+        if installed.is_file():
+            revit = installed
     if autocad is None and os.name == 'nt':
         candidates = sorted((Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Autodesk').glob('AutoCAD */accoreconsole.exe'))
         if len(candidates) == 1:
             autocad = candidates[0]
     command = [python, '-m', 'bsa.codex_setup', '--python', python, '--refresh']
+    revit_mcp = None
+    if os.name == 'nt' and args.profile == 'hvac' and revit and revit.parent.name == 'Revit 2027':
+        from setup_revit_mcp import install as install_revit_mcp
+        revit_mcp = install_revit_mcp(owned)
+        command += ['--horizun', revit_mcp['server']]
     if autocad:
         command += ['--autocad', autocad.resolve()]
     run(command + dwg_options)
@@ -163,11 +173,7 @@ def main(argv=None):
                    autocad_path_present=bool(autocad), dwg_readback_paths_supplied=bool(dwg_options),
                    native_execution_verified=False,
                    host_connection_verified=False, design_accepted=False)
-    revit = args.revit
-    if revit is None and os.name == 'nt':
-        installed = Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Autodesk/Revit 2027/Revit.exe'
-        if installed.is_file():
-            revit = installed
+    receipt['revit_mcp'] = revit_mcp
     receipt['revit_path_present'] = bool(revit)
     receipt_path = owned / 'setup-result.json'
     receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')

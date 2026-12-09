@@ -5,6 +5,16 @@ description: Develop and validate native Revit MEP adapters, inspect saved pipe 
 
 # Revit MEP integration
 
+For the native storey census, call `bsa_read_revit_storey` with the project-relative active RVT,
+the PID of its Revit process, exact level name, a new JSON output and the architectural link
+title when rooms are linked. The equivalent command is `bsa coordination read-storey`.
+It targets the signed local Revit MCP bridge, checks the document path before every page, and
+returns saved-model and inventory hashes, rooms, spaces, HVAC section parameters and connector
+peers. Use the model's built-in parameter IDs to distinguish flow parameters with duplicate
+display names. Issue the duct and terminal duty tables with `bsa_draw_revit_storey_schedule`.
+Use `bsa_compare_revit_storey_connections` on independent observations to locate displaced ports
+and changed native peers. Check saved geometry and plotted pages separately before delivering a drawing.
+
 For adjacent rectangular rooms served by two-outlet VAV branches, discover the operations with
 `bsa coordination list`. On Windows, the default `Setup.cmd` issues the public Level 1
 example with the installed Revit and AutoCAD. The editable RVT opens on HV-01. For a

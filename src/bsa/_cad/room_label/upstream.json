@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/shapely/shapely",
+  "commit": "ec8f6cd42d2f36a75808f8f44f4b8f08405f181a",
+  "license": "BSD-3-Clause",
+  "upstream_files": {
+    "shapely/algorithms/polylabel.py": "bc7f74e0e7154a557e50a22c72da79e15064501cbcffe36e322c8bbd134f7257",
+    "LICENSE.txt": "4a207eac9bf257ed286e1c6f0fce253d1abfdb134fc61ec855e37f5692a3f754"
+  },
+  "files": {
+    "__init__.py": "bc7f74e0e7154a557e50a22c72da79e15064501cbcffe36e322c8bbd134f7257",
+    "LICENSE": "4a207eac9bf257ed286e1c6f0fce253d1abfdb134fc61ec855e37f5692a3f754",
+    "MAPBOX-LICENSE": "9008ad5feb553dcd22335aea85151e8de49a065ca62d7feef70a560502b00953"
+  },
+  "adaptations": "Unmodified polylabel.py, exposed as a package. Shapely geometric primitives and GEOS remain external. Mapbox polylabel is credited in the original.",
+  "additional_notice": {
+    "repository": "https://github.com/mapbox/polylabel",
+    "commit": "c42103e00ff06eda287d25a0980541bb107571d9",
+    "file": "LICENSE",
+    "sha256": "9008ad5feb553dcd22335aea85151e8de49a065ca62d7feef70a560502b00953"
+  }
+}
