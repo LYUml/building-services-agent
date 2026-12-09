@@ -5,6 +5,7 @@ Never attaches to or closes a user's GUI session. Only generated copies are writ
 import argparse
 import csv
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,7 +16,18 @@ DEFAULT_EXE = Path("C:/Program Files/Autodesk/AutoCAD 2027/accoreconsole.exe")
 
 
 def lisp_string(value):
-    return json.dumps(str(value).replace("\\", "/"), ensure_ascii=True)
+    value=str(value).replace("\\","/")
+    if value.isascii():return json.dumps(value)
+    # Keep the .scr ASCII. AutoLISP does not interpret JSON's \uNNNN escape.
+    chunks=[]
+    for chunk in re.findall(r"[\x00-\x7f]+|[^\x00-\x7f]+",value):
+        if chunk.isascii():
+            chunks.append(json.dumps(chunk))
+        else:
+            units=chunk.encode("utf-16-le")
+            codes=[str(int.from_bytes(units[i:i+2],"little")) for i in range(0,len(units),2)]
+            chunks.append("(vl-list->string '("+" ".join(codes)+"))")
+    return "(strcat "+" ".join(chunks)+")"
 
 
 def execute(exe, drawing, script, log, timeout):

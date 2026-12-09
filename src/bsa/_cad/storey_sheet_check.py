@@ -19,6 +19,7 @@ MEDIA = (
 
 
 def texts(layout):
+    from ezdxf.lldxf.encoding import decode_dxf_unicode
     for entity in layout.query("TEXT MTEXT"):
         if entity.dxftype()=="MTEXT":
             position=entity.dxf.insert
@@ -26,7 +27,7 @@ def texts(layout):
         else:
             _,position,_=entity.get_placement()
             text=entity.dxf.text
-        yield position.x,position.y,text.strip()
+        yield position.x,position.y,decode_dxf_unicode(text.strip())
 
 
 def schedule_cells(layout, groups):

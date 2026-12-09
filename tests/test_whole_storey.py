@@ -44,6 +44,18 @@ class StoreyTests(unittest.TestCase):
         list(layout.query("MTEXT"))[2].dxf.insert=(90,67)
         with self.assertRaisesRegex(ValueError,"schedule differs"):schedule_cells(layout,[group])
 
+    def test_unicode_native_drawing_and_dxf_text(self):
+        import ezdxf
+        from bsa.native_cad import lisp_string
+        from bsa.storey_sheet_check import texts
+        expression=lisp_string("C:/风管/1–2.dwg")
+        self.assertTrue(expression.isascii())
+        self.assertIn("(vl-list->string '(39118 31649))",expression)
+        self.assertIn("(vl-list->string '(8211))",expression)
+        layout=ezdxf.new().layout()
+        layout.add_mtext(r"\U+2014")
+        self.assertEqual(next(texts(layout))[2],"—")
+
     def test_source_manifest_and_full_review(self):
         root=Path(__file__).resolve().parents[1]
         rows=[v["source_review"] for v in catalogue() if "source_review" in v]
