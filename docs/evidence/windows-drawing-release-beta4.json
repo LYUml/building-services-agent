@@ -1,0 +1,754 @@
+{
+  "schema": "bsa.windows-drawing-release-check/1",
+  "date_hong_kong": "2026-12-09",
+  "release": "v0.1.0-beta.4",
+  "commit": "e0407d210383b8144897fa2704f880703fb26abb",
+  "archive": {
+    "name": "building-services-agent-0.1.0b4-source.zip",
+    "sha256": "89956af62cc003a5103e97141b11a819cd5fc3e0ac69a6668d3c07d88b1b3534",
+    "bytes": 25377086,
+    "committed_files_checked": 3568
+  },
+  "installation": {
+    "package": "building-services-agent-0.1.0b4-source.zip",
+    "commands_on_install_path": {
+      "python.exe": null,
+      "py.exe": null,
+      "git.exe": null,
+      "node.exe": null,
+      "npm.cmd": null,
+      "bsa.exe": null
+    },
+    "had_private_python": false,
+    "had_site_environment": false,
+    "command": "Setup.cmd",
+    "clean_local_application_data": true,
+    "git_directory": false,
+    "python": "3.12.16",
+    "profile": "hvac",
+    "project_skills": 11,
+    "mcp_tools": 84,
+    "stdio_verified": true,
+    "installer_exit_code": 0,
+    "host_prompts": [
+      "Open this externally located Dynamo file for this run",
+      "Run the generated graph in manual mode"
+    ],
+    "machine": "Windows x64 workstation with installed, licensed Autodesk hosts. Extraction, runtime, environments, application-data directory and download cache were fresh for this installation.",
+    "managed_node": "v26.13.0",
+    "managed_web_ifc": "0.0.81",
+    "managed_cadquery": "2.6.1",
+    "host": "Existing licensed Autodesk Revit and AutoCAD on the Windows workstation",
+    "fresh_virtual_machine": false
+  },
+  "room_module": {
+    "implementation": "bsa.moosas",
+    "upstream": "dbf4eb6ed955a1ba9d5052ed0e1d4a9f3411a66c",
+    "xml_geo_reopened": true,
+    "dependencies": {
+      "numpy": "2.5.4",
+      "shapely": "2.2.0",
+      "scipy": "1.18.1",
+      "networkx": "3.7"
+    }
+  },
+  "source": {
+    "lesson": "https://app.learn-one.autodesk.com/learn/ondemand/tutorial/review-and-understand-mechanical-systems",
+    "archive_sha256": "5820b4801ee29aba7a9c9b6daa3edb9d9f45e2f70a0ba38b2ed4711e517bd92a",
+    "original_models": {
+      "M04_01_2024_001.rvt": "e9ea1d5341fdd5cf3e301a2952d94467e0fa3e67c65c7590fc381cfef4436b8a",
+      "Link Model 2024.rvt": "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e"
+    }
+  },
+  "native": {
+    "revit_build": "27.3.0.28",
+    "autocad_version": "26.0.118.0.0",
+    "model_sha256": "f4a2ec73c928891c6a60f9ab03731c1d25920e3e420cca725182b8489bf8084f",
+    "rooms_in_link": 16,
+    "ceilings_in_link": 11,
+    "rooms": [
+      {
+        "room": "010",
+        "native_area_m2": 22.705464796422664,
+        "moosas_area_m2": 22.705464795003756,
+        "ceiling_id": 372662,
+        "ceiling_height_mm": 2438.4,
+        "vav_l_s": 100.0,
+        "diffuser_l_s": [
+          45.0,
+          55.0
+        ]
+      },
+      {
+        "room": "011",
+        "native_area_m2": 22.555727173599752,
+        "moosas_area_m2": 22.55572717695649,
+        "ceiling_id": 372670,
+        "ceiling_height_mm": 2438.4,
+        "vav_l_s": 110.0,
+        "diffuser_l_s": [
+          50.0,
+          60.0
+        ]
+      }
+    ],
+    "original_elements_preserved": 44,
+    "new_elements": 22,
+    "reciprocal_physical_connections": 20,
+    "saved_closed_reopened": true,
+    "view": "HV-01 - Level 1 Supply Air",
+    "scale": 50,
+    "default_view": true,
+    "editable_view_annotations": [
+      "SALES 010",
+      "VAV-010",
+      "355.6 x 279.4 mm   100 L/s",
+      "SA-010-1\nD152.4 mm\n45 L/s",
+      "SA-010-2\nD152.4 mm\n55 L/s",
+      "SALES 011",
+      "VAV-011",
+      "355.6 x 279.4 mm   110 L/s",
+      "SA-011-1\nD152.4 mm\n50 L/s",
+      "SA-011-2\nD152.4 mm\n60 L/s"
+    ],
+    "rejected_annotation_controls": [
+      "changed flow text",
+      "moved annotation"
+    ]
+  },
+  "drawing": {
+    "number": "HV-01",
+    "dwg_sha256": "9f41ea62f1aed19e2b72caf2ed83a066ec2e41617ed2129537275b38b3070232",
+    "pdf_sha256": "0000e2f16659412892ed6789de5cfdc9ff533558b39c40f5756afc60b5e0fd33",
+    "entities": 278,
+    "editable_dimensions": 8,
+    "common_grade_duct_paths": 10,
+    "checked_rigid_ducts": [
+      {
+        "tag": "VAV-010-M",
+        "native_id": 1058987,
+        "width_mm": 355.6,
+        "flow_l_s": 100.0,
+        "velocity_m_s": 1.01
+      },
+      {
+        "tag": "VAV-010-B1",
+        "native_id": 1058995,
+        "width_mm": 152.4,
+        "flow_l_s": 45.0,
+        "velocity_m_s": 2.47
+      },
+      {
+        "tag": "VAV-010-B2",
+        "native_id": 1059007,
+        "width_mm": 152.4,
+        "flow_l_s": 55.0,
+        "velocity_m_s": 3.02
+      },
+      {
+        "tag": "VAV-011-M",
+        "native_id": 1059016,
+        "width_mm": 355.6,
+        "flow_l_s": 110.0,
+        "velocity_m_s": 1.11
+      },
+      {
+        "tag": "VAV-011-B1",
+        "native_id": 1059023,
+        "width_mm": 152.4,
+        "flow_l_s": 50.0,
+        "velocity_m_s": 2.74
+      },
+      {
+        "tag": "VAV-011-B2",
+        "native_id": 1059034,
+        "width_mm": 152.4,
+        "flow_l_s": 60.0,
+        "velocity_m_s": 3.29
+      }
+    ],
+    "paper_mm": [
+      420.1583333333333,
+      297.03888888888883
+    ],
+    "scale": 50,
+    "reference_expected_mm": 20.0,
+    "reference_measured_mm": 20.023666666666667
+  },
+  "comparison": {
+    "stock_submission": "Previously executed stock Codex on the same publisher files and work order; regraded from its saved RVT, DWG and native export with the installed release grader.",
+    "stock_dwg_sha256": "0a85636ab1473d5a9feded3a89c3ec41640ef6b876cd3189056904c18058b856",
+    "stock_model_sha256": "22e7ed64dfcc507d59ee938569e1d0b7f7d8d78dc22cb90061e5bfe54ac394c8",
+    "stock_physical_connections": 26,
+    "stock_editable_dimensions": 8,
+    "historical_paired_agent_seconds": {
+      "stock": 751.25,
+      "bsa": 726.79
+    },
+    "new_paired_agent_timing": false
+  },
+  "visual_review": {
+    "revit": "Opened the issued RVT in the native UI. The starting plan shows both Sales rooms, two VAVs, four terminals and their measured labels.",
+    "dwg_plot": "Rendered the issued AutoCAD A3 PDF and reviewed room and equipment marks, dimension chains, flow diagrams, schedules, units, scale and title block.",
+    "HV_02": "Compared both agents’ A4 plots and the issued BSA table with the source report rows. The BSA module prints a PDF identifier and physical source page, with the two distinct NC cases and horizontal throw condition.",
+    "HV_03": "Reviewed six separate speed curves and six placed labels against grid lines, axes, source page, flow ranges and reference.",
+    "EL_01": "Reviewed the physical page, room header, WP1 and space labels, units, values and source digest.",
+    "supply_distribution": "Reviewed the full A1 plan, the 47-row schedule, flow arrows, legend and 1:100 scale. Existing limitations on the design-study sheet are retained.",
+    "additional_details": "Checked the 47-row schedule at printed size, the TR-12 rectangular and round collar dimensions, and the separate synthetic view-packing and callout controls.",
+    "verification_scope": "Native Revit window for the installed package output plus AutoCAD-printed pages."
+  },
+  "scope": "Release acceptance covers installation, the scoped public sales-room work order and the listed drawing and readback tasks. Project-wide construction approval, fresh DIALux simulation and all optional external analysis runtimes are outside these checks.",
+  "source_ownership": {
+    "total": 88,
+    "repositories": {
+      "vendored_source": 9,
+      "external_runtime": 36,
+      "bsa_implementation": 2,
+      "research_or_trial": 31,
+      "data_or_standard": 6,
+      "external_producer": 3,
+      "dev_only": 1
+    },
+    "vendored": {
+      "KLEGB/MOOSAS": {
+        "license": "Apache-2.0",
+        "commit": "dbf4eb6ed955a1ba9d5052ed0e1d4a9f3411a66c",
+        "manifest_files_checked": 49,
+        "declared_local_edits": {
+          "model/metadata.py": "be56abb711ca20b1fe98d7200300f3f5325bd414e5a873a907db0e7bd6dcae7d"
+        }
+      },
+      "Thaynabarreiro/revit-hydro-designer": {
+        "license": "MIT",
+        "commit": "c08b5a0f12e40110e230338fce3e55c6781f302b",
+        "manifest_files_checked": 3
+      },
+      "ckjellson/textalloc": {
+        "license": "MIT",
+        "commit": "5ab4319e9798e76e07d05eb105b555855061e05f",
+        "manifest_files_checked": 5
+      },
+      "secnot/rectpack": {
+        "license": "Apache-2.0",
+        "commit": "123d57e0ef22adb5ae5f09b435c69f0589f521d1",
+        "manifest_files_checked": 10
+      },
+      "U-C4N/Autocad-MCP": {
+        "license": "MIT",
+        "commit": "6f6a538255ca9f885232e845ac32f10b4433fe3e",
+        "manifest_files_checked": 6
+      },
+      "LYUml/k-select-agent-toolkit": {
+        "license": "Apache-2.0",
+        "commit": "3eecd3710e976927c4b7c639900e833d12150453",
+        "manifest_files_checked": 4
+      },
+      "adamkucharski/pdf2plot": {
+        "license": "MIT",
+        "commit": "99a8ee1d1e24a0859fea1cd06011280734ab82cb",
+        "manifest_files_checked": 3
+      },
+      "huangjn58/scientific-plot-digitizer": {
+        "license": "MIT",
+        "commit": "165b2b3e954e7185359e37f274d9c2dc5b1304f6",
+        "manifest_files_checked": 2
+      },
+      "decalage2/olefile": {
+        "license": "BSD-2-Clause AND HPND",
+        "commit": "ae8e110e90965f2648052b29f1b3da2c39465001",
+        "manifest_files_checked": 4
+      }
+    }
+  },
+  "installation_checks": {
+    "wheel_sha256": "2208845d975fde3d9e7dc0e1c4a55d7db3dfa48b5d7bdab6cc81bb8249381960",
+    "wheel_files": 522,
+    "standalone_source_modules": {
+      "clean_zip": [
+        "kselect.core",
+        "pdf2plot.pdf2plot_helper",
+        "uc4n.entities",
+        "textalloc.non_overlapping_boxes",
+        "rectpack.packer",
+        "olefile.olefile",
+        "plot_digitizer.digitize_plot",
+        "lighting_audit.runtime"
+      ],
+      "installed_wheel": [
+        "kselect.core",
+        "pdf2plot.pdf2plot_helper",
+        "uc4n.entities",
+        "textalloc.non_overlapping_boxes",
+        "rectpack.packer",
+        "olefile.olefile",
+        "plot_digitizer.digitize_plot",
+        "lighting_audit.runtime"
+      ]
+    },
+    "stdio_drawing_calls": {
+      "bsa_verify_terminal_product": {
+        "native_reopen_pass": true,
+        "editable_entities": 70,
+        "plot_scale": 1,
+        "drawing_sha256": "a6ba0b38287034a757c35f12d7c19c6c553319c93accf9b660d61cc478e9b22b"
+      },
+      "bsa_draw_fan_curves": {
+        "native_reopen_pass": true,
+        "editable_entities": 74,
+        "plot_scale": 1,
+        "drawing_sha256": "dddbe00f2b1b940755b8f238f34c53994a3fbfc893974df9900a4664b1f3917b"
+      },
+      "bsa_draw_lighting_results": {
+        "native_reopen_pass": true,
+        "editable_entities": 29,
+        "plot_scale": 1,
+        "drawing_sha256": "5594f1738a936ac10ed1d9f04bdf7272df7c630d38574764a93f2c073db1ad91"
+      }
+    },
+    "regression_suite": {
+      "distinct_cases_passed": 83,
+      "subtests_passed": 220,
+      "files_exercised": 20,
+      "historical_upstream_transform_cases": 4,
+      "notes": "The 4 opt-in upstream-transform cases were rerun with the pinned comparison checkout. The installed release recognises rooms with its own source."
+    },
+    "release_cli_commands_succeeded": 25,
+    "wheel_commands_succeeded": 10
+  },
+  "product_schedule": {
+    "rows": [
+      {
+        "mark": "CAT-112",
+        "report_sha256": "0dee7660b2aecd148e5e62dfdf39cb0e30ca9af595594e536db04bca8a1a3234",
+        "identity_duty_checks": 7,
+        "terminal_velocity_fpm": 50.0,
+        "throw_pattern": "Horizontal",
+        "selected": {
+          "airflow_cfm": 112.0,
+          "throw_ft": 8.0,
+          "pressure_in_wc": 0.01,
+          "nc": null
+        },
+        "si": {
+          "airflow_lps": 52.85811363840001,
+          "throw_m": 2.4384,
+          "pressure_pa": 2.4908891
+        }
+      },
+      {
+        "mark": "CAT-300",
+        "report_sha256": "e1038b0fda46440e026be54009ccf6fcc9f73e1ee2f35226645af2b96b2b11cc",
+        "identity_duty_checks": 7,
+        "terminal_velocity_fpm": 50.0,
+        "throw_pattern": "Horizontal",
+        "selected": {
+          "airflow_cfm": 300.0,
+          "throw_ft": 14.0,
+          "pressure_in_wc": 0.11,
+          "nc": 22.0
+        },
+        "si": {
+          "airflow_lps": 141.58423296000004,
+          "throw_m": 4.2672,
+          "pressure_pa": 27.3997801
+        }
+      }
+    ],
+    "issued_sheet": {
+      "entities": {
+        "TEXT": 50,
+        "LINE": 19,
+        "LWPOLYLINE": 1
+      },
+      "dwg_sha256": "93a4fd6bf1e004a8047b7c05190219cd02d63f14caf8be1cd7f87d1478c839d4",
+      "pdf_sha256": "e37c79502405786c404eceb35ee86b01ba9faa3d902e8fe84aee4d53cb0fe845",
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "measured_reference_mm": 20.023666666666667
+    },
+    "negative_controls": {
+      "wrong-flow": {
+        "rejected": true,
+        "issued_partial_drawing": false
+      },
+      "wrong-neck": {
+        "rejected": true,
+        "issued_partial_drawing": false
+      },
+      "swapped-pdf": {
+        "rejected": true,
+        "issued_partial_drawing": false
+      },
+      "ten-marks": {
+        "distinct_marks_in_editable_dxf": 10,
+        "mark_length": 16,
+        "scheduled_cells_per_mark": 9
+      }
+    },
+    "printed_pdf_ids_checked": true
+  },
+  "duct_schedule": {
+    "sections": 47,
+    "bound_cells": 235,
+    "changed_cells": 70,
+    "arrow_lines": 94,
+    "native_reopen_pass": true,
+    "readback_inventory": {
+      "entities": 4609,
+      "layers": 25,
+      "layouts": 3,
+      "insunits": 4
+    },
+    "dwg_sha256": "747a1ce1c8b2e80b6026dbed8018cfe75e46074cffc488da6db60d7e1632c5d4",
+    "pdf_sha256": "fc4b6195f4227faabd0b3792ff39ff3f7a0d7acbbfab6362b250886549176868",
+    "print_scale": 100
+  },
+  "fan_sheet": {
+    "source_pdf_sha256": "a50f3202afc6fb0fc42af856d43493dc1079a529de36634d25bef9c9ebdcd18b",
+    "source_page": 17,
+    "curve_count": 6,
+    "points_per_curve": 201,
+    "speed_labels_rpm": [
+      960,
+      1450,
+      2000,
+      2500,
+      2850,
+      3500
+    ],
+    "independent_log_export_relative_error": 4.9243341091465e-06,
+    "source_half_flow_grid_relative_residual": 0.0006200108595425524,
+    "allocated_labels": 6,
+    "issued_sheet": {
+      "entities": {
+        "LINE": 23,
+        "TEXT": 38,
+        "LWPOLYLINE": 7,
+        "CIRCLE": 6
+      },
+      "dwg_sha256": "ebd46841e8c226f35792279f217ba6438c1a080ec41551e45ece14bdee5129d2",
+      "pdf_sha256": "f515aec48550bbaf0590f6ae8fcfd46d3d12251f1b5d1c93a1369e339af11a42",
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "measured_reference_mm": 20.023666666666667
+    }
+  },
+  "lighting_sheet": {
+    "original_pages": [
+      254,
+      255
+    ],
+    "original_sha256": "32700f9cddd3782b8a9f57e874bb94b6f41b02b85827b2ee43fdc4fa2535d777",
+    "area_m2": 1042.1,
+    "workplane_m": 0.8,
+    "measurements": [
+      {
+        "metric": "average_perpendicular_illuminance",
+        "unit": "lx",
+        "calculation_surface": "WP1",
+        "page": 255,
+        "value": 640.0
+      },
+      {
+        "metric": "uniformity_u0",
+        "unit": "1",
+        "calculation_surface": "WP1",
+        "page": 255,
+        "value": 0.002
+      },
+      {
+        "metric": "lighting_power_density",
+        "unit": "W/m2",
+        "calculation_surface": "space",
+        "page": 255,
+        "value": 4.11
+      }
+    ],
+    "fresh_native_calculation": false,
+    "compliance_status": "not_evaluated",
+    "provider": "bsa.lighting-source-power",
+    "source_power_checks": {
+      "source_inventory_bound": true,
+      "native_lpd_display_matches": true
+    },
+    "issued_sheet": {
+      "entities": {
+        "TEXT": 27,
+        "LWPOLYLINE": 1,
+        "LINE": 1
+      },
+      "dwg_sha256": "eb3ef6819da7058173b876e7ae8ef3eb4ef01b050e12d5b7f8b016373a28efbe",
+      "pdf_sha256": "986d6ef88b535d202060d7e21d3a213652558475e2cbec53a876f3a051d09915",
+      "paper_mm": [
+        297.03888888888883,
+        209.90277777777777
+      ],
+      "measured_reference_mm": 20.023666666666667
+    },
+    "revision_controls": {
+      "v1": 0.2,
+      "v2": 0.22
+    }
+  },
+  "additional_modules": {
+    "olefile": {
+      "version": "0.47",
+      "family_types": 2,
+      "stream_inventory": 13
+    },
+    "raster_calibration": {
+      "synthetic_control": true,
+      "x": 2000.0000000000002,
+      "y": 3.1622776601683795
+    },
+    "rectpack": {
+      "packed_views": 3,
+      "gap_mm": 8,
+      "native_reopen_pass": true
+    },
+    "textalloc": {
+      "labels": 3,
+      "leaders": 3,
+      "native_reopen_pass": true
+    }
+  },
+  "managed_fitting": {
+    "runtime": "2.6.1",
+    "sections": {
+      "inlet_bore_mm": [
+        420.0,
+        260.0
+      ],
+      "inlet_outside_mm": [
+        423.0,
+        263.0
+      ],
+      "outlet_bore_mm": [
+        250.0,
+        250.0
+      ],
+      "outlet_outside_mm": [
+        253.0,
+        253.0
+      ],
+      "overall_length_mm": 490.0,
+      "inlet_collar_mm": 70.0,
+      "taper_mm": 360.0,
+      "outlet_collar_mm": 60.0,
+      "volume_m3": 0.0007940748577879574,
+      "step_sha256": "1cf5ea54edb3a68e05cc4b7ba1f49a2275c3d5dc553216a0edef9875855a6bd9",
+      "tolerance_mm": 0.01
+    },
+    "native_sheet_reopened": true
+  },
+  "managed_ifc_sections": {
+    "metre": {
+      "engine": "web-ifc",
+      "version": "0.0.81",
+      "input_sha256": "7e6ddd7b406f4309ecc8343e32843d10c6fb47701b5ce752a46e36ce1f071cd9",
+      "issue_sha256": "8b391d829085de2cb22e29b82d6a63d137e89e3fd885396df75444f28185f08e",
+      "tolerance_mm": 1.0,
+      "sections": 3,
+      "largest_contour_error_mm": 0.029472031539974058,
+      "ids_requirements": 14,
+      "ids_failed": 0
+    },
+    "millimetre": {
+      "engine": "web-ifc",
+      "version": "0.0.81",
+      "input_sha256": "7232e7700cbec2f5e8ce7b8cbbb73ba77929e0fa287420dd9923e64ef01013ef",
+      "issue_sha256": "1809c36f860ce525e7da56eec600b878ac0c46203d809cfd8ba82ad75d5dd8bd",
+      "tolerance_mm": 1.0,
+      "sections": 3,
+      "largest_contour_error_mm": 0.04067818299667175,
+      "ids_requirements": 14,
+      "ids_failed": 0
+    }
+  },
+  "product_same_task": {
+    "task": "Two actual one-page Krueger GRD PDFs to HV-02",
+    "brief_sha256": "1c3baf0b529bf3a71feabcec9ee1e50ad6db350e8f51eb4446b1e7758cb7a3b7",
+    "selection_sha256": "bbc0a8b0049427aac516b52043d6261f3f75b9e3770fcb6d3ce35cb86d97d0bb",
+    "conditions": "Fresh independent workspaces. Identical manufacturer reports, selection brief, Codex model, medium reasoning effort and disabled web search. Same AutoCAD operator and positional cell grader. Agent time excludes neutral conversion and grading. Regrading uses the editable TEXT headers to recognise both metric and imperial presentations and split or combined model/module columns.",
+    "final": {
+      "stock": {
+        "model": "gpt-6.2-sol",
+        "seconds": 180.98,
+        "tool_calls": 18,
+        "cells_passed": 18,
+        "cells_checked": 18,
+        "rows": {
+          "CAT-112": {
+            "mark": true,
+            "model_module": true,
+            "border": true,
+            "neck": true,
+            "flow_lps": true,
+            "flow_cfm": true,
+            "pressure_pa": true,
+            "throw_m": true,
+            "nc": true
+          },
+          "CAT-300": {
+            "mark": true,
+            "model_module": true,
+            "border": true,
+            "neck": true,
+            "flow_lps": true,
+            "flow_cfm": true,
+            "pressure_pa": true,
+            "throw_m": true,
+            "nc": true
+          }
+        },
+        "dwg_sha256": "9b2f5228c38b1320ad5e083d064054249d12aade683309fe52427e90b76f79a1",
+        "pdf_sha256": "bc8982fc3c743951c5c3a7f35f36e22c656e0ff5b1ff2cec134a9ba0bc0bd1c5",
+        "printed_reference_mm": 20.023666666666685,
+        "entity_types": {
+          "LWPOLYLINE": 1,
+          "TEXT": 52,
+          "LINE": 21
+        }
+      },
+      "bsa": {
+        "model": "gpt-6.2-sol",
+        "seconds": 128.67,
+        "tool_calls": 20,
+        "cells_passed": 18,
+        "cells_checked": 18,
+        "rows": {
+          "CAT-112": {
+            "mark": true,
+            "model_module": true,
+            "border": true,
+            "neck": true,
+            "flow_lps": true,
+            "flow_cfm": true,
+            "pressure_pa": true,
+            "throw_m": true,
+            "nc": true
+          },
+          "CAT-300": {
+            "mark": true,
+            "model_module": true,
+            "border": true,
+            "neck": true,
+            "flow_lps": true,
+            "flow_cfm": true,
+            "pressure_pa": true,
+            "throw_m": true,
+            "nc": true
+          }
+        },
+        "dwg_sha256": "78427e5b481b4ce83fca87369634113a082bff7d701f920372761d0238982feb",
+        "pdf_sha256": "c884b1d40dccb2596b40260f5e7574427697740a198de8bed5f6d25c833ccfe5",
+        "printed_reference_mm": 20.023666666666667,
+        "entity_types": {
+          "TEXT": 51,
+          "LINE": 22,
+          "LWPOLYLINE": 1
+        }
+      }
+    },
+    "previous_candidate": {
+      "stock": {
+        "model": "gpt-6.2-sol",
+        "seconds": 144.64,
+        "tool_calls": 11,
+        "cells_passed": 18,
+        "cells_checked": 18,
+        "rows": {
+          "CAT-112": {
+            "mark": true,
+            "model_module": true,
+            "border": true,
+            "neck": true,
+            "flow_lps": true,
+            "flow_cfm": true,
+            "pressure_pa": true,
+            "throw_m": true,
+            "nc": true
+          },
+          "CAT-300": {
+            "mark": true,
+            "model_module": true,
+            "border": true,
+            "neck": true,
+            "flow_lps": true,
+            "flow_cfm": true,
+            "pressure_pa": true,
+            "throw_m": true,
+            "nc": true
+          }
+        },
+        "dwg_sha256": "a1610ee51c5d3689114e9d553cdc0c16971fedc6f8210532cc67cb08c7f856c1",
+        "pdf_sha256": "77a15c0895585a2e47628336a9c98f17e7c24d78af050aa808594b02808cc667",
+        "printed_reference_mm": 19.98133333333331,
+        "entity_types": {
+          "LWPOLYLINE": 2,
+          "LINE": 17,
+          "TEXT": 49
+        }
+      },
+      "bsa": {
+        "model": "gpt-6.2-sol",
+        "seconds": 188.8,
+        "tool_calls": 23,
+        "cells_passed": 18,
+        "cells_checked": 18,
+        "rows": {
+          "CAT-112": {
+            "mark": true,
+            "model_module": true,
+            "border": true,
+            "neck": true,
+            "flow_lps": true,
+            "flow_cfm": true,
+            "pressure_pa": true,
+            "throw_m": true,
+            "nc": true
+          },
+          "CAT-300": {
+            "mark": true,
+            "model_module": true,
+            "border": true,
+            "neck": true,
+            "flow_lps": true,
+            "flow_cfm": true,
+            "pressure_pa": true,
+            "throw_m": true,
+            "nc": true
+          }
+        },
+        "dwg_sha256": "9150e849702c5262f93c32cc9e7e97ce57e854bb5bc0d4ec9365d5002ed68810",
+        "pdf_sha256": "75e3ae31094b07cdf483162cfa5698fda67d663dc0ff6aec1f92f978fe3689c6",
+        "printed_reference_mm": 19.98133333333331,
+        "entity_types": {
+          "LWPOLYLINE": 1,
+          "LINE": 20,
+          "TEXT": 50
+        }
+      }
+    },
+    "participant_application_commit": "c644f311d3efe8344e22c1baa16b495b88373c2e",
+    "common_operator_commit": "e0407d210383b8144897fa2704f880703fb26abb",
+    "source_difference_to_release": [
+      "benchmarks/product-schedule/check_issue.py"
+    ],
+    "public_plots": {
+      "bsa": {
+        "filename": "HV-02-BSA.pdf",
+        "sha256": "c884b1d40dccb2596b40260f5e7574427697740a198de8bed5f6d25c833ccfe5"
+      },
+      "stock": {
+        "filename": "HV-02-stock-Codex.pdf",
+        "sha256": "bc8982fc3c743951c5c3a7f35f36e22c656e0ff5b1ff2cec134a9ba0bc0bd1c5"
+      }
+    },
+    "earlier_candidate_commit": "9b6f5956654a7e192db78e23ecbe6e0f037152d5"
+  }
+}

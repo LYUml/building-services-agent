@@ -1,5 +1,7 @@
 # Engineering drawing upstream audit
 
+The Windows beta.4 package was installed with an empty runtime and cache. Nine source manifests were verified in both the ZIP and the installed wheel. The native acceptance record covers the VAV floor issue, diffuser schedule, fan chart, lighting results, 47-section duct schedule, transition detail, and metre and millimetre opening checks. [Release verification](../evidence/windows-drawing-release-beta4.json) · [Independent diffuser schedule comparison](../../benchmarks/product-schedule/README.md)
+
 The inventory covers named upstreams recovered from the BIM drawing chats, the reuse survey, the original candidate list, adapter locks and retained native trials. Each row identifies the engineering task and the available entry or outstanding condition. Installed dependencies, source datasets and format compatibility have their own status. The machine-readable copy is available through `bsa coordination upstreams` and `bsa_list_drawing_references`. Use `bsa coordination list` for the input and output contracts and `bsa coordination providers` for provider IDs.
 
 The public floor trial used MOOSAS, native Revit/Dynamo, Shapely, ezdxf, AutoCAD Core and the PDF scale reader. Mechanical catalogue data was checked on a separate diffuser schedule. IFC/BCF, water and electrical entries refer to their own source issues. The upstream source pins and licence decisions are retained in the evidence linked on each row and in [third-party notices](../../THIRD_PARTY.md).
