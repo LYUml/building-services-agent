@@ -35,23 +35,44 @@ def check(work, out, exe):
         return re.sub(r"\s+", "", s.casefold()).replace("×", "x")
     def anchor(e):
         return e.dxf.align_point if e.dxf.halign or e.dxf.valign else e.dxf.insert
+    marks = ("CAT-112", "CAT-300")
+    mark_rows = {mark: [e for e in labels if e.dxf.text == mark] for mark in marks}
+    top = max((anchor(e).y for lines in mark_rows.values() for e in lines), default=0)
+    headers = [e for e in labels if top+1 < anchor(e).y < top+35]
     def row(mark):
-        identified = [e for e in labels if e.dxf.text == mark]
-        if len(identified) != 1:
-            return []
-        return [normalized(e.dxf.text) for e in sorted(labels, key=lambda e: anchor(e).x)
-                if math.isclose(anchor(e).y, anchor(identified[0]).y, abs_tol=1)]
+        if len(mark_rows[mark]) != 1:
+            return {}
+        baseline = anchor(mark_rows[mark][0]).y
+        entries = [e for e in labels if math.isclose(anchor(e).y, baseline, abs_tol=1)]
+        columns = {e.dxf.handle: [] for e in entries}
+        for header in headers:
+            entry = min(entries, key=lambda e: abs(anchor(e).x-anchor(header).x))
+            columns[entry.dxf.handle].append(normalized(header.dxf.text))
+        result = {}
+        for e in entries:
+            words = " ".join(columns[e.dxf.handle])
+            for field, pattern in (("mark", r"mark|tag"), ("model", r"model"), ("module", r"module"),
+                                   ("border", r"border"), ("neck", r"neck"), ("flow_lps", r"l/s|lps"),
+                                   ("flow_cfm", r"cfm"), ("pressure_pa", r"press|\bpa\b"),
+                                   ("throw_m", r"throw"), ("nc", r"noise|\bnc\b")):
+                if re.search(pattern, words) and field not in result:
+                    result[field] = normalized(e.dxf.text)
+        return result
     cells = {}
-    # The selected native table column is independent of either submitted drawing.
-    for mark, expected in [("CAT-112", (52.86,112,2.49,2.44,None)), ("CAT-300", (141.58,300,27.40,4.27,22))]:
-        r = (row(mark) + [""] * 9)[:9]
-        cells[mark] = dict(mark=r[0] == normalized(mark),
-                           model_module=r[1] in {"1400/24x24", "1400/609.6x609.6"},
-                           border=r[2] == "f23t-bar",
-                           neck=r[3] in {"203.2/8", "8in", "8in.", "203.2mm", "ø203.2", "%%c203.2"})
-        for name, value, actual in zip(("flow_lps","flow_cfm","pressure_pa","throw_m","nc"), expected, r[4:]):
+    # Derive each value's meaning from the actual headings, including split model/module columns.
+    for mark, expected in zip(marks, ((52.86,112,2.49,2.44,None), (141.58,300,27.40,4.27,22))):
+        r = row(mark)
+        model, module = r.get("model", ""), r.get("module", "")
+        combined = model in {"1400/24x24", "1400/609.6x609.6"} and model == module
+        separate = model == "1400" and module in {"24x24", "609.6x609.6"}
+        cells[mark] = dict(mark=r.get("mark") == normalized(mark), model_module=combined or separate,
+                           border=r.get("border") == "f23t-bar",
+                           neck=r.get("neck") in {"203.2/8", "8in", "8in.", "203.2mm", "ø203.2",
+                                                   "%%c203.2", "203.2", "8"})
+        for name, value in zip(("flow_lps","flow_cfm","pressure_pa","throw_m","nc"), expected):
+            actual = r.get(name, "")
             if value is None:
-                cells[mark][name] = actual in ("n/r", "n/a", "-")
+                cells[mark][name] = actual in ("n/r", "nr", "n/a", "-")
             else:
                 cells[mark][name] = bool(re.fullmatch(r"\d+(?:\.\d+)?", actual)) and float(actual) == value
     text = " ".join(e.dxf.text.casefold() for e in labels)
