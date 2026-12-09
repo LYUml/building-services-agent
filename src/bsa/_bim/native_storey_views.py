@@ -159,20 +159,21 @@ def project_title_type(doc):
     return types[0].Id
 
 
-def office_frame(doc,title_id,path):
+def issue_frame(doc,title_id,path,office):
     family=doc.EditFamily(doc.GetElement(title_id).Family)
     tr=DB.Transaction(family,"Prepare office issue frame")
     try:
         tr.Start()
         words={"Consultant","Address","Phone"}
-        for note in list(DB.FilteredElementCollector(family).OfClass(DB.TextNote)):
-            lines={line.strip() for line in note.Text.splitlines() if line.strip()}
-            if lines and lines.issubset(words):family.Delete(note.Id)
+        if office:
+            for note in list(DB.FilteredElementCollector(family).OfClass(DB.TextNote)):
+                lines={line.strip() for line in note.Text.splitlines() if line.strip()}
+                if lines and lines.issubset(words):family.Delete(note.Id)
         # DWG export renders Revit's automatic print clock at the Unix epoch.
         # Retain the editable issue date and remove the separate print clock.
         for label in list(DB.FilteredElementCollector(family).OfClass(DB.AnnotationLabel)):
             fields=[f.GetParameterDefinition(family).BuiltInParameter for f in label.GetParameterFormatting()]
-            if fields==[DB.BuiltInParameter.SHEET_DATE]:family.Delete(label.Id)
+            if fields in ([DB.BuiltInParameter.SHEET_DATE],[DB.BuiltInParameter.SHEET_FILE_PATH]):family.Delete(label.Id)
         if tr.Commit()!=DB.TransactionStatus.Committed:raise ValueError("Could not prepare office issue frame")
         family.SaveAs(path)
     finally:
@@ -223,17 +224,21 @@ def refresh_storey(doc, work, prior):
 def author_storey(doc, original, work):
     title_id=project_title_type(doc)
     frame=None
-    if work.get("office_title"):
-        frame=os.path.join(os.path.dirname(work["definition_file"]),"Sales Office Sheet.rfa")
-        office_frame(doc,title_id,frame)
+    if work.get("office_title") or work.get("compact_floor"):
+        original_type=doc.GetElement(title_id).get_Parameter(DB.BuiltInParameter.SYMBOL_NAME_PARAM).AsString()
+        frame=os.path.join(os.path.dirname(work["definition_file"]),
+                           "Sales Office Sheet.rfa" if work.get("office_title") else "Air Distribution Sheet.rfa")
+        issue_frame(doc,title_id,frame,bool(work.get("office_title")))
     tr = DB.Transaction(doc,"Issue measured storey plan and native air schedules")
     tr.Start()
     try:
-        if work.get("office_title"):
+        if frame:
             import clr
             loaded=clr.Reference[DB.Family]()
-            if not doc.LoadFamily(frame,loaded):raise ValueError("Could not load the office sheet frame")
-            title_id=next(iter(loaded.Value.GetFamilySymbolIds()))
+            if not doc.LoadFamily(frame,loaded):raise ValueError("Could not load the issue sheet frame")
+            title_id=next(i for i in loaded.Value.GetFamilySymbolIds() if
+                          doc.GetElement(i).get_Parameter(DB.BuiltInParameter.SYMBOL_NAME_PARAM).AsString()==original_type)
+        if work.get("office_title"):
             for key,placeholder,value in (("PROJECT_NAME","Project Name",work["office_title"]),
                         ("PROJECT_NUMBER","Project Number","M04_01_2024_001"),("CLIENT_NAME","Owner",""),
                         ("PROJECT_ISSUE_DATE","Issue Date",work["issue_date"])):

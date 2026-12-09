@@ -29,6 +29,18 @@ def operate():
     try:
         data = read_storey(doc,order["level"],JOB["link"],floor_members(doc,order["level_id"]),order["level_id"])
         sheets = inspect_documents(doc,set(original))
+        for sheet in sheets:
+            for plan in sheet["plans"]:
+                view_id = DB.ElementId(plan["id"])
+                tags = DB.FilteredElementCollector(doc,view_id).OfCategory(DB.BuiltInCategory.OST_RoomTags).WhereElementIsNotElementType()
+                for tag in tags:
+                    if tag.OwnerViewId != view_id:continue
+                    text = getattr(tag,"TagText","") or ""
+                    ref = tag.TaggedRoomId
+                    link = doc.GetElement(ref.LinkInstanceId)
+                    room = link.GetLinkDocument().GetElement(ref.LinkedElementId) if link and link.GetLinkDocument() else None
+                    plan["notes"].append(dict(text=text,xy_mm=point_mm(tag.TagHeadPosition),leaders_mm=[],
+                                              tagged_room_uid=room.UniqueId if room else None))
         publish(os.path.join(out,"floor.json"),data)
         publish(os.path.join(out,"sheets.json"),sheets)
         export_sheets(doc,sheets,os.path.join(out,"plots"))

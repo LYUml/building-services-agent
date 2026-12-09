@@ -67,12 +67,33 @@ def office_title(layout,work):
     return work["issue_date"]
 
 
-def plot(dwg, layout, media, output, exe):
+def sheet_origin(layout,media):
+    from ezdxf.disassemble import recursive_decompose
+    width,height=media[:2]
+    horizontal,vertical=set(),set()
+    for e in recursive_decompose(layout):
+        if e.dxftype()!="LINE":continue
+        a,b=e.dxf.start,e.dxf.end
+        if abs(a.y-b.y)<.01 and abs(abs(a.x-b.x)-width)<.1:
+            horizontal.add((round(min(a.x,b.x),3),round(a.y,3)))
+        if abs(a.x-b.x)<.01 and abs(abs(a.y-b.y)-height)<.1:
+            vertical.add((round(a.x,3),round(min(a.y,b.y),3)))
+    def near(point,points):
+        return any(math.dist(point,p)<.12 for p in points)
+    origins=[(x,y) for x,y in horizontal if near((x,y+height),horizontal) and
+             near((x,y),vertical) and near((x+width,y),vertical)]
+    if len(origins)!=1:
+        raise ValueError("Expected a unique paper-size frame on the reopened DWG layout")
+    return origins[0]
+
+
+def plot(dwg, layout, media, output, exe, origin=(0,0)):
     quote=native_cad.lisp_string
     guard=f'(= (strcase (vl-string-translate (chr 92) "/" (strcat (getvar "DWGPREFIX") (getvar "DWGNAME")))) (strcase {quote(dwg)}))'
     width,height,name=media
-    args=["_.-PLOT","_Y",layout,"DWG To PDF.pc3",name,"_M","_L","_N","_W","0,0",
-          f"{width},{height}","1=1","_C","_Y","monochrome.ctb","_Y","_N","_Y","_N",str(output),"_N","_Y"]
+    x,y=origin
+    args=["_.-PLOT","_Y",layout,"DWG To PDF.pc3",name,"_M","_L","_N","_W",f"{x},{y}",
+          f"{x+width},{y+height}","1=1","_C","_Y","monochrome.ctb","_Y","_N","_Y","_N",str(output),"_N","_Y"]
     command="(command "+" ".join(map(quote,args))+")"
     body=f'(setvar "FILEDIA" 0) (setvar "CMDDIA" 0) (setvar "BACKGROUNDPLOT" 0) (setvar "CTAB" {quote(layout)})'
     script=output.with_suffix(".scr")
@@ -82,7 +103,7 @@ def plot(dwg, layout, media, output, exe):
     if not output.is_file() or file_hash(dwg)!=before:raise ValueError("Paper-space plot or DWG preservation failed")
 
 
-def measure_paper(layout, pdf, media):
+def measure_paper(layout, pdf, media, origin=(0,0)):
     from ezdxf.disassemble import recursive_decompose
     size,lines=cad_sheet.pdf_lines(pdf)
     if max(abs(expected-actual) for expected,actual in zip(media[:2],size))>.2:
@@ -91,13 +112,50 @@ def measure_paper(layout, pdf, media):
     for e in recursive_decompose(layout):
         if e.dxftype()=="LINE":
             start,end=e.dxf.start,e.dxf.end
-            segments.append(((start.x,start.y),(end.x,end.y)))
+            segments.append(((start.x-origin[0],start.y-origin[1]),(end.x-origin[0],end.y-origin[1])))
     for a,b in sorted(segments,key=lambda pair:math.dist(*pair),reverse=True):
         if math.dist(a,b)<min(size)*.5:break
         for u,v in lines:
             if min(max(math.dist(a,u),math.dist(b,v)),max(math.dist(a,v),math.dist(b,u)))<=.2:
                 return dict(paper_mm=size,expected_mm=math.dist(a,b),measured_mm=math.dist(u,v))
     raise ValueError("Could not verify the position and physical scale of a drawn sheet border")
+
+
+def printed_content(pdf,number,notes,groups):
+    import re
+    import pymupdf
+    normalize=lambda text:" ".join(text.split())
+    with pymupdf.open(pdf) as document:
+        printed=normalize(document[0].get_text())
+    required={number}
+    required.update(normalize(line) for note in notes for line in note["text"].splitlines())
+    required.update(normalize(cell) for group in groups for row in group["rows"] for cell in row["cells"])
+    absent=sorted(s for s in required if s and not re.search(r"(?<!\w)"+re.escape(s)+r"(?!\w)",printed))
+    if absent:
+        raise ValueError("AutoCAD plot is missing issued sheet content: "+str(absent[:4]))
+    return len(required)
+
+
+def prepare_title_ink(layout, directory):
+    """Plot black transparent ink on white paper even when Revit exports IMAGE with transparency off."""
+    from PIL import Image
+    output=[]
+    for block in layout.query("INSERT"):
+        for entity in layout.doc.blocks[block.dxf.name].query("IMAGE"):
+            filename=Path(entity.image_def.dxf.filename)
+            path=(directory/filename.name).resolve()
+            if path.parent!=directory.resolve() or path.suffix.lower()!=".png" or not path.is_file():continue
+            with Image.open(path) as source:
+                if source.mode!="RGBA" or source.getextrema()[:3]!=((0,0),(0,0),(0,0)):continue
+                alpha=source.getchannel("A")
+                if alpha.getextrema()!=(0,255):continue
+                paper=Image.new("RGB",source.size,"white")
+                paper.paste((0,0,0),(0,0,*source.size),mask=alpha)
+                temp=path.with_suffix(".tmp")
+                paper.save(temp,format="PNG",dpi=source.info.get("dpi",(96,96)))
+            temp.replace(path)
+            output.append(path.name)
+    return output
 
 
 def verify(plots, sheets, work, out, autocad):
@@ -122,6 +180,12 @@ def verify(plots, sheets, work, out, autocad):
         if len(layouts)!=1:raise ValueError("Cannot verify editable paper-space title "+number)
         layout=layouts[0]
         date=office_title(layout,work) if work.get("office_title") else None
+        if work.get("compact_floor"):
+            import re
+            title={t for _,_,t in texts(layout)}
+            if work["issue_date"] not in title or any(re.search(r"[A-Za-z]:[\\/]|01/01/1970",t) for t in title):
+                raise ValueError("The native drawing title has a missing issue date or a workstation field")
+            date=work["issue_date"]
         groups=[g for g in work["groups"] if g["sheet"]==number]
         cells=schedule_cells(layout,groups)
         notes=plan_labels(doc.modelspace(),work["notes"],sheet["plans"][0]["scale"]) if number==work["plan_sheet"] else 0
@@ -130,8 +194,12 @@ def verify(plots, sheets, work, out, autocad):
         if media is None:raise ValueError("Unsupported native paper dimensions: "+str(native))
         pdf=directory/"Drawing.pdf"
         # Plot the issued DWG beside its original raster references after checking the active path.
-        plot(path,layout.name,media,pdf,autocad)
+        origin=sheet_origin(layout,media)
+        title_ink=prepare_title_ink(layout,plots)
+        plot(path,layout.name,media,pdf,autocad,origin)
+        printed=printed_content(pdf,number,work["notes"] if notes else [],groups)
         result.append(dict(sheet=number,dwg=str(path),dwg_sha256=file_hash(path),plot=str(pdf),plot_sha256=file_hash(pdf),
-                           schedule_cells=cells,plan_notes=notes,scale=measure_paper(layout,pdf,media)))
+                           schedule_cells=cells,plan_notes=notes,plot_origin_mm=origin,printed_strings=printed,title_ink=title_ink,
+                           scale=measure_paper(layout,pdf,media,origin)))
         if date:result[-1]["issue_date"]=date
     return result

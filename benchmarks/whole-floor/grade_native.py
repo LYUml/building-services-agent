@@ -88,9 +88,10 @@ def audit(directory,geometry,out,exe):
         media=next((m for m in storey_sheet_check.MEDIA if all(abs(a-b)<.2 for a,b in zip(m,dims))),None)
         if not media:raise ValueError("Unsupported print format "+str(dims))
         plot=target/"Drawing.pdf"
-        storey_sheet_check.plot(matches[0],layout.name,media,plot,exe)
+        origin=storey_sheet_check.sheet_origin(layout,media)
+        storey_sheet_check.plot(matches[0],layout.name,media,plot,exe,origin)
         result.append(dict(sheet=number,dwg_sha256=file_hash(matches[0]),plot_sha256=file_hash(plot),
-                           plot_measurement=storey_sheet_check.measure_paper(layout,plot,media),members=len(native)))
+                           plot_measurement=storey_sheet_check.measure_paper(layout,plot,media,origin),members=len(native)))
     summary=dict(native_sheets=len(sheets),expected_members=len(elements),identified=len(seen),issues=issues,
                  missing=sorted(elements.keys()-seen.keys()),repeated=[eid for eid,k in seen.items() if k!=1],sheets=result)
     (out/"audit.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
