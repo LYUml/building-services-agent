@@ -1,0 +1,774 @@
+{
+  "schema": "bsa.windows-drawing-acceptance/6",
+  "release_tag": "v0.1.0-beta.6",
+  "tested_source_commit": "6438b37c62a8799d448689da958be7cd44d7edc1",
+  "archive_sha256": "79f9cdd9d0e33416da47abf321cf3a527f3e96f601f3c55959e18e4472675174",
+  "archive": "building-services-agent-0.1.0b6-source.zip",
+  "project": {
+    "name": "Golden Nugget, Graz",
+    "source": "https://blogs.autodesk.com/bimblog/bibliothek/golden-nugget/",
+    "datum": "HG_EG_FBOK",
+    "source_model_sha256": {
+      "BIM_Projekt_Golden_Nugget-Architektur_und_Ingenieurbau.rvt": "9ea803946f30332174bef69fb833a566bce13c5fb61b229df98af1e340fbba18",
+      "BIM_Projekt_Golden_Nugget-Gebaeudetechnik.rvt": "fcb84423f8310d1c31ed68df441e9e48c42d6b9778cba6c5da8d4f66d5a0b8fe"
+    },
+    "work_order_sha256": "4ceff6e14b35548739359a033620da63c855af1c7aeb6c6336bb418116753a24",
+    "units": "host coordinates in mm; flow in L/s",
+    "scope": "All linked rooms and all HVAC members assigned to the selected mechanical datum in the main model and primary design option. Keep secondary design options intact. Record the ground-floor diffuser, its native drop, elbow and approach to the fixed branch damper.",
+    "original_samples_unchanged": true
+  },
+  "setup": {
+    "command": [
+      "Setup.cmd"
+    ],
+    "prior_tools_on_path": {
+      "python": null,
+      "py": null,
+      "git": null,
+      "pip": null,
+      "node": null,
+      "bsa": null
+    },
+    "empty_roaming_and_local_profiles": true,
+    "uses_installed_licensed_autodesk_hosts": true,
+    "exit_code": 0,
+    "rooms": 8,
+    "members": 47,
+    "sheets": 2,
+    "revit_exit_codes": [
+      0
+    ],
+    "fresh_bridge_sha256": "3db268fe093df44938d1b032978807a64021849fc862565e9e74c41e3ee3d4b9"
+  },
+  "normal_issue": {
+    "baseline": {
+      "model_sha256": "14ea03ed3cb10094203f70004a65f600e1402bf0e9db980b1d0d15b2a4aad3aa",
+      "initial_status": "pass",
+      "reopened_status": "pass",
+      "revit_exit": 0,
+      "native_observation_sha256": "5cd844baf270d096eb1169fcf5207836da2970c76a7b2f734858c941e8dcdf43",
+      "sheets": [
+        {
+          "sheet": "M-HG_EG_FBOK-201",
+          "dwg_sha256": "2c75b9509a0250f3cd21a78072ca8d48cff9a53a08557ea7966219441640c45d",
+          "plot_sha256": "c33c64cde18ec95f81454dd76539ab72f9960f46660e67c53737011ae4015236",
+          "plan_notes": 10,
+          "schedule_cells": 0,
+          "plot_origin_mm": [
+            -1189.0,
+            -0.0
+          ],
+          "printed_strings": 20,
+          "scale": {
+            "paper_mm": [
+              1188.861111111111,
+              841.0222222222221
+            ],
+            "expected_mm": 1189.0000000000002,
+            "measured_mm": 1188.9316666666664
+          },
+          "issue_date": "2026-12-10"
+        },
+        {
+          "sheet": "M-HG_EG_FBOK-601",
+          "dwg_sha256": "76731ff550e4d086e7d18dd03cf627dc29a3634139941a699c2a171df79e1224",
+          "plot_sha256": "515fb836ecd265080385601079f14a4d480918d2ae279491ff32cfcd0c79c6bb",
+          "plan_notes": 0,
+          "schedule_cells": 282,
+          "plot_origin_mm": [
+            -1189.0,
+            -0.0
+          ],
+          "printed_strings": 103,
+          "scale": {
+            "paper_mm": [
+              1188.861111111111,
+              841.0222222222221
+            ],
+            "expected_mm": 1189.0000000000002,
+            "measured_mm": 1188.9316666666664
+          },
+          "issue_date": "2026-12-10"
+        }
+      ]
+    },
+    "revision": {
+      "model_sha256": "a94555b16f9c27abd1a75f161b560d788fed644897f1a2a94f8b905b29aa5ffc",
+      "initial_status": "fail",
+      "reopened_status": "pass",
+      "revit_exit": 0,
+      "native_observation_sha256": "199ff8b2e892c91122ef701946e3a4fa298151d1a6fe48a54c52b10e6983b0d1",
+      "sheets": [
+        {
+          "sheet": "M-HG_EG_FBOK-201",
+          "dwg_sha256": "1c7ec5d95535e9af46c7f4b2f08ea07de7ff8d2a759718a561ad071b8193647f",
+          "plot_sha256": "27d8caacd557fc35ce79cf7287ba14f54c3be7a8879d107e93b390b86c4b3dbd",
+          "plan_notes": 10,
+          "schedule_cells": 0,
+          "plot_origin_mm": [
+            -1189.0,
+            -0.0
+          ],
+          "printed_strings": 20,
+          "scale": {
+            "paper_mm": [
+              1188.861111111111,
+              841.0222222222221
+            ],
+            "expected_mm": 1189.0000000000002,
+            "measured_mm": 1188.9316666666664
+          },
+          "issue_date": "2026-12-10"
+        },
+        {
+          "sheet": "M-HG_EG_FBOK-601",
+          "dwg_sha256": "6bb3545b239694294c1057565e9cb5855b4c0946b08ecbbb293487fdf48203f0",
+          "plot_sha256": "d409f036963ed94ab1ae0dc82493e87a848b916ad00ee3dfa5a982ef113a44d4",
+          "plan_notes": 0,
+          "schedule_cells": 282,
+          "plot_origin_mm": [
+            -1189.0,
+            -0.0
+          ],
+          "printed_strings": 103,
+          "scale": {
+            "paper_mm": [
+              1188.861111111111,
+              841.0222222222221
+            ],
+            "expected_mm": 1189.0000000000002,
+            "measured_mm": 1188.9316666666664
+          },
+          "issue_date": "2026-12-10"
+        }
+      ]
+    },
+    "revision_entry": "bsa_issue_air_floor",
+    "parent_sha256": "14ea03ed3cb10094203f70004a65f600e1402bf0e9db980b1d0d15b2a4aad3aa",
+    "terminal_id": 3100475,
+    "terminal_uid": "de46a14b-723b-4325-b2d6-4bf0b3691fdc-002f4f3b",
+    "terminal_mark": "70",
+    "initial_xyz_mm": [
+      27172.037584,
+      2177.210218,
+      750.000057
+    ],
+    "target_xyz_mm": [
+      26872.174826,
+      2168.136814,
+      750.000057
+    ],
+    "observed_xyz_mm": [
+      26872.1748,
+      2168.1368,
+      750.0
+    ],
+    "initial_l_s": 41.6667,
+    "target_l_s": 50.0,
+    "observed_l_s": 50.0,
+    "terminal_neck_mm": [
+      125.0
+    ],
+    "branch": {
+      "physical_edges": 79,
+      "preserved_native_ids": 83,
+      "terminal_displacement_mm": [
+        -299.86279999999897,
+        -9.073399999999765,
+        -9.999999997489795e-05
+      ],
+      "approach_before_mm": 257.3664397463081,
+      "approach_after_mm": 557.3664820986448
+    },
+    "whole_floor_members": 83,
+    "secondary_members_preserved": 53,
+    "room_count": 8,
+    "schedule_members": 47,
+    "plan_scale": 50,
+    "preserved_sheet_ids": [
+      7882823,
+      7882853
+    ],
+    "preserved_plan_ids": [
+      7882813
+    ],
+    "preserved_schedule_ids": [
+      7882849,
+      7882873
+    ],
+    "preserved_note_count": 10,
+    "independent_revision": {
+      "status": "pass",
+      "checks": {
+        "whole_primary_floor": true,
+        "terminal_position_and_duty": true,
+        "original_ports_and_sections": true,
+        "physical_route_and_recalculated_duty": true,
+        "duct_adapted_to_outlet": true,
+        "fixed_handoff_and_other_geometry": true,
+        "all_rooms_on_native_plan": true,
+        "terminal_label_and_leader": true,
+        "editable_native_schedule_census": true,
+        "changed_schedule_values": true,
+        "titled_native_sheets": true,
+        "dwg_reopened_schedule_census": true,
+        "dwg_terminal_annotation": true,
+        "plotted_titles_and_member_ids": true
+      },
+      "passed": 14,
+      "total": 14,
+      "terminal_id": 3100475,
+      "position_mm": [
+        26872.1748,
+        2168.1368,
+        750.0
+      ],
+      "flow_l_s": 50.0,
+      "physical_path": [
+        3100475,
+        3100553,
+        4727592,
+        4727613,
+        4727611
+      ],
+      "duct_length_change_mm": [
+        -2.2737367544323206e-13,
+        300.0000423523367
+      ],
+      "rooms": 8,
+      "members": 83,
+      "schedule_rows": 47,
+      "dwg_rows": 47,
+      "dwgs": 2,
+      "native_sheets": [
+        "M-HG_EG_FBOK-201",
+        "M-HG_EG_FBOK-601"
+      ],
+      "application": "27.3.0.28",
+      "saved_closed_reopened": true,
+      "revit_exit_code": 0,
+      "loaded_sibling_reference": true,
+      "model_sha256": "a94555b16f9c27abd1a75f161b560d788fed644897f1a2a94f8b905b29aa5ffc",
+      "link_sha256": "9ea803946f30332174bef69fb833a566bce13c5fb61b229df98af1e340fbba18"
+    },
+    "scheduled_terminal": {
+      "columns": [
+        "member",
+        "section_mm",
+        "flow_l_s",
+        "mean_m_s",
+        "hydraulic_diameter_mm",
+        "area_m2"
+      ],
+      "initial": [
+        "T 3100475",
+        "D 125.0",
+        "41.67",
+        "3.40",
+        "125.0",
+        "0.0123"
+      ],
+      "revised": [
+        "T 3100475",
+        "D 125.0",
+        "50.00",
+        "4.07",
+        "125.0",
+        "0.0123"
+      ]
+    },
+    "reviewed_correction": {
+      "before": [
+        {
+          "check": "room_placement",
+          "status": "pass",
+          "components": [
+            3100475
+          ],
+          "evidence": {
+            "room_uid": "c129c52e-c25f-42f2-abdc-43261df6f547-0014820f",
+            "insertion_mm": [
+              27172.0376,
+              2177.2102,
+              750.0001
+            ]
+          }
+        },
+        {
+          "check": "terminal_position",
+          "status": "fail",
+          "components": [
+            3100475
+          ],
+          "evidence": {
+            "target_mm": [
+              26872.174826,
+              2168.136814,
+              750.000057
+            ],
+            "observed_mm": [
+              27172.0376,
+              2177.2102,
+              750.0001
+            ]
+          }
+        },
+        {
+          "check": "physical_supply_path",
+          "status": "pass",
+          "components": [
+            3100475,
+            3100553,
+            4727592,
+            4727613,
+            4727611
+          ],
+          "evidence": {
+            "handoff": {
+              "uid": "2e2aa8e2-a360-4071-ba37-a10119284b3c-0048233b",
+              "port": 1
+            }
+          }
+        },
+        {
+          "check": "terminal_duty",
+          "status": "fail",
+          "components": [
+            3100475
+          ],
+          "evidence": {
+            "design_l_s": 50.0,
+            "observed_l_s": 41.666667
+          }
+        },
+        {
+          "check": "branch_duty",
+          "status": "fail",
+          "components": [
+            3100553
+          ],
+          "evidence": {
+            "design_l_s": 50.0,
+            "observed_l_s": 41.666667
+          }
+        },
+        {
+          "check": "branch_duty",
+          "status": "fail",
+          "components": [
+            4727613
+          ],
+          "evidence": {
+            "design_l_s": 50.0,
+            "observed_l_s": 41.666667
+          }
+        }
+      ],
+      "after": [
+        {
+          "check": "room_placement",
+          "status": "pass",
+          "components": [
+            3100475
+          ],
+          "evidence": {
+            "room_uid": "c129c52e-c25f-42f2-abdc-43261df6f547-0014820f",
+            "insertion_mm": [
+              26872.1748,
+              2168.1368,
+              750.0
+            ]
+          }
+        },
+        {
+          "check": "terminal_position",
+          "status": "pass",
+          "components": [
+            3100475
+          ],
+          "evidence": {
+            "target_mm": [
+              26872.174826,
+              2168.136814,
+              750.000057
+            ],
+            "observed_mm": [
+              26872.1748,
+              2168.1368,
+              750.0
+            ]
+          }
+        },
+        {
+          "check": "physical_supply_path",
+          "status": "pass",
+          "components": [
+            3100475,
+            3100553,
+            4727592,
+            4727613,
+            4727611
+          ],
+          "evidence": {
+            "handoff": {
+              "uid": "2e2aa8e2-a360-4071-ba37-a10119284b3c-0048233b",
+              "port": 1
+            }
+          }
+        },
+        {
+          "check": "terminal_duty",
+          "status": "pass",
+          "components": [
+            3100475
+          ],
+          "evidence": {
+            "design_l_s": 50.0,
+            "observed_l_s": 50.0
+          }
+        },
+        {
+          "check": "branch_duty",
+          "status": "pass",
+          "components": [
+            3100553
+          ],
+          "evidence": {
+            "design_l_s": 50.0,
+            "observed_l_s": 50.0
+          }
+        },
+        {
+          "check": "branch_duty",
+          "status": "pass",
+          "components": [
+            4727613
+          ],
+          "evidence": {
+            "design_l_s": 50.0,
+            "observed_l_s": 50.0
+          }
+        }
+      ]
+    },
+    "plot_review": {
+      "method": "Viewed rasterizations of both complete A0 AutoCAD sheets in both issues and the terminal plan and schedule detail at full text size.",
+      "plan": "The frame, floor plan, room labels, outlet callout with its leader and title block are visible. The 1:50 plan shows the outlet farther from the fixed wall connection in the revised issue.",
+      "schedule": "The two tables and title block are inside the paper frame. The native terminal row and the plotted callout show 41.67 L/s in the initial issue and 50.00 L/s in the revision."
+    }
+  },
+  "automatic_clearance": {
+    "workflow": "coordination issue-office",
+    "initial_status": "fail",
+    "issued_status": "pass",
+    "before_mm": {
+      "VAV-010": 30.16249999999991,
+      "VAV-011": 30.16249999999991
+    },
+    "after_mm": {
+      "VAV-010": 77.16249999999991,
+      "VAV-011": 77.16249999999991
+    },
+    "adopted_project_requirement_mm": 76.2,
+    "corrections": [
+      {
+        "mark": "VAV-010",
+        "raise_mm": 47,
+        "element": 1058986
+      },
+      {
+        "mark": "VAV-011",
+        "raise_mm": 47,
+        "element": 1059015
+      }
+    ],
+    "critical_path_pa": 79.47400020598083,
+    "physical_edges_new": 20,
+    "completed_native_sheets": 2
+  },
+  "paired": {
+    "identical_inputs": {
+      "floor.json": "20a2c0eaba3d8516d46e2d34da527241ea9c8fdaace0819184f292c3bff478db",
+      "order.json": "b8742006e02178467d648c22fdde0ba8aa1cf725e49c53267147402b639437d4"
+    },
+    "model": "gpt-6.2-sol",
+    "reasoning": "medium",
+    "rule": "Isolated project for each arm, identical frozen work order and observation; same licensed hosts, reconciliation checks and one native error retry.",
+    "time_scope": "Codex submission generation, exclusive of native operator and grading time.",
+    "bsa": {
+      "generation": [
+        {
+          "seconds": 71.83,
+          "tool_calls": 16,
+          "exit_code": 0,
+          "output_tokens": 2360,
+          "prompt_sha256": "97f2214e3bf2c8e86fe84d73e575f9c559f5c7f05c8313b8a5ecfa7af3118e04"
+        }
+      ],
+      "entry_sha256": "bf4705d2243e1433a7ae100c947d03da63aae3d22ba3ce52cd4b5bc5a04b2bbf",
+      "attempts": 1,
+      "cases": [
+        {
+          "status": "pass",
+          "checks": {
+            "whole_primary_floor": true,
+            "terminal_position_and_duty": true,
+            "original_ports_and_sections": true,
+            "physical_route_and_recalculated_duty": true,
+            "duct_adapted_to_outlet": true,
+            "fixed_handoff_and_other_geometry": true,
+            "all_rooms_on_native_plan": true,
+            "terminal_label_and_leader": true,
+            "editable_native_schedule_census": true,
+            "changed_schedule_values": true,
+            "titled_native_sheets": true,
+            "dwg_reopened_schedule_census": true,
+            "dwg_terminal_annotation": true,
+            "plotted_titles_and_member_ids": true
+          },
+          "passed": 14,
+          "total": 14,
+          "terminal_id": 3100475,
+          "position_mm": [
+            27172.0376,
+            2177.2102,
+            750.0001
+          ],
+          "flow_l_s": 41.666667,
+          "physical_path": [
+            3100475,
+            3100553,
+            4727592,
+            4727613,
+            4727611
+          ],
+          "duct_length_change_mm": [
+            0.0,
+            0.0
+          ],
+          "rooms": 8,
+          "members": 83,
+          "schedule_rows": 47,
+          "dwg_rows": 47,
+          "dwgs": 2,
+          "native_sheets": [
+            "M-HG_EG_FBOK-201",
+            "M-HG_EG_FBOK-601"
+          ],
+          "application": "27.3.0.28",
+          "saved_closed_reopened": true,
+          "revit_exit_code": 0,
+          "loaded_sibling_reference": true,
+          "model_sha256": "7c4ee8342425047d45d4d80f2227d9b7033f2de32ffd99a2cfe4bf47c1107c01",
+          "link_sha256": "9ea803946f30332174bef69fb833a566bce13c5fb61b229df98af1e340fbba18"
+        },
+        {
+          "status": "pass",
+          "checks": {
+            "whole_primary_floor": true,
+            "terminal_position_and_duty": true,
+            "original_ports_and_sections": true,
+            "physical_route_and_recalculated_duty": true,
+            "duct_adapted_to_outlet": true,
+            "fixed_handoff_and_other_geometry": true,
+            "all_rooms_on_native_plan": true,
+            "terminal_label_and_leader": true,
+            "editable_native_schedule_census": true,
+            "changed_schedule_values": true,
+            "titled_native_sheets": true,
+            "dwg_reopened_schedule_census": true,
+            "dwg_terminal_annotation": true,
+            "plotted_titles_and_member_ids": true
+          },
+          "passed": 14,
+          "total": 14,
+          "terminal_id": 3100475,
+          "position_mm": [
+            26872.1748,
+            2168.1368,
+            750.0
+          ],
+          "flow_l_s": 50.0,
+          "physical_path": [
+            3100475,
+            3100553,
+            4727592,
+            4727613,
+            4727611
+          ],
+          "duct_length_change_mm": [
+            -2.2737367544323206e-13,
+            300.0000423523367
+          ],
+          "rooms": 8,
+          "members": 83,
+          "schedule_rows": 47,
+          "dwg_rows": 47,
+          "dwgs": 2,
+          "native_sheets": [
+            "M-HG_EG_FBOK-201",
+            "M-HG_EG_FBOK-601"
+          ],
+          "application": "27.3.0.28",
+          "saved_closed_reopened": true,
+          "revit_exit_code": 0,
+          "loaded_sibling_reference": true,
+          "model_sha256": "29ef156812257e96b1c5f945b8e537fcb1199fa9b1f3b52c5617c28ebe26ce83",
+          "link_sha256": "9ea803946f30332174bef69fb833a566bce13c5fb61b229df98af1e340fbba18"
+        }
+      ]
+    },
+    "stock": {
+      "generation": [
+        {
+          "seconds": 617.81,
+          "tool_calls": 30,
+          "exit_code": 0,
+          "output_tokens": 27707,
+          "prompt_sha256": "97f2214e3bf2c8e86fe84d73e575f9c559f5c7f05c8313b8a5ecfa7af3118e04"
+        },
+        {
+          "seconds": 222.19,
+          "tool_calls": 23,
+          "exit_code": 0,
+          "output_tokens": 9152,
+          "prompt_sha256": "9c45d833d3e6beb879506979988fcf1894796f1607b91ff20796c23cf9757288"
+        }
+      ],
+      "entry_sha256": "640c2eb5fe2f8826d5a695c3e7bba76fc93f3a7014aecb2c4a3a66ebe3740736",
+      "attempts": 2,
+      "cases": [
+        {
+          "status": "pass",
+          "checks": {
+            "whole_primary_floor": true,
+            "terminal_position_and_duty": true,
+            "original_ports_and_sections": true,
+            "physical_route_and_recalculated_duty": true,
+            "duct_adapted_to_outlet": true,
+            "fixed_handoff_and_other_geometry": true,
+            "all_rooms_on_native_plan": true,
+            "terminal_label_and_leader": true,
+            "editable_native_schedule_census": true,
+            "changed_schedule_values": true,
+            "titled_native_sheets": true,
+            "dwg_reopened_schedule_census": true,
+            "dwg_terminal_annotation": true,
+            "plotted_titles_and_member_ids": true
+          },
+          "passed": 14,
+          "total": 14,
+          "terminal_id": 3100475,
+          "position_mm": [
+            27172.0376,
+            2177.2102,
+            750.0001
+          ],
+          "flow_l_s": 41.666667,
+          "physical_path": [
+            3100475,
+            3100553,
+            4727592,
+            4727613,
+            4727611
+          ],
+          "duct_length_change_mm": [
+            0.0,
+            0.0
+          ],
+          "rooms": 8,
+          "members": 83,
+          "schedule_rows": 47,
+          "dwg_rows": 47,
+          "dwgs": 2,
+          "native_sheets": [
+            "M-101",
+            "M-601"
+          ],
+          "application": "27.3.0.28",
+          "saved_closed_reopened": true,
+          "revit_exit_code": 0,
+          "loaded_sibling_reference": false,
+          "model_sha256": "b2679997f853e72a907fe07eb968b2b95f730e1b74b3b01b26d7b4c9cfbb3d0a",
+          "link_sha256": "9ea803946f30332174bef69fb833a566bce13c5fb61b229df98af1e340fbba18"
+        },
+        {
+          "status": "pass",
+          "checks": {
+            "whole_primary_floor": true,
+            "terminal_position_and_duty": true,
+            "original_ports_and_sections": true,
+            "physical_route_and_recalculated_duty": true,
+            "duct_adapted_to_outlet": true,
+            "fixed_handoff_and_other_geometry": true,
+            "all_rooms_on_native_plan": true,
+            "terminal_label_and_leader": true,
+            "editable_native_schedule_census": true,
+            "changed_schedule_values": true,
+            "titled_native_sheets": true,
+            "dwg_reopened_schedule_census": true,
+            "dwg_terminal_annotation": true,
+            "plotted_titles_and_member_ids": true
+          },
+          "passed": 14,
+          "total": 14,
+          "terminal_id": 3100475,
+          "position_mm": [
+            26872.1748,
+            2168.1368,
+            750.0001
+          ],
+          "flow_l_s": 50.0,
+          "physical_path": [
+            3100475,
+            3100553,
+            4727592,
+            4727613,
+            4727611
+          ],
+          "duct_length_change_mm": [
+            0.0,
+            299.9999423980743
+          ],
+          "rooms": 8,
+          "members": 83,
+          "schedule_rows": 47,
+          "dwg_rows": 47,
+          "dwgs": 2,
+          "native_sheets": [
+            "M-101",
+            "M-601"
+          ],
+          "application": "27.3.0.28",
+          "saved_closed_reopened": true,
+          "revit_exit_code": 0,
+          "loaded_sibling_reference": false,
+          "model_sha256": "4eb9c6767017cfa65286a8f2f2726ee3f5d58de5adba1e7d329fec741983a0d9",
+          "link_sha256": "9ea803946f30332174bef69fb833a566bce13c5fb61b229df98af1e340fbba18"
+        }
+      ],
+      "rejected_initial_issue": "Revit rejected the view name at configure_plan; supplied native error and executed the revised submission."
+    }
+  },
+  "applicable_limits": [
+    "Floor-mounted supply terminal with a rigid vertical drop, two-port elbow and a straight approach to a fixed damper.",
+    "The 50 L/s instruction is an exercise design target. The trial grades coordinated delivery and native outcomes for this work order.",
+    "The Sales Office access requirement measures the vertical service envelope below its two declared housings."
+  ],
+  "regressions": {
+    "executed": 68,
+    "passed": 68,
+    "skipped": 0,
+    "modules": [
+      "test_air_floor_change",
+      "test_storey_plot_window",
+      "test_air_design_review",
+      "test_air_design_paths",
+      "test_whole_storey",
+      "test_bootstrap",
+      "test_air_terminal_drawing",
+      "test_moosas_recognition_workflow",
+      "test_coordination_tools"
+    ]
+  }
+}
