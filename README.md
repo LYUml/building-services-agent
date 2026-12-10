@@ -34,13 +34,16 @@ building-services-agent/
 │   ├── _platform/     CLI and MCP entry points
 │   ├── _workflow/     Project workflows and delivery checks
 │   ├── _cad/          Drawing authoring
-│   ├── _bim/          BIM authoring
+│   ├── _bim/          BIM authoring and checks on reopened models
 │   └── _networks/     Duct and pipe network calculations
+├── benchmarks/        Reference cases and checks for expected results
 ├── contracts/         Shared engineering data schemas
 └── adapters/          Integrations with Revit and external tools
 ```
 
-[Supported workflows](docs/workflow/CANDIDATE_SUPPORT.md)
+The CLI, MCP tools and floor-network benchmark share one HVAC design review. It traces physical connections in a reopened Revit model and checks each diffuser's airflow against the room brief. BSA maintains selected algorithms in the repository, including the NetworkX code used to trace port connections.
+
+[Supported workflows](docs/workflow/CANDIDATE_SUPPORT.md) · [HVAC review criteria](.agents/skills/mep-delivery-check/references/air-design.md) · [Upstream source records](docs/REUSE_SURVEY.md)
 
 ## Installation
 
