@@ -1,4 +1,4 @@
-# Building Services Agent
+# Building Services BIM Agent
 
 I built this becuz my BIM course made me draw BIM models by hand and I hated it.
 
@@ -28,7 +28,7 @@ Depending on the workflow, BSA produces:
 ## Architecture
 
 ```text
-building-services-agent/
+building-services-bim-agent/
 ├── .agents/skills/    Task instructions for the AI host
 ├── src/bsa/
 │   ├── _platform/     CLI and MCP entry points
@@ -47,7 +47,7 @@ The CLI, MCP tools and floor-network benchmark share one HVAC design review. It 
 
 ## Installation
 
-1. On Windows x64, download the named `building-services-agent-…-source.zip` asset from [GitHub Releases](https://github.com/LYUml/building-services-agent/releases).
+1. On Windows x64, download the release asset ending in `-source.zip` from [GitHub Releases](https://github.com/LYUml/building-services-bim-agent/releases).
 2. Extract it into a writable folder and run `Setup.cmd` with internet access. For tools only, run `.\Setup.cmd --skip-floor` in PowerShell.
 3. To run the included HVAC floor example, use activated Revit 2027 and AutoCAD with Core Console. Setup records the model and sheet paths in `.bsa/setup-result.json`.
 
