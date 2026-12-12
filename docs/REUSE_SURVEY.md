@@ -1,5 +1,18 @@
 ## Repository-level drawing inventory
 
+### Engineering case retrieval
+
+The existing document knowledge index provides FTS5 text search. The case library
+uses [Dorian Brown's BM25Plus](../src/bsa/knowledge/bm25/upstream.json) on filtered
+room names and [NetworkX connected components](../src/bsa/knowledge/components/upstream.json)
+on reciprocal native HVAC contacts. BSA maintains both adapted source modules.
+The fixed pyRevit job reuses native_storey_reader for room boundaries, sections
+and physical connector peers. Revit 27.3.0.28 read Snowdon Towers (57 room
+records, 2,627 HVAC members, 17 sheets) and Golden Nugget (86, 487, 19) and
+both processes exited with code zero. These counts precede geometric filtering.
+Autodesk models stay on the licensed host. The source and licence pins are
+checked by tests/test_case_algorithms.py.
+
 The default floor issuer now consumes the saved-model checks in `air_design_review`. A clearance deficit in an owned branch yields a measured vertical translation of its equipment, trunk and takeoffs. The floor issuer reopens the corrected RVT and checks the design before exporting. In the Sales Office host trial the two measured gaps increased from 30.1625 to 77.1625 mm against the project's 76.2 mm requirement. The final native critical path was 79.474 Pa.
 
 The existing MOOSAS source module, its retained upstream licence and the pinned GEOS/Shapely runtime cover the Golden Nugget room surfaces. Straight native wall segments split at inserts are coalesced within 0.001 mm for face adjacency. The unsimplified source polygon still grades the reconstructed room. BSA owns the single-drop correction, native drawing refresh and regression cases. The Revit and AutoCAD APIs remain host adapters. The installed Golden Nugget model and architectural link are Autodesk example data, recorded by SHA-256 in the [floor order](../benchmarks/issued-revision/golden-nugget.json). The source release ships the work order and code. [Autodesk project description](https://blogs.autodesk.com/bimblog/bibliothek/golden-nugget/)

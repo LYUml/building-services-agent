@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/dorianbrown/rank_bm25",
+  "commit": "47aa3ddf8dc1ebeb7ef4e65f2b4536af44594099",
+  "license": "Apache-2.0",
+  "attribution": "Dorian Brown, rank_bm25 contributors",
+  "upstream_files": {
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "rank_bm25.py": "0de6c46a8d5a9ad63ff7034012cda1b296a12b7000fdee4479101375fdf62968"
+  },
+  "files": {
+    "__init__.py": "965cd1c5a85b0336b3133fe520d81a5e64a97560e9f318317ac613119b760ed5",
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "adaptations": "Retain corpus frequency and BM25Plus IDF code. Use scalar lists for scoring, handle empty corpora, omit optional tokenizers and batch APIs. The case ranker uses delta zero so absent terms add no constant."
+}

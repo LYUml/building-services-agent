@@ -1,5 +1,10 @@
 # Attribution and upstream integration register
 
+The local engineering case library uses [BM25Plus](src/bsa/knowledge/bm25/upstream.json)
+from Dorian Brown's rank_bm25 (Apache-2.0) and the [connected component traversal](src/bsa/knowledge/components/upstream.json)
+from NetworkX 3.7 (BSD-3-Clause). Each module ships the original licence and records
+upstream and adapted file hashes. Project model rights are separate from these code licences.
+
 The supply-air design reviewer ships NetworkX 3.7's unweighted shortest-path helper
 under BSD-3-Clause. BSA maintains the small source module for native port tracing.
 [Revision, original hashes, adaptations and licence](src/bsa/_bim/port_paths/upstream.json)

@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/networkx/networkx",
+  "commit": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+  "license": "BSD-3-Clause",
+  "attribution": "NetworkX Developers. See LICENSE.",
+  "upstream_files": {
+    "LICENSE.txt": "6025f323ea29dc2f0ee0abd9523bf910186f55b0e148e6ebf646c55566278e2e",
+    "networkx/algorithms/components/connected.py": "746aad8200f5abc45535c7f96bfac1a6d943ed67a8d9db656ea2bac54aebc383"
+  },
+  "files": {
+    "__init__.py": "c62c7cad4d32000aa4feec11146774ec3039eb0cc10527f26ba417fea4e24423",
+    "LICENSE": "6025f323ea29dc2f0ee0abd9523bf910186f55b0e148e6ebf646c55566278e2e"
+  },
+  "adaptations": "Retain connected_components traversal and _plain_bfs. Remove Graph dispatch and access the supplied undirected owner adjacency directly."
+}
