@@ -5,6 +5,14 @@ description: Develop and validate native Revit MEP adapters, inspect saved pipe 
 
 # Revit MEP integration
 
+For the Pacific Residence L1 recirculating cooling exercise, call `bsa_survey_air_floor` with
+the authorised standalone building, level and family from `benchmarks/residential/order.json`.
+Pass its floor.json and the brief to `bsa_issue_residential_air` with a fresh output directory.
+Leave proposal unset for automatic search, native revision, a second model reader and case indexing.
+Use `bsa_design_residential_air` for a planning-only comparison. Keep Building.rvt with both issues.
+Review the two AutoCAD plots, wall-contact register and unresolved assumptions before reporting status.
+The sheet template, plant and return topology are scoped to the [exercise](../../../benchmarks/residential/README.md).
+
 For the complete Autodesk public sales office, call `bsa_issue_public_vav_floor` with a fresh
 project-relative `out` directory and optionally `models` pointing to the two original local RVTs.
 It recognizes all linked rooms and builds the two branches specified in the verified training

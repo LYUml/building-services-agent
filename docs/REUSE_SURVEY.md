@@ -1,3 +1,24 @@
+## Residential native issue and independent review
+
+The [exercise and entry points](../benchmarks/residential/README.md) reuse Revit 2027.3 through
+the pinned private pyRevitRunner and native AutoCAD Core Console through cad_intake and
+storey_sheet_check. Host content remains local. The BSD-3-Clause NetworkX 3.7 traversal
+in `_bim/port_paths` checks reachability separately at the equipment interfaces. Geometric
+checks distinguish curve taps on the duct skin from ordinary end contacts. Authoring, branch
+revision, local-search moves, intersection volume checks and report generation are BSA source
+under `_air`, `_bim` and `_cad` with the residential prefix. The PDF uses the pinned ReportLab
+dependency. No additional upstream code or manufacturer documents were copied.
+
+The stock and assisted proposals, original default and refined default all passed grade.py
+using the same survey. It rejected a broken physical contact, a wrong distribution preserving
+total flow and a stale label. The refined issue retained 83 identities, 15 terminal paths,
+an editable 2,075 to 2,325 mm dimension, 45 schedule cells and 15 plan notes after AutoCAD
+reopening. Both refined AutoCAD plots were visually inspected. One cupboard returned by
+the Revit intersection filter had zero positive intersecting solid volume. The 15 nonzero
+partition contacts are held for review. The independent native reader matched all 14 supply
+terminals to their expected rooms. The return grille on the boundary stays unassigned in the case
+index. The tested host recipe is scoped to the sample and the specified change.
+
 ## Setup geometry starter set
 
 The HVAC profile now runs `bsa.knowledge.starter` inside the installed interpreter.

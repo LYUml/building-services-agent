@@ -139,6 +139,19 @@ def references(floor, order, loads, library):
     )
 
 
+def rank(trials, fields):
+    metrics = [
+        [max(t[k][f] for k in ("comparison", "revision_comparison")) for f in fields]
+        for t in trials
+    ]
+    ideal = [min(column) for column in zip(*metrics)]
+    scores = [
+        sum(value / best for value, best in zip(row, ideal)) / len(fields)
+        for row in metrics
+    ]
+    return scores.index(min(scores)), scores
+
+
 def design(inventory, brief, out, *, library=None):
     floor, order = read(inventory), read(brief)
     loads, terms, layout = resolve(floor, order)
@@ -150,16 +163,11 @@ def design(inventory, brief, out, *, library=None):
             + str(rejected[:3])
         )
     fields = ("centreline_m", "critical_pa", "worst_mm")
-    metrics = [
-        [max(t[k][f] for k in ("comparison", "revision_comparison")) for f in fields]
-        for t in trials
-    ]
-    ideal = [min(column) for column in zip(*metrics)]
-    scores = [
-        sum(value / best for value, best in zip(row, ideal)) / len(fields)
-        for row in metrics
-    ]
-    chosen = scores.index(min(scores))
+    initial, _ = rank(trials, fields)
+    improved = layout.refine(trials[initial], terms, fields)
+    if improved:
+        trials.append(improved)
+    chosen, scores = rank(trials, fields)
     plan = dict(
         schema="bsa.residential-design/1",
         inputs=dict(floor=file_hash(inventory), order=file_hash(brief)),
@@ -169,6 +177,7 @@ def design(inventory, brief, out, *, library=None):
         loads=loads,
         case_search=evidence,
         ranking=dict(
+            seed=initial,
             policy="Equal mean of worst-issue metrics divided by their column minima",
             fields=fields,
             scores=scores,

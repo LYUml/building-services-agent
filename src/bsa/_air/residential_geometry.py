@@ -154,7 +154,7 @@ class Layout:
         if issues:
             raise ValueError("Route or physical envelope conflict " + str(issues))
 
-    def score(self, opt):
+    def score(self, opt, *, register=True):
         groups = defaultdict(list)
         x0, y0 = opt["unit_xy"]
         lines = [
@@ -189,7 +189,7 @@ class Layout:
         result = duty.estimate(opt, self.unit, self.order)
         penetrations = []
         for tag, line, z, size in lines:
-            for wall, shape in self.partitions:
+            for wall, shape in self.partitions if register else ():
                 if wall["box"][0][2] <= z <= wall["box"][1][2] and shape.intersects(
                     line
                 ):
@@ -212,6 +212,85 @@ class Layout:
         if result["unit_static_margin_pa"] < 0:
             raise ValueError("Pressure exceeds declared static allowance")
         return result
+
+    def refine(self, seed, terms, fields):
+        """Try progressively smaller changes to the preferred seed. Recheck both states."""
+        from copy import deepcopy
+
+        revision = self.order["revision"]
+        edited_terms = duty.change(terms, revision)
+
+        def metrics(a, b):
+            return [max(a[k], b[k]) for k in fields]
+
+        ceiling = metrics(seed["comparison"], seed["revision_comparison"])
+        # Shorter routes must not be bought by degrading the furthest point
+        # in another bedroom, even when the global maximum is unchanged.
+        baseline = (seed["comparison"], seed["revision_comparison"])
+        current = {
+            k: deepcopy(v)
+            for k, v in seed.items()
+            if k not in ("comparison", "revision_comparison")
+        }
+        penalty = len(ceiling)
+        count = 0
+        for step in (300, 150, 75, 25):
+            # Explore the header and its northmost station together. A fixed
+            # header alone would trap a tap at its elbow setback.
+            first = max(range(len(terms)), key=lambda i: current["outlets"][i]["xy"][1])
+            for i in [None, *range(len(terms))]:
+                origin = deepcopy(current)
+                for dx, dy in (
+                    (0, step),
+                    (0, -step),
+                    (step, 0),
+                    (-step, 0),
+                    (step, step),
+                    (-step, step),
+                    (step, -step),
+                    (-step, -step),
+                ):
+                    trial = deepcopy(origin)
+                    if i is None:
+                        trial["unit_xy"][0] += dx
+                        trial["unit_xy"][1] += dy
+                        trial["outlets"][first]["xy"][1] += dy
+                    else:
+                        point = trial["outlets"][i]["xy"]
+                        point[0] += dx
+                        point[1] += dy
+                    changed = dict(
+                        trial, outlets=duty.change(trial["outlets"], revision)
+                    )
+                    try:
+                        self.feasible(trial, terms)
+                        self.feasible(changed, edited_terms)
+                        measured = (
+                            self.score(trial, register=False),
+                            self.score(changed, register=False),
+                        )
+                        if any(
+                            v > old["coverage_mm"][zone] + 1e-5
+                            for old, new in zip(baseline, measured)
+                            for zone, v in new["coverage_mm"].items()
+                        ):
+                            continue
+                        scores = metrics(*measured)
+                    except ValueError:
+                        continue
+                    count += 1
+                    ratio = [a / b for a, b in zip(scores, ceiling)]
+                    if max(ratio) <= 1 + 1e-9 and sum(ratio) < penalty - 1e-8:
+                        current, penalty = trial, sum(ratio)
+        if penalty == len(ceiling):
+            return None
+        changed = dict(current, outlets=duty.change(current["outlets"], revision))
+        return dict(
+            current,
+            comparison=self.score(current),
+            revision_comparison=self.score(changed),
+            feasible_local_moves=count,
+        )
 
     def populate(self, opt, terms, weight):
         occupied = []

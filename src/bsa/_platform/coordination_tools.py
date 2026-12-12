@@ -54,6 +54,8 @@ def catalogue():
                  'standalone RVT, level and equipment family','primary room boundaries, exclusions, obstacles and actual ports'))
     rows.append(('residential design with supply and central return','bsa coordination design-air','bsa_design_residential_air',
                  'survey, residential brief, optional case library','ranked data-only plan, loads, losses and limitations'))
+    rows.append(('issue and revise residential air service','bsa coordination issue-residential','bsa_issue_residential_air',
+                 'survey with Building.rvt, brief and optional plan','two reopened issues, AutoCAD plots and performance evidence'))
     return [dict(task=t,cli=c,mcp=m,inputs=i,outputs=o) for t,c,m,i,o in rows]
 
 
@@ -99,6 +101,10 @@ def configure(sub):
     for key in ('inventory','brief'):design.add_argument(key,type=Path)
     design.add_argument('--out',type=Path,required=True,help='New plan.json file')
     design.add_argument('--library',type=Path)
+    home=commands.add_parser('issue-residential',help='Design, issue and revise a residential cooling tree')
+    for key in ('inventory','brief'):home.add_argument(key,type=Path)
+    home.add_argument('--out',type=Path,required=True)
+    for key in ('proposal','revit','runner','autocad'):home.add_argument('--'+key,type=Path)
     issued=commands.add_parser('issue-air-floor',help='Issue a mechanical floor or apply the work order to the previous saved issue')
     issued.add_argument('order',type=Path)
     for name in ('models','out'):issued.add_argument('--'+name,type=Path,required=True)
@@ -198,13 +204,17 @@ def dispatch(args):
     elif args.operation=='design-air':
         from .residential_design import design
         result=design(args.inventory,args.brief,args.out,library=args.library)
-    elif args.operation=='issue-air-floor':
-        from .air_floor_issue import run
+    elif args.operation in ('issue-air-floor','issue-residential'):
         hosts={'revit':args.revit,'runner':args.runner,'autocad':args.autocad}
         if not all(hosts.values()):
             config=json.loads((workspace.ROOT/'.bsa/setup-result.json').read_text(encoding='utf-8'))
             hosts={k:v or config['floor_hosts'][k] for k,v in hosts.items()}
-        result=run(args.order,args.models,args.out,prior=args.prior,**hosts)
+        if args.operation=='issue-residential':
+            from .residential_issue import run
+            result=run(args.inventory,args.brief,args.out,proposal=args.proposal,**hosts)
+        else:
+            from .air_floor_issue import run
+            result=run(args.order,args.models,args.out,prior=args.prior,**hosts)
     elif args.operation=='review-air-design':
         from .air_design_review import run
         result=run(args.brief,args.cases)

@@ -136,6 +136,14 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
                       revit=revit,runner=pyrevit_runner,autocad=options["autocad"])
 
     @server.tool(annotations=write)
+    def bsa_issue_residential_air(inventory:str,brief:str,out:str,proposal:str|None=None)->dict[str,Any]:
+        """Design or check a supplied plan, author both native residential issues and reopen sheets for review."""
+        if not (revit and pyrevit_runner and options.get("autocad")):
+            raise ValueError("Configure both native hosts and the private runner")
+        return invoke("bsa.residential_issue.run",local(inventory),local(brief),local(out),
+                      proposal=local(proposal) if proposal else None,revit=revit,runner=pyrevit_runner,autocad=options["autocad"])
+
+    @server.tool(annotations=write)
     def bsa_design_residential_air(inventory:str,brief:str,out:str,library:str|None=None)->dict[str,Any]:
         """Size and rank alternative residential supply routes. Output must be a fresh plan.json file."""
         return invoke("bsa.residential_design.design",local(inventory),local(brief),local(out),library=local(library) if library else None)

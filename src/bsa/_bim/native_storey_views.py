@@ -165,10 +165,15 @@ def issue_frame(doc,title_id,path,office):
     try:
         tr.Start()
         words={"Consultant","Address","Phone"}
+        if office=="residential":
+            words.update(("Fax","E-mail","Email","www.autodesk.com","www.autodesk.com/"))
+            for image in list(DB.FilteredElementCollector(family).OfClass(DB.ImageInstance)):
+                family.Delete(image.Id)
         if office:
             for note in list(DB.FilteredElementCollector(family).OfClass(DB.TextNote)):
                 lines={line.strip() for line in note.Text.splitlines() if line.strip()}
-                if lines and lines.issubset(words):family.Delete(note.Id)
+                trial=office=="residential" and ("Consultant" in note.Text or "autodesk.com" in note.Text.lower())
+                if trial or (lines and lines.issubset(words)):family.Delete(note.Id)
         # DWG export renders Revit's automatic print clock at the Unix epoch.
         # Retain the editable issue date and remove the separate print clock.
         for label in list(DB.FilteredElementCollector(family).OfClass(DB.AnnotationLabel)):
