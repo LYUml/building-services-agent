@@ -123,6 +123,15 @@ def pressure(readback, duties, limit):
     return result
 
 
+def check_allocation(members, terms):
+    differences = []
+    for tag, t in sorted(terms.items()):
+        value = members[tag].get("flow_l_s")
+        if value is None or not math.isfinite(value) or abs(value - t["l_s"]) >= 0.01:
+            differences.append(f"{tag} expected {t['l_s']:g}, observed {value} L/s")
+    require(not differences, "Duty mismatch: " + " | ".join(differences))
+
+
 def verify(data, plan, order, unit, edited):
     members = {row["mark"]: row for row in data["elements"]}
     require(
@@ -145,6 +154,7 @@ def verify(data, plan, order, unit, edited):
     terms = {p["tag"]: p for p in expected}
     terms["RA-01"] = dict(l_s=total, xy=[plan["unit_xy"][0], plan["return_y"]])
     require(set(paths) == set(terms), "Unexpected or unconnected outlets")
+    check_allocation(members, terms)
     views = data["view_data"]
     require(
         views["title"] == "M-101"
@@ -165,7 +175,6 @@ def verify(data, plan, order, unit, edited):
     for tag, t in terms.items():
         member = members[tag]
         flow = t["l_s"]
-        readings[tag] = flow
         ret = tag == "RA-01"
         z = unit["ports"]["ReturnAir"]["offset"][2] if ret else targets["terminal_z_mm"]
         require(

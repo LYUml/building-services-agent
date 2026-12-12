@@ -16,6 +16,14 @@ def port(own, peer, sign):
 
 
 class ReopenTests(unittest.TestCase):
+    def test_wrong_allocation_lists_both_terminals_before_note_review(self):
+        terms = {"SA-09-1": {"l_s": 29}, "SA-12-1": {"l_s": 29}}
+        members = {"SA-09-1": {"flow_l_s": 31}, "SA-12-1": {"flow_l_s": 27}}
+        with self.assertRaisesRegex(
+            ValueError, "09-1 expected 29, observed 31.*12-1 expected 29, observed 27"
+        ):
+            checks.check_allocation(members, terms)
+
     def test_physical_connected_then_disconnect(self):
         model = {
             "AH-01": dict(

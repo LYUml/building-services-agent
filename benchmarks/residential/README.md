@@ -62,3 +62,28 @@ a 1,500 s time limit. The BSA arm gets tool-discovery instructions. Copy only th
 plan.json from each output into the project. Use each as `--proposal` and run grade.py as above.
 Planning time excludes survey, common native authoring, plots, and operator grading. Neither an
 independent stock drafting test nor a general performance estimate follows from this comparison.
+
+## Clean MCP replay and failure fixtures
+
+After building a source archive with `scripts/build_candidate.py` and verifying it with
+`benchmarks/whole-floor/clean_release.py`, pass its fresh output folder to the test driver.
+Use the installed Python and the driver from this checkout. This uses the installed runtime,
+host paths and local user profile. The operator invokes the three scoped tools through stdio
+and compares the plan-only response with the automatic issue. No desktop automation is required.
+
+```powershell
+$clean = Join-Path $HOME "bsa-residence-clean"
+& "$clean/BSA/.bsa/venv/Scripts/python.exe" benchmarks/residential/replay.py $clean
+```
+
+For a separate negative test in the source workspace, use the already verified automatic issue
+and the same Revit host and runner from the Setup instructions.
+
+```powershell
+& $python benchmarks/residential/faults.py "$job/issue" "$job/negative" $hosts.revit $hosts.runner
+```
+
+The fixture builder verifies hashes, copies the original design and creates two new files. It
+disconnects one terminal in the first and redistributes 2 L/s between two bedrooms in the second.
+Both files are saved, closed and reopened. The expected failures and observed IDs are in
+`negative.json`. The original files are checked against their initial hashes after the run.
