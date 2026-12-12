@@ -27,13 +27,13 @@ def parameter_text(element, bip):
     return None
 
 
-def spaces_on(document, transform, category, datum):
+def spaces_on(document, transform, category, datum, boundary_options=None):
     rows = []
     for room in DB.FilteredElementCollector(document).OfCategory(category).WhereElementIsNotElementType():
         level = level_for(document, room)
         if not level or level.Name != datum:
             continue
-        segments = room.GetBoundarySegments(DB.SpatialElementBoundaryOptions())
+        segments = room.GetBoundarySegments(boundary_options or DB.SpatialElementBoundaryOptions())
         rings = [[point_mm(transform.OfPoint(point)) for segment in ring
                   for point in list(segment.GetCurve().Tessellate())[:-1]] for ring in segments] if segments else []
         rows.append(dict(id=room.Id.Value, uid=room.UniqueId, number=room.Number,

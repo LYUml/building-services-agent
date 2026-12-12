@@ -10,6 +10,11 @@ from . import workspace
 
 def catalogue():
     rows = [
+        ('index an authorized BIM case','bsa knowledge case-extract','bsa_extract_model_case','RVT and optional linked architecture or IFC, project key and source rights','private room, network and native sheet records'),
+        ('index a community example','bsa knowledge case-sample','bsa_load_public_model_case','pinned public sample key','local case and original model digest'),
+        ('find reference rooms','bsa knowledge case-find','bsa_find_model_cases','case library, target case and room UID or number','cross-project references with differences and exclusions'),
+        ('inspect case evidence','bsa knowledge case-inspect','bsa_inspect_model_case','case and section','room, sheet, terminal or network records'),
+        ('verify source integrity','bsa knowledge case-verify','bsa_verify_model_case','case directory','original and extracted file hashes'),
         ('issue or revise a connected air floor','bsa coordination issue-air-floor','bsa_issue_air_floor','floor order, source RVTs and optional prior issue','saved native correction, refreshed plan and schedules, reopened RVT and DWGs'),
         ('reopened supply-air design review','bsa coordination review-air-design','bsa_review_air_design','project duty and access brief and native case directories','per-terminal duty, physical paths, placement, route and pressure comparison'),
         ('native design review observation','bsa coordination capture-air-design','bsa_capture_air_design','saved mechanical RVT and architectural link','private reopened physical port, room, ceiling-top and native length observations'),

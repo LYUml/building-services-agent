@@ -7,13 +7,17 @@ from Autodesk.Revit import DB
 
 def collect_rooms(architecture, transform):
     rooms = []
+    settings = DB.AreaVolumeSettings.GetAreaVolumeSettings(architecture)
+    options = DB.SpatialElementBoundaryOptions()
+    options.SpatialElementBoundaryLocation = settings.GetSpatialElementBoundaryLocation(DB.SpatialElementType.Room)
     for level in DB.FilteredElementCollector(architecture).OfClass(DB.Level):
-        rows = spaces_on(architecture, transform, DB.BuiltInCategory.OST_Rooms, level.Name)
+        rows = spaces_on(architecture, transform, DB.BuiltInCategory.OST_Rooms, level.Name, options)
         for row in rows:
             room = architecture.GetElement(row["uid"])
             if room.DesignOption and not room.DesignOption.IsPrimary:
                 continue
             row["phase"] = room.CreatedPhaseId.Value
+            row["boundary_basis"] = str(options.SpatialElementBoundaryLocation)
             rooms.append(row)
     return rooms
 

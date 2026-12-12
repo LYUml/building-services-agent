@@ -4,12 +4,12 @@ import math
 from pathlib import Path
 import unittest
 
-from bsa.knowledge import bm25, components
+from bsa.knowledge import bm25, components, ifc2graph
 
 
 class CaseAlgorithms(unittest.TestCase):
     def test_manifest_hashes(self):
-        for module in (bm25, components):
+        for module in (bm25, components, ifc2graph):
             folder = Path(module.__file__).parent
             record = json.loads((folder / "upstream.json").read_text())
             for name, expected in record["files"].items():

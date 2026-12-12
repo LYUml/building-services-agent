@@ -2,6 +2,7 @@
 src/bsa/_bim/port_paths/** -text
 src/bsa/knowledge/bm25/** -text
 src/bsa/knowledge/components/** -text
+src/bsa/knowledge/ifc2graph/** -text
 benchmarks/floor-network/air-review*.json text eol=lf
 benchmarks/floor-network/brief.json text eol=lf
 src/bsa/cfd_node_order.py text eol=lf

@@ -15,6 +15,18 @@ def catalogue():
     early="docs/research/reuse-candidates-2026-11-09.json"
     freecad="docs/cad/OSE_FREECAD_TRIAL.md"
     fittings="docs/air/FITTING_UPSTREAM_SCREEN.md"
+    add("JBjoernskov/Ifc2Graph", "callable", "bsa knowledge case-extract",
+        "World-coordinate IFC space meshes grouped by storey", survey,
+        source_boundary="vendored_source", source_evidence="src/bsa/knowledge/ifc2graph/upstream.json",
+        decision="Keep the IFC space traversal and mesh grouping in source, with GlobalId keys and explicit missing geometry.")
+    add("dorianbrown/rank_bm25", "callable", "bsa knowledge case-find",
+        "BM25Plus scoring for room terms after project exclusion", survey,
+        source_boundary="vendored_source", source_evidence="src/bsa/knowledge/bm25/upstream.json",
+        decision="Maintain the scalar BM25Plus scorer for the local engineering library.")
+    add("networkx/networkx", "callable", "bsa knowledge case-inspect",
+        "Equipment groups from explicit port relationships", survey,
+        source_boundary="source_and_runtime", source_evidence="src/bsa/knowledge/components/upstream.json",
+        decision="Maintain connected component traversal and keep NetworkX as the pinned general graph engine.")
     add("jrathlev/InnoUnpacker-Windows-GUI","dependency","Setup.cmd",
         "Extract and verify the vendor's released Revit bridge inside redirected Windows application-data folders",
         "docs/workflow/INSTALL.md",source_boundary="external_runtime",source_evidence="scripts/setup_redirected_revit.py",

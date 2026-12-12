@@ -2,6 +2,25 @@
 
 ### Engineering case retrieval
 
+The [Ifc2Graph adaptation](../src/bsa/knowledge/ifc2graph/upstream.json) retains
+storey traversal and world-space mesh grouping. BSA uses GlobalIds instead of
+room-name keys and skips the dense voxel grid and pickle cache. IfcOpenShell
+0.8.5 remains the model engine. Projected triangle union and Z extents describe
+geometry. Direct IFC containment and explicit port relations describe associations.
+In the public Medical-Dental Clinic HVAC IFC, 437 of 440 air terminals had direct
+space containment. The file's unqualified IfcReal flow values remain unknown in
+L/s. The Duplex MEP export had 105 flow terminals and zero typed air terminals.
+Their identities and the CC BY 4.0 collection are pinned in
+[case_samples.py](../src/bsa/knowledge/case_samples.py).
+
+The Revit reader uses the project's room area boundary setting. For the Japanese
+sample, applying CoreCenter increased the number matching native areas from 7 to
+113 of 113. It records reciprocal curve taps separately from coincident ends.
+The five case tools ran over local stdio. Snowdon architectural room 302 returned
+four cross-project air references while 301 returned none at the default area
+ratio. The CLI and worker, case controls, knowledge, coordination, native floor,
+startup and installer regressions passed 54 tests.
+
 The existing document knowledge index provides FTS5 text search. The case library
 uses [Dorian Brown's BM25Plus](../src/bsa/knowledge/bm25/upstream.json) on filtered
 room names and [NetworkX connected components](../src/bsa/knowledge/components/upstream.json)

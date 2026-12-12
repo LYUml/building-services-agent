@@ -56,6 +56,9 @@ OPERATIONS=frozenset('bsa.'+module+'.'+name for module,names in {
     'duct_flow_labels':'run',
     'three_phase_drawing':'verify_contacts',
     'changes.access':'checkpoint inspect',
+    'knowledge.cases':'extract inspect verify',
+    'knowledge.case_search':'find',
+    'knowledge.case_samples':'sample',
 }.items() for name in names.split())
 
 

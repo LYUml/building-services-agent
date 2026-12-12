@@ -1,5 +1,13 @@
 # Attribution and upstream integration register
 
+[Ifc2Graph](src/bsa/knowledge/ifc2graph/upstream.json) by Jakob Bjørnskov
+(BSD-2-Clause) supplies the adapted storey and space mesh traversal.
+The opt-in Clinic and Duplex IFC examples come from the
+[buildingSMART community collection](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The original models stay in the local case folders. BSA derives room measurements
+and relationship summaries. This community corpus is test data without a design endorsement.
+
 The local engineering case library uses [BM25Plus](src/bsa/knowledge/bm25/upstream.json)
 from Dorian Brown's rank_bm25 (Apache-2.0) and the [connected component traversal](src/bsa/knowledge/components/upstream.json)
 from NetworkX 3.7 (BSD-3-Clause). Each module ships the original licence and records

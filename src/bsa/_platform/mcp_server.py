@@ -59,6 +59,33 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
     read=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False)
     write=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False)
 
+    @server.tool(annotations=write)
+    def bsa_extract_model_case(model:str,out:str,project:str,rights:str,source:str,architecture:str|None=None)->dict[str,Any]:
+        """Index a project IFC or RVT and optional architectural RVT. Use the same project key for all revisions and disciplines. Rights: local-authorized, host-sample or CC-BY-4.0. Source is attribution."""
+        return invoke("bsa.knowledge.cases.extract",local(model),local(out),project,rights,source,
+                      architecture=local(architecture) if architecture else None,revit=revit,runner=pyrevit_runner)
+
+    @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=True))
+    def bsa_load_public_model_case(key:str,out:str)->dict[str,Any]:
+        """Download and index one SHA-pinned community IFC. Keys: clinic-hvac, clinic-architecture, duplex-architecture, duplex-mep."""
+        return invoke("bsa.knowledge.case_samples.sample",key,local(out))
+
+    @server.tool(annotations=read)
+    def bsa_verify_model_case(case:str)->dict[str,Any]:
+        """Check source and extracted case hashes. Model observations are references only."""
+        return invoke("bsa.knowledge.cases.verify",local(case))
+
+    @server.tool(annotations=read)
+    def bsa_inspect_model_case(case:str,section:str="rooms",uid:str|None=None,offset:int=0,limit:int=20)->dict[str,Any]:
+        """Page through rooms, terminals, sheets, members or edges. Filter terminals by room UID or edges by member UID."""
+        return invoke("bsa.knowledge.cases.inspect",local(case),section=section,uid=uid,offset=offset,limit=limit)
+
+    @server.tool(annotations=read)
+    def bsa_find_model_cases(library:str,target:str,room:str,scope:str="air",limit:int=5,max_area_ratio:float=2.0)->dict[str,Any]:
+        """Rank other projects by room use and geometry. Scopes: rooms, air (associated terminal), supply (positive Revit flow with physical contact). Recalculate target duties independently."""
+        return invoke("bsa.knowledge.case_search.find",local(library),local(target),room,
+                      scope=scope,limit=limit,max_area_ratio=max_area_ratio)
+
     @server.tool(annotations=read)
     def bsa_review_air_design(brief:str,cases:list[str])->dict[str,Any]:
         """Review every named room and terminal, physical supply paths and sourced service space. Compare feasible native cases under common boundaries. Inspect each engineering status."""

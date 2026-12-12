@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/JBjoernskov/Ifc2Graph",
+  "commit": "872622b6b147a86028047991e3e65c803732b3c3",
+  "license": "BSD-2-Clause",
+  "attribution": "Copyright (c) 2022, JBjoernskov. Jakob Bj\u00f8rnskov, Center for Energy Informatics SDU.",
+  "upstream_files": {
+    "ifc2graph/ifcgeometry.py": "723db067c9c1eb0a6ac5295a18268e693c537262f1443e1b3f6cd51ba95797be",
+    "LICENSE": "7c92e6cb8d2a3774aa9460b8474613bb68585515709e7f0e5d03f6d45ad0ae58"
+  },
+  "files": {
+    "__init__.py": "dfbaa8afc3cceac872d4cac4a350143fdc03b1d7a84a1956abd0125fbe5cabc5",
+    "LICENSE": "7c92e6cb8d2a3774aa9460b8474613bb68585515709e7f0e5d03f6d45ad0ae58"
+  },
+  "adaptations": "Adapt IfcGeometry.init_geometry storey traversal, world-coordinate space shape and mesh grouping into a generator. Preserve GlobalIds and missing geometry. Use NumPy reshape. Omit pickle caches, name mutation, voxel grids and plotting."
+}

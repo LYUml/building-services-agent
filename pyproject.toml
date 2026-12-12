@@ -65,6 +65,7 @@ bsa-mcp = "bsa.mcp_server:main"
 "bsa._bim.port_paths" = ["LICENSE", "upstream.json"]
 "bsa.knowledge.bm25" = ["LICENSE", "upstream.json"]
 "bsa.knowledge.components" = ["LICENSE", "upstream.json"]
+"bsa.knowledge.ifc2graph" = ["LICENSE", "upstream.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
