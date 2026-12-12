@@ -1,3 +1,24 @@
+## Residential preliminary air design
+
+The operator and independent planning runs share the [frozen brief](../benchmarks/residential/order.json)
+and the [exchange requirements](../benchmarks/residential/work-order.md). The supply layout, single
+offset search, transfer grouping and equal-weight comparison in `_air/residential_*.py` are BSA code.
+Existing sources reused in place include MOOSAS (room boundaries), the MIT hvac-fitting-loss SI
+section functions (revision 5158848, see `_air/section_duty`), BSA air_load and air_tree_flow, the
+pinned fluids Colebrook solver through network.friction_factor and Shapely polygon predicates.
+Source, attribution, hashes and modifications remain with each prior integration. No new external
+repository or CAD path generator is required. The [GMCAIR 4KTA table](https://www.gmcairgrille.com/files/products/units-of-measurement/en-us-english/performance-data/4-way-aluminum-square-ceiling-diffuser-performance-data.pdf)
+supplies one effective area from page 1 for a velocity screen. No catalogue, product family or
+Autodesk model is redistributed. The trial loads and local coefficients are assumptions.
+
+`bsa coordination design-air` on the fresh L1 survey returned 26 accounted primary spaces,
+8 direct zones, 14 supply outlets and six layouts. Each layout was checked again with the
+specified change. The initial choice was 57.254 m including the return and tail with 435 L/s.
+The shared checker recalculates both stages from the submitted coordinates. The residential,
+whole-storey and coordination tests passed (23 tests), including a concavity with an interior
+void, an equal-total allocation error and a capacity threshold crossed on revision. MCP route
+checks passed. This result alone does not establish a constructible design.
+
 ## Repository-level drawing inventory
 
 ### Residential air survey

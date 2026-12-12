@@ -136,6 +136,11 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
                       revit=revit,runner=pyrevit_runner,autocad=options["autocad"])
 
     @server.tool(annotations=write)
+    def bsa_design_residential_air(inventory:str,brief:str,out:str,library:str|None=None)->dict[str,Any]:
+        """Size and rank alternative residential supply routes. Output must be a fresh plan.json file."""
+        return invoke("bsa.residential_design.design",local(inventory),local(brief),local(out),library=local(library) if library else None)
+
+    @server.tool(annotations=write)
     def bsa_survey_air_floor(model:str,level:str,family:str,out:str)->dict[str,Any]:
         """Read primary room geometry, HVAC obstacles and family ports from a private standalone RVT copy."""
         if not (revit and pyrevit_runner):

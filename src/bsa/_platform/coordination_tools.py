@@ -52,6 +52,8 @@ def catalogue():
     ]
     rows.append(('architectural survey for air design','bsa coordination survey-air','bsa_survey_air_floor',
                  'standalone RVT, level and equipment family','primary room boundaries, exclusions, obstacles and actual ports'))
+    rows.append(('residential design with supply and central return','bsa coordination design-air','bsa_design_residential_air',
+                 'survey, residential brief, optional case library','ranked data-only plan, loads, losses and limitations'))
     return [dict(task=t,cli=c,mcp=m,inputs=i,outputs=o) for t,c,m,i,o in rows]
 
 
@@ -93,6 +95,10 @@ def configure(sub):
     survey.add_argument('model',type=Path)
     for key in ('level','family'):survey.add_argument('--'+key,required=True)
     for key in ('out','revit','runner'):survey.add_argument('--'+key,type=Path,required=True)
+    design=commands.add_parser('design-air',help='Compare residential supply layouts with a central return')
+    for key in ('inventory','brief'):design.add_argument(key,type=Path)
+    design.add_argument('--out',type=Path,required=True,help='New plan.json file')
+    design.add_argument('--library',type=Path)
     issued=commands.add_parser('issue-air-floor',help='Issue a mechanical floor or apply the work order to the previous saved issue')
     issued.add_argument('order',type=Path)
     for name in ('models','out'):issued.add_argument('--'+name,type=Path,required=True)
@@ -189,6 +195,9 @@ def dispatch(args):
     elif args.operation=='survey-air':
         from .air_survey import survey
         result=survey(args.model,args.level,args.family,args.out,revit=args.revit,runner=args.runner)
+    elif args.operation=='design-air':
+        from .residential_design import design
+        result=design(args.inventory,args.brief,args.out,library=args.library)
     elif args.operation=='issue-air-floor':
         from .air_floor_issue import run
         hosts={'revit':args.revit,'runner':args.runner,'autocad':args.autocad}

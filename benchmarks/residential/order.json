@@ -1,0 +1,114 @@
+{
+  "schema": "bsa.residential-brief/1",
+  "project": "pacific-residence",
+  "level": "L1",
+  "source": "Autodesk Revit 2027 Pacific Continental Residence, local primary design. HVAC coordination exercise, assumed design conditions. No statutory or procurement approval.",
+  "building_sha256": "9bc0cfec047441bafb6209bbf4575755480fdc3467702bb760f334bf69fb2b6a",
+  "template_sha256": "f9d4124579327f6705cbbc41500e31b11170ec376687335e5787430bd437f816",
+  "family": "Air Handling Unit - Split System - Vertical",
+  "use_keywords": {
+    "sleeping": [
+      "bedroom"
+    ],
+    "living": [
+      "great room",
+      "dining",
+      "nook"
+    ],
+    "cooking": [
+      "kitchen"
+    ],
+    "circulation": [
+      "entry",
+      "corridor",
+      "hallway"
+    ],
+    "storage": [
+      "closet"
+    ],
+    "wet": [
+      "bathroom",
+      "laundry"
+    ]
+  },
+  "plant": "15A",
+  "return_room": "11",
+  "service": "Convert walk-in closet to a dedicated plant room. Keep existing cabinetry. Use a north-end vertical unit, rising supply, a central low sidewall return in the adjacent hall and an exposed duct system running south. Transfer between dry rooms assumed. Bathroom and laundry exhaust, outdoor air, transfer openings, envelope loads and refrigerant side require separate design.",
+  "transfer_to": {
+    "10": "11",
+    "15": "11",
+    "01": "03",
+    "01A": "03",
+    "01B": "03",
+    "02A": "02",
+    "02B": "02",
+    "04A": "04",
+    "05A": "05",
+    "06": "03",
+    "10A": "11",
+    "11A": "09",
+    "12A": "12"
+  },
+  "excluded_uses": [
+    "wet"
+  ],
+  "basis": {
+    "classification": "assumed",
+    "source": "Residential coordination exercise. Preliminary concurrent cooling allowances by use, no diversity. Balance the central return to total supply. No allowance for extraction or outdoor air in the recirculation circuit.",
+    "cooling_w_m2": {
+      "sleeping": 46,
+      "living": 48,
+      "cooking": 62,
+      "circulation": 35,
+      "storage": 25
+    },
+    "sensible_fraction": 0.75,
+    "density": 1.2,
+    "specific_heat": 1006,
+    "temperature_difference": 11,
+    "viscosity_pa_s": 0.0000181,
+    "roughness_mm": 0.09
+  },
+  "outlet": {
+    "type": "4KTA nominal 150 square, effective-area screen only",
+    "source": "GMCAIR 4KTA Performance Data, page 1, Tables 1 and 2, metric effective area. Generic Revit coordination face is a project envelope. Do not infer throw or acoustic compliance.",
+    "url": "https://www.gmcairgrille.com/files/products/units-of-measurement/en-us-english/performance-data/4-way-aluminum-square-ceiling-diffuser-performance-data.pdf",
+    "effective_area_m2": 0.0109,
+    "neck_mm": 150,
+    "face_mm": 320,
+    "return_face_mm": 540,
+    "return_neck_mm": 430
+  },
+  "targets": {
+    "source": "Exercise limits for the selected system and template, not regulatory or product ratings.",
+    "max_effective_m_s": 4,
+    "min_effective_m_s": 1.5,
+    "trunk_max_m_s": 5,
+    "return_max_m_s": 3,
+    "min_wall_mm": 40,
+    "min_separation_mm": 1120,
+    "min_tap_pitch_mm": 460,
+    "min_branch_mm": 475,
+    "min_elbow_lead_mm": 415,
+    "margin_mm": 10,
+    "unit_rear_mm": 200,
+    "main_z_mm": 2510,
+    "terminal_z_mm": 2240,
+    "cap_tail_mm": 350
+  },
+  "loss": {
+    "source": "Screening assumptions only. K referenced to local section dynamic pressure. Allowances exclude dampers, leakage, insulation and equipment internals.",
+    "elbow_k": 1.1,
+    "through_k": 0.08,
+    "tap_k": 1,
+    "return_transition_k": 0.4,
+    "grille_pa": 10,
+    "diffuser_pa": 14
+  },
+  "revision": {
+    "tag": "SA-09-1",
+    "east_delta_mm": -250,
+    "extra_l_s": 5,
+    "basis": "After the first issue, relocate the bedroom 2 outlet 250 mm west for furniture and add 5 L/s. Leave unrelated terminal stations unchanged. Rebalance the central return."
+  }
+}
