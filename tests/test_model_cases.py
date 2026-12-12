@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from bsa import workspace
-from bsa.knowledge import case_search, cases, case_samples
+from bsa.knowledge import case_quality, case_search, cases, case_samples
 from bsa.knowledge.case_features import revit_features
 from bsa.source_refs import file_hash
 
@@ -80,6 +80,23 @@ class ModelCases(unittest.TestCase):
         self.assertEqual(revit_features(data)["network"]["edges"][0]["contact"], "native_curve_tap")
         peer["peers"] = []
         self.assertEqual(revit_features(data)["counts"]["port_pairs"], 0)
+
+    def test_exceptions_keep_ambiguous_and_submillimetre_misses_unassigned(self):
+        for point, expected in ((None, "no_insertion_point"), ([0, 200, 2200], "on_boundary"),
+                                ([-1, 200, 2200], "outside_footprints"),
+                                ([250, 300, 3000.04], "outside_height"),
+                                ([250, 300, 2500], "overlapping_prisms")):
+            data = inventory("A")
+            data["elements"][0]["point_mm"] = point
+            if expected == "overlapping_prisms":
+                data["rooms"].append(dict(data["rooms"][0], uid="B"))
+            self.assertEqual(revit_features(data)["counts"]["unassigned"], 1)
+            record, = case_quality.native_exceptions(data, {"A-terminal"})
+            self.assertEqual(record["reason"], expected)
+            if expected == "outside_height":
+                self.assertEqual(record["candidates"][0]["vertical_gap_mm"], .04)
+            if expected == "overlapping_prisms":
+                self.assertEqual(len(record["candidates"]), 2)
 
     def test_rejects_unknown_flow_and_out_of_range_even_if_same_name(self):
         target = self.case("target")

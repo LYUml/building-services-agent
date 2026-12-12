@@ -77,8 +77,13 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
 
     @server.tool(annotations=read)
     def bsa_inspect_model_case(case:str,section:str="rooms",uid:str|None=None,offset:int=0,limit:int=20)->dict[str,Any]:
-        """Page through rooms, terminals, sheets, members or edges. Filter terminals by room UID or edges by member UID."""
+        """Page through rooms, terminals, sheets, members, edges or exceptions. Filter terminals by room UID or edges by member UID."""
         return invoke("bsa.knowledge.cases.inspect",local(case),section=section,uid=uid,offset=offset,limit=limit)
+
+    @server.tool(annotations=read)
+    def bsa_audit_model_case(case:str)->dict[str,Any]:
+        """Audit case evidence. Inspect the exceptions section for each unresolved terminal."""
+        return invoke("bsa.knowledge.case_quality.audit",local(case))
 
     @server.tool(annotations=read)
     def bsa_find_model_cases(library:str,target:str,room:str,scope:str="air",limit:int=5,max_area_ratio:float=2.0)->dict[str,Any]:

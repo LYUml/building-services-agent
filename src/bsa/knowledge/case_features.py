@@ -50,8 +50,9 @@ def revit_contacts(elements):
     return edges, dict(rejected)
 
 
-def revit_features(data):
-    from shapely import Point, Polygon, STRtree
+def room_prisms(data):
+    """Use the same validated boundary set for association and exception review."""
+    from shapely import Polygon
 
     rooms, shapes, bounds, usable = [], [], [], []
     for source in data["rooms"]:
@@ -75,6 +76,13 @@ def revit_features(data):
         shapes.append(footprint)
         bounds.append((floor, floor + source["height_mm"]))
         usable.append(row)
+    return rooms, shapes, bounds, usable
+
+
+def revit_features(data):
+    from shapely import Point, STRtree
+
+    rooms, shapes, bounds, usable = room_prisms(data)
     tree = STRtree(shapes)
     elements = data["elements"]
     edges, issues = revit_contacts(elements)

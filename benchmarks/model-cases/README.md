@@ -99,6 +99,12 @@ untrusted producer. Rebuild changed cases in new directories.
 
 ## How to use a result
 
+Use `bsa knowledge case-audit runs/library/clinic-hvac` (MCP
+`bsa_audit_model_case`) and `case-inspect runs/library/clinic-hvac --section exceptions`
+to follow individual unassigned terminals. The audit reports the nearest
+vertical gaps at the actual XY, all competing room UIDs or the original IFC
+containers. Do not infer the served space from distance alone.
+
 * `rooms` requires comparable geometry and use. `air` also requires an
   associated air terminal. `supply` requires at least one supply terminal
   with positive observed flow and reciprocal native contact. No scope

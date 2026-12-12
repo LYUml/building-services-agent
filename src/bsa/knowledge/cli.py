@@ -21,9 +21,11 @@ def configure(subparsers):
     command.add_argument("--out", type=Path, required=True)
     command = commands.add_parser("case-verify", help="Recheck the source and index hashes")
     command.add_argument("case", type=Path)
+    command = commands.add_parser("case-audit", help="Review terminal attribution and case evidence")
+    command.add_argument("case", type=Path)
     command = commands.add_parser("case-inspect", help="Inspect rooms, terminals, native sheets or graph evidence")
     command.add_argument("case", type=Path)
-    command.add_argument("--section", choices=("rooms","terminals","sheets","members","edges"), default="rooms")
+    command.add_argument("--section", choices=("rooms","terminals","sheets","members","edges","exceptions"), default="rooms")
     command.add_argument("--uid")
     command.add_argument("--offset", type=int, default=0)
     command.add_argument("--limit", type=int, default=20)
@@ -61,6 +63,9 @@ def dispatch(args):
     if args.knowledge_command == "case-verify":
         from .cases import verify
         return verify(args.case)
+    if args.knowledge_command == "case-audit":
+        from .case_quality import audit
+        return audit(args.case)
     if args.knowledge_command == "case-inspect":
         from .cases import inspect
         return inspect(args.case, section=args.section, uid=args.uid, offset=args.offset, limit=args.limit)

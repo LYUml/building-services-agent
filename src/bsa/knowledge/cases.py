@@ -129,13 +129,16 @@ def inspect(folder, *, section="rooms", uid=None, offset=0, limit=20):
     """Read a bounded page. A UID selects a room's terminals or a member's direct edges."""
     if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("Use a nonnegative offset and a page of 1–50 records")
-    if section not in ("rooms", "terminals", "sheets", "members", "edges"):
+    if section not in ("rooms", "terminals", "sheets", "members", "edges", "exceptions"):
         raise ValueError("Unknown inspection section")
     if uid and section not in ("terminals", "edges"):
         raise ValueError("Use a room UID for terminals or a member UID for edges")
     folder = Path(folder).resolve()
     record = load(folder)
-    if section == "rooms":
+    if section == "exceptions":
+        from .case_quality import exceptions
+        rows = exceptions(folder, record)
+    elif section == "rooms":
         rows = [dict({k: v for k, v in r.items() if k != "terminals"}, terminal_count=len(r["terminals"]))
                 for r in record["rooms"]]
     elif section == "sheets":

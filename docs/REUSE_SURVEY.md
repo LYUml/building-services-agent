@@ -2,6 +2,18 @@
 
 ### Engineering case retrieval
 
+For attribution review, the installed Shapely STRtree and the existing native
+room validator share the same polygons and strict interior test. The installed
+IfcOpenShell 0.8.5 containment helper returns the first direct container. The
+exception inspector enumerates every original relation to expose storey-only
+assignments. Both remain pinned geometry engines. BSA owns the audit in
+`src/bsa/knowledge/case_quality.py`. Ten CLI audits and paged inspections
+accounted for 189 distinct exceptions within their models. There were 85
+height misses, 68 outside the XY footprints, 33 inside overlapping prisms and
+three IFC sidewall terminals on a storey only. Five height differences were
+0.0438 mm. No tolerance was inferred to promote them. Tests cover holes,
+boundaries, missing insertion points, overlapping spaces and small height gaps.
+
 The [two-building replay](../benchmarks/model-cases/README.md) needs only
 the default HVAC installation and two opt-in community IFC files. BSA reads
 the IFC spatial hierarchy, uses the adapted algorithms below and stores
