@@ -6,6 +6,52 @@ English metric mechanical template is required. The building and template are id
 SHA-256 in [order.json](order.json). They stay on the operator's machine. Use the same folder for
 the two mechanical issues and Building.rvt to keep the link intact.
 
+## Measured run on 12 December 2026
+
+The [acceptance record](../../docs/evidence/residential-air.json) contains the hashes of both
+saved states and AutoCAD prints, planning runs, host exits, false-positive checks and open items.
+The values below are for the changed issue. Straight length sums the lengths of actual duct
+curves. Revit computes supply and return pressures separately. The coverage proxy samples
+room boundaries with a maximum spacing of 250 mm.
+
+| Planning method | Timed planning (s) | Straight ducts (m) | Supply (Pa) | Return (Pa) | Largest gap (m) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock Codex | 395.61 | 49.137 | 41.09 | 14.42 | 3.338 |
+| Codex with BSA | 281.16 | 51.502 | 42.19 | 14.42 | 3.327 |
+| Original automatic selection | — | 47.947 | 40.44 | 14.39 | 3.554 |
+| Refined automatic selection, fresh install | — | 46.997 | 40.31 | 14.39 | 3.322 |
+
+Only the first two rows are timed agent runs. The assisted session modified the suggested
+plan, selecting a longer route. Its planning time was 29% lower in this single pair. Both
+sessions used the same operating model and common drawing operator. A claim of general
+superiority would require further tasks and repeats. The last row follows an improvement
+made after examining the comparison. It is an in-sample retest. A second execution from the
+clean package reproduced the refined layout. No previous project supplied the room duties.
+
+The clean package at `18b57d0` ran Setup.cmd once in a new Windows profile for application
+data, package caches and tools on PATH. It used the existing operating system and licensed
+hosts. The standard installer demo on Golden Nugget produced two sheets for eight rooms.
+The subsequent residential MCP survey took 27.81 s, the plan-only check 1.52 s and the full
+automatic issue including planning and case re-extraction 117.91 s. The independent check
+found the same 26 primary spaces, 14 supply assignments and one wall-mounted return.
+No geometry example qualified for any of the eight zones. None of the derived cases has
+been automatically promoted to reviewed status.
+
+The frozen exercise estimates 7.65 kW thermal from area allowances. The moved terminal
+increased from 29 to 34 L/s. Its native centre dimension grew from 2,075 to 2,325 mm,
+and straight branch length from 1,695.6 to 1,945.6 mm. Each system changed from 435 to
+440 L/s. Fifteen contacts with partitions require design review. Four architectural records
+had no usable solid in the survey. Each M-101 print was checked visually for cropping,
+legibility, title, schedule, section, schematic and the changed labels. AutoCAD PDF files
+produced a duplicate PageMode warning in the parser. Their content and scale were readable.
+
+After the packaged run, `839a5df` changed diagnostic order to identify both incorrect duties
+before a schedule mismatch. The updated verifier passed all five stored observation pairs
+and rejected both newly saved fault models. The negative cases retained a total of 435 L/s.
+Their source issues were unchanged. An early probe required dismissal of a duplicate-material
+dialog and a failed host script required closing an empty job window. The clean replay used
+the API throughout, and every private Revit process exited.
+
 ## Repeat with Setup
 
 Run Setup.cmd in a fresh source package on a Windows machine with the two hosts installed.

@@ -1,5 +1,8 @@
 ## Residential native issue and independent review
 
+See the [source and host acceptance record](evidence/residential-air.json) for both timed
+planning runs, clean installation, reopened fault fixtures and subsequent diagnostic checks.
+
 The [exercise and entry points](../benchmarks/residential/README.md) reuse Revit 2027.3 through
 the pinned private pyRevitRunner and native AutoCAD Core Console through cad_intake and
 storey_sheet_check. Host content remains local. The BSD-3-Clause NetworkX 3.7 traversal
