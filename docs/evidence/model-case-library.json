@@ -1,0 +1,387 @@
+{
+  "schema": "bsa.model-case-evaluation/1",
+  "projects": 7,
+  "cases": {
+    "blind": {
+      "project": "snowdon",
+      "rights": "host-sample",
+      "counts": {
+        "rooms": 57,
+        "usable_rooms": 57,
+        "members": 0,
+        "terminals": 0,
+        "associated": 0,
+        "unassigned": 0,
+        "port_pairs": 0,
+        "groups": 0,
+        "sheets": 67
+      },
+      "source_sha256": [
+        "d95b1c49e99f5c4970f5eb40dccaf8aff1d31936e13a48649bbb95fd47e06e5d"
+      ],
+      "reader": "27.3.0.28",
+      "revit_exit_code": 0,
+      "observation_sha256": "f4061062eb84e0109f0e79b4da4b432a99b2da665597137a5e185ab5e9daf626"
+    },
+    "clinic-architecture": {
+      "project": "clinic",
+      "rights": "CC-BY-4.0",
+      "counts": {
+        "rooms": 269,
+        "usable_rooms": 269,
+        "members": 102,
+        "terminals": 0,
+        "associated": 0,
+        "unassigned": 0,
+        "port_pairs": 0,
+        "groups": 102,
+        "sheets": 0
+      },
+      "source_sha256": [
+        "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880"
+      ],
+      "reader": "IfcOpenShell 0.8.5",
+      "attribution": "BSI (2020) \"Medical-Dental Test Files,\" buildingSMART International. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships."
+    },
+    "clinic-hvac": {
+      "project": "clinic",
+      "rights": "CC-BY-4.0",
+      "counts": {
+        "rooms": 263,
+        "usable_rooms": 263,
+        "members": 3704,
+        "terminals": 440,
+        "associated": 437,
+        "unassigned": 3,
+        "port_pairs": 3695,
+        "groups": 13,
+        "sheets": 0
+      },
+      "source_sha256": [
+        "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b"
+      ],
+      "reader": "IfcOpenShell 0.8.5",
+      "attribution": "BSI (2020) \"Medical-Dental Test Files,\" buildingSMART International. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships."
+    },
+    "duplex-architecture": {
+      "project": "duplex",
+      "rights": "CC-BY-4.0",
+      "counts": {
+        "rooms": 21,
+        "usable_rooms": 21,
+        "members": 0,
+        "terminals": 0,
+        "associated": 0,
+        "unassigned": 0,
+        "port_pairs": 0,
+        "groups": 0,
+        "sheets": 0
+      },
+      "source_sha256": [
+        "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed"
+      ],
+      "reader": "IfcOpenShell 0.8.5",
+      "attribution": "BSI (2020) \"Duplex Apartment Test Files,\" buildingSMART International. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Duplex%20Apartment · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships."
+    },
+    "duplex-mep": {
+      "project": "duplex",
+      "rights": "CC-BY-4.0",
+      "counts": {
+        "rooms": 42,
+        "usable_rooms": 42,
+        "members": 926,
+        "terminals": 0,
+        "associated": 0,
+        "unassigned": 0,
+        "port_pairs": 0,
+        "groups": 926,
+        "sheets": 0
+      },
+      "source_sha256": [
+        "13976a8e223f177a6d7123679e4b02e750cd90c13f7bb20c593be125d9407119"
+      ],
+      "reader": "IfcOpenShell 0.8.5",
+      "attribution": "BSI (2020) \"Duplex Apartment Test Files,\" buildingSMART International. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Duplex%20Apartment · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships."
+    },
+    "esplan": {
+      "project": "esplan",
+      "rights": "CC-BY-4.0",
+      "counts": {
+        "rooms": 285,
+        "usable_rooms": 285,
+        "members": 0,
+        "terminals": 0,
+        "associated": 0,
+        "unassigned": 0,
+        "port_pairs": 0,
+        "groups": 0,
+        "sheets": 0
+      },
+      "source_sha256": [
+        "b97db10a2cb679a6543ccf4e34cfa8e77753f14e67f51b403e6cd9a819e3748f"
+      ],
+      "reader": "IfcOpenShell 0.8.5",
+      "attribution": "© Esplan, http://www.esplan.ee/en. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Esplanades · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships."
+    },
+    "gold": {
+      "project": "golden-nugget",
+      "rights": "host-sample",
+      "counts": {
+        "rooms": 86,
+        "usable_rooms": 86,
+        "members": 487,
+        "terminals": 31,
+        "associated": 22,
+        "unassigned": 9,
+        "port_pairs": 359,
+        "groups": 129,
+        "sheets": 19
+      },
+      "source_sha256": [
+        "9ea803946f30332174bef69fb833a566bce13c5fb61b229df98af1e340fbba18",
+        "fcb84423f8310d1c31ed68df441e9e48c42d6b9778cba6c5da8d4f66d5a0b8fe"
+      ],
+      "reader": "27.3.0.28",
+      "revit_exit_code": 0,
+      "observation_sha256": "c50230aa11a22ac7f19e36adacb17fbe22c287f692fea07cee0f4faa06bf1060"
+    },
+    "jp": {
+      "project": "jp-office",
+      "rights": "host-sample",
+      "counts": {
+        "rooms": 113,
+        "usable_rooms": 113,
+        "members": 2133,
+        "terminals": 153,
+        "associated": 119,
+        "unassigned": 34,
+        "port_pairs": 1592,
+        "groups": 550,
+        "sheets": 31
+      },
+      "source_sha256": [
+        "20fbeeeed4317cf87aa9c96eb7f1d15b9bd3ba7fe0ab064705bd23c2e1c73669",
+        "fe988d0493a450656bb31c2a85cdb725b0ded1770bf4945648cecbd516d9026b"
+      ],
+      "reader": "27.3.0.28",
+      "revit_exit_code": 0,
+      "observation_sha256": "c75de731c7504486787f896138d7cad5febc4b2aa008c09e2b1685d32c6b8c51"
+    },
+    "sales": {
+      "project": "sales-office",
+      "rights": "local-authorized",
+      "counts": {
+        "rooms": 16,
+        "usable_rooms": 16,
+        "members": 66,
+        "terminals": 12,
+        "associated": 12,
+        "unassigned": 0,
+        "port_pairs": 57,
+        "groups": 9,
+        "sheets": 0
+      },
+      "source_sha256": [
+        "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e",
+        "6dbb5b1d51516d6d6f8f5db79f21e070510cc9e2c19f0f4778fc6596fc68ae95"
+      ],
+      "reader": "27.3.0.28",
+      "revit_exit_code": 0,
+      "observation_sha256": "7919cfa3f406c837ec98591c62efee8acd7ebf8c9bcd0a43aedd76d2b2b97528"
+    },
+    "snow": {
+      "project": "snowdon",
+      "rights": "host-sample",
+      "counts": {
+        "rooms": 57,
+        "usable_rooms": 57,
+        "members": 2627,
+        "terminals": 509,
+        "associated": 366,
+        "unassigned": 143,
+        "port_pairs": 2590,
+        "groups": 37,
+        "sheets": 17
+      },
+      "source_sha256": [
+        "3368fdbbe667c7a69255ccd7e5b638a98111857fc2ae600ff14649036d34e304",
+        "d95b1c49e99f5c4970f5eb40dccaf8aff1d31936e13a48649bbb95fd47e06e5d"
+      ],
+      "reader": "27.3.0.28",
+      "revit_exit_code": 0,
+      "observation_sha256": "43cfe56541316a18754541178dac4d62135a9a42561b54bd2e1664ee86fa7501"
+    }
+  },
+  "observation_totals": {
+    "rooms": 1209,
+    "usable_rooms": 1209,
+    "members": 10045,
+    "terminals": 1145,
+    "associated": 956,
+    "unassigned": 189,
+    "port_pairs": 8293,
+    "groups": 1766,
+    "sheets": 134
+  },
+  "trials": [
+    {
+      "case": "esplan",
+      "room": "119",
+      "scope": "air",
+      "expected_count": 4,
+      "actual_count": 4,
+      "expected_top": [
+        "clinic-hvac",
+        "1EC1"
+      ],
+      "actual_top": [
+        "clinic-hvac",
+        "1EC1"
+      ],
+      "excluded": [
+        "esplan"
+      ],
+      "mcp_equal": true
+    },
+    {
+      "case": "esplan",
+      "room": "119",
+      "scope": "supply",
+      "expected_count": 0,
+      "actual_count": 0,
+      "expected_top": null,
+      "actual_top": null,
+      "excluded": [
+        "esplan"
+      ],
+      "mcp_equal": true
+    },
+    {
+      "case": "blind",
+      "room": "302",
+      "scope": "air",
+      "expected_count": 4,
+      "actual_count": 4,
+      "expected_top": [
+        "clinic-hvac",
+        "1EC1"
+      ],
+      "actual_top": [
+        "clinic-hvac",
+        "1EC1"
+      ],
+      "excluded": [
+        "blind",
+        "snow"
+      ],
+      "mcp_equal": true
+    },
+    {
+      "case": "blind",
+      "room": "301",
+      "scope": "air",
+      "expected_count": 0,
+      "actual_count": 0,
+      "expected_top": null,
+      "actual_top": null,
+      "excluded": [
+        "blind",
+        "snow"
+      ],
+      "mcp_equal": true
+    },
+    {
+      "case": "clinic-architecture",
+      "room": "2D11",
+      "scope": "supply",
+      "expected_count": 1,
+      "actual_count": 1,
+      "expected_top": [
+        "gold",
+        "0-8"
+      ],
+      "actual_top": [
+        "gold",
+        "0-8"
+      ],
+      "excluded": [
+        "clinic-architecture",
+        "clinic-hvac"
+      ],
+      "mcp_equal": true
+    },
+    {
+      "case": "duplex-architecture",
+      "room": "A103",
+      "scope": "supply",
+      "expected_count": 0,
+      "actual_count": 0,
+      "expected_top": null,
+      "actual_top": null,
+      "excluded": [
+        "duplex-architecture",
+        "duplex-mep"
+      ],
+      "mcp_equal": true
+    },
+    {
+      "case": "sales",
+      "room": "001",
+      "scope": "supply",
+      "expected_count": 2,
+      "actual_count": 2,
+      "expected_top": [
+        "gold",
+        "0-8"
+      ],
+      "actual_top": [
+        "gold",
+        "0-8"
+      ],
+      "excluded": [
+        "sales"
+      ],
+      "mcp_equal": true
+    }
+  ],
+  "independent_ifc": [
+    {
+      "case": "esplan",
+      "number": "119",
+      "volume_over_height_m2": 63.840885,
+      "z_span_m": 3.0,
+      "contained_flow_terminal_ids": []
+    },
+    {
+      "case": "clinic-hvac",
+      "number": "1EC1",
+      "volume_over_height_m2": 50.950835,
+      "z_span_m": 4.42,
+      "contained_flow_terminal_ids": [
+        4444,
+        4540,
+        4642
+      ]
+    }
+  ],
+  "design_accepted": false,
+  "scope": "Retrieval checks only. Counts include paired discipline views. IFC distribution relations and reciprocal native contacts are different evidence.",
+  "independent_native": {
+    "control": "docs/evidence/windows-beta6-acceptance.json#normal_issue",
+    "terminal_id": 3100475,
+    "mark": "70",
+    "location_tolerance_mm": 0.001,
+    "diameter_mm": 125.0,
+    "previous_initial_l_s": 41.6667,
+    "retrieved_l_s": 41.666667,
+    "adjacent_ids": [
+      3100475,
+      3100553
+    ],
+    "port_ids": [
+      1,
+      0
+    ],
+    "origin_gap_mm": 0.0
+  }
+}

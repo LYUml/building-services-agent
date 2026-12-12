@@ -7,6 +7,13 @@ are relative to the current directory. Use fresh output folders.
 
 ## Two public buildings
 
+From the extracted Windows package, expose its private commands for this
+PowerShell session. This example uses the package's default project.
+
+```powershell
+$env:Path = "$PWD\.bsa\venv\Scripts;$env:Path"
+```
+
 ```powershell
 bsa knowledge case-sample esplan-architecture --out runs/library/esplan
 bsa knowledge case-sample clinic-hvac --out runs/library/clinic-hvac
@@ -30,6 +37,37 @@ the flow units or reciprocal native contact needed for that scope. Searches work
 offline after indexing. The public downloads are opt-in and checked against the
 [registered SHA-256s and credits](../../src/bsa/knowledge/case_samples.py).
 Other keys are `clinic-architecture`, `duplex-architecture` and `duplex-mep`.
+
+### Check the results
+
+```powershell
+python benchmarks/model-cases/check.py --library runs/library --stdio --out runs/case-review.json
+```
+
+The [public run](../../docs/evidence/model-case-install.json) checks both
+scopes, the two room identities, prism volumes divided by height, direct IFC
+containment, the three terminal IDs and agreement between CLI and MCP.
+Both geometry paths read the same IFC with IfcOpenShell. Only the area
+calculation is independent. The numbers are specific to the pinned models.
+
+The [local ten-case run](../../docs/evidence/model-case-library.json) uses
+the same command with a separate library. It adds the other three public
+keys as folder names and these five licensed RVT observations. Only the
+architectural target and its own HVAC file share the Snowdon project key.
+
+| Folder | Input | Project key |
+|---|---|---|
+| blind | Snowdon Towers Sample Architectural | snowdon |
+| snow | Snowdon Towers Sample HVAC with architectural link | snowdon |
+| gold | [Golden Nugget MEP and link](../issued-revision/golden-nugget.json) | golden-nugget |
+| jp | Autodesk サンプル設備 with サンプル意匠 | jp-office |
+| sales | BSA-issued Sales Office HVAC and Link Model 2024 | sales-office |
+
+Each RVT case requires local authorisation and the appropriate linked models.
+Use the recorded input hashes to confirm identical copies. The sales-office
+issue is local. Only the two-building test requires no host files. These
+checks cover expected hits and exclusions in fixed examples. They do not
+measure the percentage of better designs on unseen projects.
 
 ## Local models
 

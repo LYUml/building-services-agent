@@ -1,0 +1,147 @@
+{
+  "schema": "bsa.model-case-install/1",
+  "setup": {
+    "commit": "dc1bc48030b1125e7dd24a26aea5e363fec2e8f2",
+    "archive_sha256": "dc088d37212aa81d105ed96f4a77f25dae2bf97e01ffea61d43ff48e8a5f00d8",
+    "tools_before": {
+      "python": null,
+      "py": null,
+      "git": null,
+      "pip": null,
+      "node": null,
+      "bsa": null
+    },
+    "command": "Setup.cmd --skip-floor",
+    "exit_code": 0,
+    "transport_verified": true
+  },
+  "environment": "Fresh extracted Windows package, private Python, app data, temp, pip and user caches, system-only PATH. Existing licensed desktop hosts on this machine. Floor issuance skipped.",
+  "installed": {
+    "installed_mcp_calls": [
+      "bsa_extract_model_case",
+      "bsa_load_public_model_case",
+      "bsa_verify_model_case",
+      "bsa_inspect_model_case",
+      "bsa_find_model_cases"
+    ],
+    "cli_equal": [
+      "air",
+      "supply"
+    ],
+    "pair_verified": true
+  },
+  "public_pair": {
+    "schema": "bsa.model-case-evaluation/1",
+    "projects": 2,
+    "cases": {
+      "clinic-hvac": {
+        "project": "clinic",
+        "rights": "CC-BY-4.0",
+        "counts": {
+          "rooms": 263,
+          "usable_rooms": 263,
+          "members": 3704,
+          "terminals": 440,
+          "associated": 437,
+          "unassigned": 3,
+          "port_pairs": 3695,
+          "groups": 13,
+          "sheets": 0
+        },
+        "source_sha256": [
+          "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b"
+        ],
+        "reader": "IfcOpenShell 0.8.5",
+        "attribution": "BSI (2020) \"Medical-Dental Test Files,\" buildingSMART International. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships."
+      },
+      "esplan": {
+        "project": "esplan",
+        "rights": "CC-BY-4.0",
+        "counts": {
+          "rooms": 285,
+          "usable_rooms": 285,
+          "members": 0,
+          "terminals": 0,
+          "associated": 0,
+          "unassigned": 0,
+          "port_pairs": 0,
+          "groups": 0,
+          "sheets": 0
+        },
+        "source_sha256": [
+          "b97db10a2cb679a6543ccf4e34cfa8e77753f14e67f51b403e6cd9a819e3748f"
+        ],
+        "reader": "IfcOpenShell 0.8.5",
+        "attribution": "© Esplan, http://www.esplan.ee/en. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Esplanades · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships."
+      }
+    },
+    "observation_totals": {
+      "rooms": 548,
+      "usable_rooms": 548,
+      "members": 3704,
+      "terminals": 440,
+      "associated": 437,
+      "unassigned": 3,
+      "port_pairs": 3695,
+      "groups": 13,
+      "sheets": 0
+    },
+    "trials": [
+      {
+        "case": "esplan",
+        "room": "119",
+        "scope": "air",
+        "expected_count": 3,
+        "actual_count": 3,
+        "expected_top": [
+          "clinic-hvac",
+          "1EC1"
+        ],
+        "actual_top": [
+          "clinic-hvac",
+          "1EC1"
+        ],
+        "excluded": [
+          "esplan"
+        ],
+        "mcp_equal": true
+      },
+      {
+        "case": "esplan",
+        "room": "119",
+        "scope": "supply",
+        "expected_count": 0,
+        "actual_count": 0,
+        "expected_top": null,
+        "actual_top": null,
+        "excluded": [
+          "esplan"
+        ],
+        "mcp_equal": true
+      }
+    ],
+    "independent_ifc": [
+      {
+        "case": "esplan",
+        "number": "119",
+        "volume_over_height_m2": 63.840885,
+        "z_span_m": 3.0,
+        "contained_flow_terminal_ids": []
+      },
+      {
+        "case": "clinic-hvac",
+        "number": "1EC1",
+        "volume_over_height_m2": 50.950835,
+        "z_span_m": 4.42,
+        "contained_flow_terminal_ids": [
+          4444,
+          4540,
+          4642
+        ]
+      }
+    ],
+    "design_accepted": false,
+    "scope": "Retrieval checks only. Counts include paired discipline views. IFC distribution relations and reciprocal native contacts are different evidence."
+  },
+  "scope": "Downloaded and indexed with the installed MCP server. Reimported the saved Esplan IFC. The installed CLI and a fresh stdio server returned identical results. The independent benchmark harness was run from the development tree with the package interpreter. No DWG or RVT design issue was exercised by this install check."
+}

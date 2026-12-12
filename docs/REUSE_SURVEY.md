@@ -2,6 +2,31 @@
 
 ### Engineering case retrieval
 
+The [two-building replay](../benchmarks/model-cases/README.md) needs only
+the default HVAC installation and two opt-in community IFC files. BSA reads
+the IFC spatial hierarchy, uses the adapted algorithms below and stores
+source-linked room and network records. No graph server, model API or extra
+checkout is required. Community case data carry their own credits, licence
+and original file digests. The source-code licences cover the respective
+algorithms only. The library does not import standards or certify examples.
+
+An [isolated Windows installation](evidence/model-case-install.json) of
+`dc1bc48` ran `Setup.cmd --skip-floor` and all five installed MCP tools.
+Esplan 119 returned three Clinic air references and no qualified native
+supply reference. The two prism volume checks gave 63.840885 and
+50.950835 m². An IfcMonetaryUnit present in Esplan is skipped when selecting
+the declared length unit. Failed public imports can be retried at the same
+output name. The updated targeted suite passed 55 tests.
+
+The [extended trial](evidence/model-case-library.json) verified ten entries
+from seven projects. Seven out of seven queries matched the specified count
+and first result with identical CLI and MCP responses. The Golden Nugget
+diffuser matched the separately recorded initial position within 0.001 mm,
+125 mm connector and 41.6667 L/s within 0.0001 L/s. The raw reciprocal
+neighbour was 3100553. Across all observations, 189 of 1,145 terminals
+remained unassigned. The 1,209 room records include different disciplines
+of the same building. No retrieval score establishes engineering acceptance.
+
 The [Ifc2Graph adaptation](../src/bsa/knowledge/ifc2graph/upstream.json) retains
 storey traversal and world-space mesh grouping. BSA uses GlobalIds instead of
 room-name keys and skips the dense voxel grid and pickle cache. IfcOpenShell
