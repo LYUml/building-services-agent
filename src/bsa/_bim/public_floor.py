@@ -84,7 +84,8 @@ def issue(target, *, revit, autocad, archive=None, runner=None, models=None, lib
     if library is not None and without_cases:
         raise ValueError("Choose either a reference library or the comparison without cases")
     if library is None and not without_cases:
-        default = (workspace.project_root() or workspace.ROOT / "runs") / "library"
+        from .knowledge import starter
+        default = starter.library()
         if default.is_dir():
             library = default
     if library is not None and (not workspace.allowed(library) or not Path(library).is_dir()):

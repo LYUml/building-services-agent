@@ -1,3 +1,16 @@
+## Setup geometry starter set
+
+The HVAC profile now runs `bsa.knowledge.starter` inside the installed interpreter.
+It uses the already registered [buildingSMART community sources](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08)
+and their fixed LFS hashes in `knowledge/case_samples.py`. BSI (2020), Medical-Dental Test Files
+and Duplex Apartment Test Files, CC BY 4.0. Original files are downloaded locally. Derived room
+and supply-pair checks use the existing IfcOpenShell and BSA geometry readers. Reopening the two
+indices yielded 263 and 42 rooms respectively, with 13 and 0 admissible pairs at geometry grade.
+No reviewed flow, product approval or engineering acceptance is implied. The eight direct zones
+on the residential floor had no eligible layout match. The design recalculated from the brief.
+An explicit project library remains authoritative. The starter and setup tests include selection,
+hash rejection and preservation of existing data.
+
 ## Residential preliminary air design
 
 The operator and independent planning runs share the [frozen brief](../benchmarks/residential/order.json)

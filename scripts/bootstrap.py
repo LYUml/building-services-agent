@@ -182,6 +182,10 @@ def main(argv=None):
     receipt['revit_batch_runner'] = str(runner) if runner else None
     receipt['revit_path_present'] = bool(revit)
     receipt['floor_hosts'] = {key:str(path) for key,path in (('revit',revit),('autocad',autocad),('runner',runner)) if path}
+    if args.profile == 'hvac':
+        print('Preparing checked IFC geometry references for air layouts', flush=True)
+        starter = run([python, '-m', 'bsa.knowledge.starter'], stdout=subprocess.PIPE)
+        receipt['reference_library'] = json.loads(starter.stdout.splitlines()[-1])
     receipt_path = owned / 'setup-result.json'
     receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')
     draw_floor = args.profile == 'hvac' and not args.skip_floor and revit and autocad

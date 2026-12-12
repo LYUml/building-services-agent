@@ -100,11 +100,10 @@ def validate(floor, order, raw):
 
 
 def references(floor, order, loads, library):
-    from .knowledge import case_search
+    from .knowledge import case_search, starter
 
     if library is None:
-        local = (workspace.project_root() or workspace.ROOT / "runs") / "library"
-        library = local if local.is_dir() else workspace.ROOT / ".bsa" / "library"
+        library = starter.library()
         if not library.is_dir():
             return {"status": "no_library"}
     current = dict(
