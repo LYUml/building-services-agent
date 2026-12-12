@@ -105,6 +105,30 @@ to follow individual unassigned terminals. The audit reports the nearest
 vertical gaps at the actual XY, all competing room UIDs or the original IFC
 containers. Do not infer the served space from distance alone.
 
+### Reviewed native references
+
+Use a saved [air design capture and reviewed brief](../../.agents/skills/mep-delivery-check/references/air-design.md).
+The following command replays the engineering checks before publishing a
+private case. Keep both source RVTs, the reopened observation and the JSON
+files referenced by the brief under the selected workspace.
+
+```powershell
+bsa knowledge case-admit runs/capture --brief benchmarks/floor-network/air-review.json --out runs/library/sales --project sales-office --source "Local issue of the Autodesk training model"
+bsa knowledge case-audit runs/library/sales
+```
+
+`bsa_admit_air_case` exposes the same operation through MCP. Use
+`case-find --scope reviewed` for the admitted rooms only. The review requires
+complete downstream coverage, positive duties, reciprocal connections,
+source-bound equipment access and native critical sections. It uses the
+full work order as a single decision. A failed or pending check returns
+CLI exit 2, with findings and no case. A pass applies to the rooms and
+scope in the reviewed brief. All other rooms remain ordinary observations.
+Copies of the brief, referenced JSON, RVTs and observation are retained
+locally. Verification replays the review on each use. Keep each approved
+revision in its own folder. Hashes detect drift within a trusted workspace.
+The pressure and length figures refer to the reviewed network as a whole.
+
 * `rooms` requires comparable geometry and use. `air` also requires an
   associated air terminal. `supply` requires at least one supply terminal
   with positive observed flow and reciprocal native contact. No scope

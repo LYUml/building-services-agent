@@ -59,6 +59,7 @@ OPERATIONS=frozenset('bsa.'+module+'.'+name for module,names in {
     'knowledge.cases':'extract inspect verify',
     'knowledge.case_search':'find',
     'knowledge.case_quality':'audit',
+    'knowledge.case_admission':'admit',
     'knowledge.case_samples':'sample',
 }.items() for name in names.split())
 

@@ -23,6 +23,13 @@ def configure(subparsers):
     command.add_argument("case", type=Path)
     command = commands.add_parser("case-audit", help="Review terminal attribution and case evidence")
     command.add_argument("case", type=Path)
+    command = commands.add_parser("case-admit", help="Admit a reopened native air capture after a scoped engineering review")
+    command.add_argument("capture", type=Path)
+    for key in ("brief", "out"):
+        command.add_argument("--" + key, type=Path, required=True)
+    for key in ("project", "source"):
+        command.add_argument("--" + key, required=True)
+    command.add_argument("--rights", choices=RIGHTS, default="local-authorized")
     command = commands.add_parser("case-inspect", help="Inspect rooms, terminals, native sheets or graph evidence")
     command.add_argument("case", type=Path)
     command.add_argument("--section", choices=("rooms","terminals","sheets","members","edges","exceptions"), default="rooms")
@@ -33,7 +40,7 @@ def configure(subparsers):
     command.add_argument("library", type=Path)
     command.add_argument("--target", type=Path, required=True)
     command.add_argument("--room", required=True, help="Target room UID or unambiguous room number")
-    command.add_argument("--scope", choices=("rooms","air","supply"), default="air")
+    command.add_argument("--scope", choices=("rooms","air","supply","reviewed"), default="air")
     command.add_argument("--limit", type=int, default=5)
     command.add_argument("--max-area-ratio", type=float, default=2.0)
     command = commands.add_parser('build')
@@ -66,6 +73,9 @@ def dispatch(args):
     if args.knowledge_command == "case-audit":
         from .case_quality import audit
         return audit(args.case)
+    if args.knowledge_command == "case-admit":
+        from .case_admission import admit
+        return admit(args.capture, args.brief, args.out, args.project, args.source, args.rights)
     if args.knowledge_command == "case-inspect":
         from .cases import inspect
         return inspect(args.case, section=args.section, uid=args.uid, offset=args.offset, limit=args.limit)

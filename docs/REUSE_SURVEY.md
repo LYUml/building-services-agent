@@ -2,6 +2,17 @@
 
 ### Engineering case retrieval
 
+The admission gate reuses the existing NetworkX port path implementation,
+the source-linked air brief reader, face-host and service-space checks and
+native critical-section reconciliation. A connected component alone cannot
+establish a discharge route or project duty. On the independently recaptured
+Sales Office issue the CLI and MCP admitted exactly rooms 010 and 011 with
+a critical drop of 79.474 Pa. The disconnected, redistributed and inadequate
+clearance captures failed. A missing clearance reference stayed pending.
+None of the four controls published a reference. The library excluded the
+same project on a second search. The 39 focused tests passed including
+rejection of a room carrying an unverified review flag.
+
 For attribution review, the installed Shapely STRtree and the existing native
 room validator share the same polygons and strict interior test. The installed
 IfcOpenShell 0.8.5 containment helper returns the first direct container. The

@@ -62,6 +62,8 @@ def eligible(room, scope):
         return True
     if scope == "air":
         return bool(room["terminals"])
+    if scope == "reviewed":
+        return room.get("review", {}).get("status") == "pass"
     return any(t["system"] == "SupplyAir" and t["connection"] == "reciprocal_contact"
                and t["flow_l_s"] is not None and t["flow_l_s"] > 0 for t in room["terminals"])
 
@@ -91,6 +93,8 @@ def rank(target, candidates, limit):
                         associated_supply_l_s=round(sum(known), 6) if known and len(known) == len(supply) else None,
                         unassigned_in_model=case["counts"]["unassigned"],
                         examples=sorted(terminals, key=lambda t: (t["system"] != "SupplyAir", t["uid"]))[:4])
+        if "review" in room:
+            observed["native_review"] = room["review"]
         matches.append(dict(project=case["project"], case=case["directory"], score=round(score, 6),
             room=describe(room), reference=observed, attribution=case["attribution"], rights=case["rights"],
             files=case["evidence"]["files"], network_basis=case["network_basis"],
@@ -105,9 +109,9 @@ def find(library, target, room, *, scope="air", limit=5, max_area_ratio=2.0):
     library = Path(library).resolve()
     if not library.is_dir() or not workspace.allowed(library):
         raise ValueError("Select a project library directory")
-    if (type(limit) is not int or not 1 <= limit <= 20 or scope not in ("rooms", "air", "supply")
+    if (type(limit) is not int or not 1 <= limit <= 20 or scope not in ("rooms", "air", "supply", "reviewed")
             or type(max_area_ratio) not in (int, float) or not 1 <= max_area_ratio <= 10):
-        raise ValueError("Use rooms, air or supply, limit 1–20 and area ratio 1–10")
+        raise ValueError("Use rooms, air, supply or reviewed, limit 1–20 and area ratio 1–10")
     current = load(target)
     selected = [r for r in current["rooms"] if r["uid"] == room]
     if not selected:
@@ -128,7 +132,8 @@ def find(library, target, room, *, scope="air", limit=5, max_area_ratio=2.0):
         if reason or identity in seen:
             excluded.append(dict(case=folder.name, reason=reason or "duplicate_source"))
             continue
-        seen.add(identity)
+        if scope != "reviewed" or "admission" in case["evidence"]:
+            seen.add(identity)
         for reference in case["rooms"]:
             if use(reference) != use(query):
                 rejected["other_use"] += 1

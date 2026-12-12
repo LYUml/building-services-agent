@@ -425,7 +425,9 @@ def main():
             print(json.dumps(dispatch(a),indent=2));return 0
         if a.command=='knowledge':
             from .knowledge.cli import dispatch
-            print(json.dumps(dispatch(a),indent=2));return 0
+            result = dispatch(a)
+            print(json.dumps(result,indent=2))
+            return 2 if a.knowledge_command == "case-admit" and not result["published"] else 0
         if a.command=='engineering-data':
             if a.data_command=='context':
                 from .engineering_data.context import create

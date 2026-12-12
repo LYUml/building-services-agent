@@ -116,6 +116,14 @@ def load(folder):
     features = read_json(folder / "rooms.json")
     if features["counts"] != case["counts"]:
         raise ValueError("Case counts disagree")
+    for room in features["rooms"]:
+        room.pop("review", None)
+    if "admission" in evidence:
+        from .case_admission import replay
+        result = replay(folder, evidence, features)
+        for room in features["rooms"]:
+            if room["uid"] in result["reviewed_rooms"]:
+                room["review"] = result
     return dict(case, rooms=features["rooms"], ifc_project=features.get("ifc_project"), directory=folder.name)
 
 

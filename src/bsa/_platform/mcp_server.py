@@ -85,9 +85,14 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
         """Audit case evidence. Inspect the exceptions section for each unresolved terminal."""
         return invoke("bsa.knowledge.case_quality.audit",local(case))
 
+    @server.tool(annotations=write)
+    def bsa_admit_air_case(capture:str,brief:str,out:str,project:str,source:str,rights:str="local-authorized")->dict[str,Any]:
+        """Admit the reviewed rooms of a saved air capture. Check published and findings. Failed or pending reviews publish nothing."""
+        return invoke("bsa.knowledge.case_admission.admit",local(capture),local(brief),local(out),project,source,rights)
+
     @server.tool(annotations=read)
     def bsa_find_model_cases(library:str,target:str,room:str,scope:str="air",limit:int=5,max_area_ratio:float=2.0)->dict[str,Any]:
-        """Rank other projects by room use and geometry. Scopes: rooms, air (associated terminal), supply (positive Revit flow with physical contact). Recalculate target duties independently."""
+        """Rank other projects by room use and geometry. Scopes: rooms, air, supply (positive Revit flow with contact), reviewed (replayed scoped native review). Recalculate target duties independently."""
         return invoke("bsa.knowledge.case_search.find",local(library),local(target),room,
                       scope=scope,limit=limit,max_area_ratio=max_area_ratio)
 

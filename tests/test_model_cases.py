@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from bsa import workspace
-from bsa.knowledge import case_quality, case_search, cases, case_samples
+from bsa.knowledge import case_admission, case_quality, case_search, cases, case_samples
 from bsa.knowledge.case_features import revit_features
 from bsa.source_refs import file_hash
 
@@ -132,6 +132,34 @@ class ModelCases(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Stale"):
                     case_search.find(self.library, target, "101")
                 file.write_bytes(content)
+
+    def test_scope_requires_replay_even_for_connected_supplies(self):
+        target = self.case("target")
+        other = self.case("other")
+        self.assertEqual(case_search.find(self.library, target, "101", scope="supply")["eligible"], 1)
+        self.assertEqual(case_search.find(self.library, target, "101", scope="reviewed")["eligible"], 0)
+        # A status field in an otherwise valid room record is never an admission.
+        data = json.loads((other / "rooms.json").read_text())
+        data["rooms"][0]["review"] = {"status": "pass"}
+        (other / "rooms.json").write_text(json.dumps(data))
+        receipt = json.loads((other / "case.json").read_text())
+        receipt["data_sha256"]["rooms.json"] = file_hash(other / "rooms.json")
+        (other / "case.json").write_text(json.dumps(receipt))
+        self.assertEqual(case_search.find(self.library, target, "101", scope="reviewed")["eligible"], 0)
+
+    def test_admission_needs_full_coverage_pressure_and_a_pass(self):
+        brief = self.library / "brief.json"
+        for key in ("complete_supply_coverage", "require_pressure"):
+            spec = dict(complete_supply_coverage=True, require_pressure=True)
+            spec[key] = False
+            brief.write_text(json.dumps(spec))
+            with self.assertRaisesRegex(ValueError, "coverage"):
+                case_admission.assess(brief, self.library)
+        for status in ("fail", "pending"):
+            with patch.object(case_admission, "assess", return_value=({"status":status}, None, None, None)):
+                result = case_admission.admit(self.library, brief, self.library/"new", "test", "Synthetic")
+            self.assertFalse(result["published"])
+            self.assertFalse((self.library/"new").exists())
 
     def test_unauthorized_download_and_source_rejected(self):
         with patch.object(case_samples, "urlopen") as get:

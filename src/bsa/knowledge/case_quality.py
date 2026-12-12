@@ -78,5 +78,6 @@ def audit(case):
     issues = Counter(row["reason"] for row in unresolved)
     return dict(schema="bsa.case-audit/1", project=record["project"], source=record["evidence"]["files"],
                 counts=counts, unresolved=dict(sorted(issues.items())),
+                native_review=record["evidence"].get("admission", {}).get("review"),
                 attribution_status="pending" if issues or counts["usable_rooms"] < counts["rooms"] else
                 "pass" if counts["terminals"] else "no_terminals", design_accepted=False)
