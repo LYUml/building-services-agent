@@ -1,5 +1,30 @@
 ## Repository-level drawing inventory
 
+### Residential air survey
+
+The [Autodesk Pacific Continental Residence](https://help.autodesk.com/cloudhelp/2027/ENU/RevitLT-GetStarted/files/GUID-8D515481-AF33-4C33-9DBC-962D4E969D6A.htm)
+is a local Revit 2027 teaching sample. No prior case or benchmark in this
+checkout used it. Keep licensed RVTs, templates, families and native logs
+local. The documented Revit API and pinned private runner read the primary
+options, space loops, physical solid bounds and port sizes in a copy. The
+temporary family transaction is rolled back. A first exploratory family
+copy needed a duplicate-material confirmation in the private host. The
+subsequent copy probe used the native destination-type handler and exited
+without interaction.
+
+The [MOOSAS source](../src/bsa/_bim/moosas/upstream.json) is maintained at
+dbf4eb6 under Apache-2.0. The contour and assembly stages use discovery
+cutoffs for area and width. These suppressed a 610 mm wide closet. The
+wrapper now scopes the cutoffs and area precision to a single known native
+enclosure, restoring the original constants in the same worker. The shared
+storey validator checks each closed-space XML reload, its height, boundary,
+holes and area. The CLI survey of L1 found 26 primary rooms totalling
+197.127 m², four secondary room records and four candidate air handlers.
+Maximum absolute area difference was below 0.000001 m². Two plumbing
+fixtures and two walls without positive volume remain unverified. All 21
+focused storey, MCP startup and coordination tests passed, including a
+0.2738 m² triangular niche. The SDK route audit passed.
+
 ### Engineering case retrieval
 
 The [admission replay](../benchmarks/model-cases/check_admission.py) used

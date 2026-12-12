@@ -136,6 +136,13 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
                       revit=revit,runner=pyrevit_runner,autocad=options["autocad"])
 
     @server.tool(annotations=write)
+    def bsa_survey_air_floor(model:str,level:str,family:str,out:str)->dict[str,Any]:
+        """Read primary room geometry, HVAC obstacles and family ports from a private standalone RVT copy."""
+        if not (revit and pyrevit_runner):
+            raise ValueError("Configure the native Revit runner")
+        return invoke("bsa.air_survey.survey",local(model),level,family,local(out),revit=revit,runner=pyrevit_runner)
+
+    @server.tool(annotations=write)
     def bsa_issue_public_vav_floor(out:str,models:str|None=None,library:str|None=None,without_cases:bool=False)->dict[str,Any]:
         """Issue and reopen the native office floor and drawings. Search library/ by default or specify a local library. Use without_cases for a control run."""
         if not (revit and pyrevit_runner and options.get("autocad")):

@@ -47,12 +47,20 @@ def run(source, out, *, interior_rings=False, single_enclosure=False):
             report["dependencies"] = {p: version(p) for p in ("numpy", "shapely", "scipy", "networkx")}
             original = geom.POINT_PRECISION
             level_area = geom.LEVEL_MIN_AREA
+            room_area = geom.ROOM_MIN_AREA
+            width, area_grid = geom.ROOM_MIN_DIMENSION, geom.AREA_PRECISION
             try:
                 geom.POINT_PRECISION = report["point_grid_m"]
                 if single_enclosure:
                     # The native storey is identified independently. A shaft or closet alone
                     # is allowed to occupy less area than MOOSAS's whole-level discovery cutoff.
                     geom.LEVEL_MIN_AREA = 0.0
+                    # The native room is already selected. Keep small bounded
+                    # closets for the subsequent independent shape comparison.
+                    geom.ROOM_MIN_AREA = 0.0
+                    geom.ROOM_MIN_DIMENSION = 0.0
+                    geom.AREA_PRECISION = 1e-6
+                    report["native_room_area_grid_m2"] = geom.AREA_PRECISION
                     report["level_selected_from_native_room"] = True
                 model = transform(str(source), stdout=log)
                 report["spaces"] = spaces(model,interior_rings=interior_rings)
@@ -65,6 +73,8 @@ def run(source, out, *, interior_rings=False, single_enclosure=False):
             finally:
                 geom.POINT_PRECISION = original
                 geom.LEVEL_MIN_AREA = level_area
+                geom.ROOM_MIN_AREA = room_area
+                geom.ROOM_MIN_DIMENSION, geom.AREA_PRECISION = width, area_grid
                 report["point_grid_restored"] = geom.POINT_PRECISION == original
         except Exception as exc:
             traceback.print_exc(file=log)

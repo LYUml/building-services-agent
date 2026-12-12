@@ -50,6 +50,8 @@ def catalogue():
         ('source network drawings','bsa workflow','bsa_run_tagged_network_delivery','verified network issue and model-linked schedule','native drawing, traceable labels and component schedule'),
         ('engineering providers','bsa coordination module','bsa_run_coordination_provider','registered provider ID and bsa.module-request/1','source-bound result and reusable artifacts'),
     ]
+    rows.append(('architectural survey for air design','bsa coordination survey-air','bsa_survey_air_floor',
+                 'standalone RVT, level and equipment family','primary room boundaries, exclusions, obstacles and actual ports'))
     return [dict(task=t,cli=c,mcp=m,inputs=i,outputs=o) for t,c,m,i,o in rows]
 
 
@@ -87,6 +89,10 @@ def rooms(request, out, *, upstream=None, deps=None, disabled=()):
 def configure(sub):
     group = sub.add_parser('coordination',help='Discover and run engineering drawing, room and fitting tools')
     commands = group.add_subparsers(dest='operation',required=True)
+    survey=commands.add_parser('survey-air',help='Read an architectural RVT and check each primary enclosure')
+    survey.add_argument('model',type=Path)
+    for key in ('level','family'):survey.add_argument('--'+key,required=True)
+    for key in ('out','revit','runner'):survey.add_argument('--'+key,type=Path,required=True)
     issued=commands.add_parser('issue-air-floor',help='Issue a mechanical floor or apply the work order to the previous saved issue')
     issued.add_argument('order',type=Path)
     for name in ('models','out'):issued.add_argument('--'+name,type=Path,required=True)
@@ -180,6 +186,9 @@ def configure(sub):
 def dispatch(args):
     if args.operation=='list':
         result=catalogue()
+    elif args.operation=='survey-air':
+        from .air_survey import survey
+        result=survey(args.model,args.level,args.family,args.out,revit=args.revit,runner=args.runner)
     elif args.operation=='issue-air-floor':
         from .air_floor_issue import run
         hosts={'revit':args.revit,'runner':args.runner,'autocad':args.autocad}

@@ -42,10 +42,14 @@ class StoreyTests(unittest.TestCase):
                         loops_mm=[[(x,y,1800) for x,y in ring] for ring in loops])
         shaft=room(1,[[(0,0),(6000,0),(6000,5000),(0,5000)],[(1000,1000),(1600,1000),(1600,1700),(1000,1700)]],29.58)
         closet=room(2,[[(0,0),(1200,0),(1200,1600),(0,1600)]],1.92)
+        niche=room(3,[[(0,0),(740,0),(0,740)]],.2738)
+        from bsa.moosas.utils.constant import geom
+        settings = (geom.ROOM_MIN_AREA,geom.ROOM_MIN_DIMENSION,geom.AREA_PRECISION)
         with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{"BSA_PROJECT_ROOT":tmp}):
-            result=storey_rooms.recognise([shaft,closet],Path(tmp)/"rooms")
-        self.assertEqual([row["interior_rings"] for row in result],[1,0])
-        for row,expected in zip(result,[29.58,1.92]):
+            result=storey_rooms.recognise([shaft,closet,niche],Path(tmp)/"rooms")
+        self.assertEqual(settings,(geom.ROOM_MIN_AREA,geom.ROOM_MIN_DIMENSION,geom.AREA_PRECISION))
+        self.assertEqual([row["interior_rings"] for row in result],[1,0,0])
+        for row,expected in zip(result,[29.58,1.92,.2738]):
             self.assertAlmostEqual(row["recognized_area_m2"],expected)
         surface=storey_rooms.envelope(shaft)[1]
         with self.assertRaisesRegex(ValueError,"fails to close"):
