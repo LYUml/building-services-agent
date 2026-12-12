@@ -74,12 +74,18 @@ $acad = "C:\Program Files\Autodesk\AutoCAD 2027\accoreconsole.exe"
 $runner = (Get-ChildItem ".\.bsa\pyrevit-runner" -Recurse -Filter pyRevitRunner.dll | Select-Object -First 1).FullName
 New-Item -ItemType Directory -Path $qa
 & $py benchmarks/floor-network/prepare_source.py "$qa\source"
-& $bsa coordination issue-office --models "$qa\source" --out "$qa\issued" --revit $revit --runner $runner --autocad $acad
-& $py benchmarks/floor-network/capture_air_review.py "$qa\source" "$qa\issued\reviewed-plan.json" "$qa\cases" $revit $runner
-& $bsa coordination capture-air-design "$qa\issued\model\M04_01_2024_001.rvt" "$qa\issued\model\Link Model 2024.rvt" --out "$qa\cases\as-issued" --revit $revit --runner $runner
+& $bsa coordination issue-office --models "$qa\source" --out "$qa\issued" --without-cases --revit $revit --runner $runner --autocad $acad
+& $py benchmarks/floor-network/capture_air_review.py "$qa\source" "$qa\issued\reviewed-plan.json" "$qa\cases" $revit $runner --include-original
 & $py benchmarks/floor-network/validate_air_review.py "$qa\cases" --out "$qa\cases\verification"
+& $py benchmarks/model-cases/check_admission.py "$qa\cases" --out "$qa\cases\admission"
 & $bsa coordination review-air-design benchmarks/floor-network/air-review.json "$qa\cases\baseline" "$qa\cases\alternative"
 ```
+
+The current issuer raises both VAVs by 47 mm before it delivers the job.
+The optional `--include-original` control builds a separate private model
+from the planned heights before that correction. It retains the historical
+case name `as-issued` and the 30.1625 mm gap. All fault injection stays in
+the benchmark. The production reviewer and issuer keep their normal checks.
 
 The validator calls both the CLI and a fresh stdio MCP server, compares their
 full JSON results, independently follows the named fitting sequence and reads

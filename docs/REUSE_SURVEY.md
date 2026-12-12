@@ -2,6 +2,44 @@
 
 ### Engineering case retrieval
 
+The [admission replay](../benchmarks/model-cases/check_admission.py) used
+five freshly authored and reopened Revit controls. The issuer now fixes the
+initial 30.1625 mm gap, so the benchmark creates its low-clearance control
+in a separate model from the original plan. The independent validator
+agreed with CLI and MCP on eight checks, including the wrong handoff and
+the capped-tail comparison. The five admission trials agreed across both
+interfaces. Only the baseline created a case in each private library.
+The [admission record](evidence/model-case-qualification.json) includes
+the new observation hashes and the separate final sheet-model review.
+
+The [native comparison](evidence/model-case-design.json) records two fresh
+Sales Office issues from the same pinned Autodesk model, link, family map
+and task. The CLI control disabled references. The stdio MCP issue found
+the project library automatically, excluded Sales Office, and borrowed
+only relative outlet positions from Clinic HVAC 2D11. Revit 27.3.0.28
+confirmed the four duties of 45, 55, 50 and 60 L/s after saving and reopening.
+The two VAVs each moved up 47 mm to leave 77.1625 mm for the exercise's
+76.2 mm vertical condition. Both cases passed 38 checks to the specified
+primary inlets. A separate capture of the final sheet model confirmed the
+selected positions, 11.069699 m of duct and 79.472501 Pa. Admission replay
+on that model qualified only 010 and 011. The other fourteen rooms remain
+outside the branch design review.
+
+The [replay script](../benchmarks/model-cases/check_design.py) cross-checked
+the MOOSAS metre boundaries against linked Revit rooms in millimetres
+and reproduced both choices from the saved library and control branches.
+A second search using only Clinic HVAC and the held-out control returned
+the same room and all four plan positions. The script also checked the
+eight editable dimensions, 20 physical links, 22 notes, title fields and
+228 schedule cells against saved observations and AutoCAD exports. Plot
+review used the PDF output of all three reopened DWGs for each issue,
+including a close view of the two bays. The door arc crossed the first
+010 symbol in the control. Reversing the transverse offsets in 010 kept
+the symbol clear. Room 011 used the fitted pair directly. The earlier
+overrunning detail failed replay. The remade one passed. The 6.486%
+shorter run is specific to this geometry and the comparison is internal
+to BSA. There was no desktop interaction. The 83 focused tests passed.
+
 The office issue now reuses the [maintained textalloc overlap kernel](../src/bsa/_cad/textalloc/upstream.json)
 under MIT in `storey_callouts.py`. It checks model-space rectangles before
 placing native room and leader notes, then recomputes text extents from the

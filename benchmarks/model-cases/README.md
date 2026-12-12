@@ -131,8 +131,9 @@ The pressure and length figures refer to the reviewed network as a whole.
 
 * `rooms` requires comparable geometry and use. `air` also requires an
   associated air terminal. `supply` requires at least one supply terminal
-  with positive observed flow and reciprocal native contact. No scope
-  certifies a route to the supply source. A group can span multiple circuits.
+  with positive observed flow and reciprocal native contact. Those three
+  scopes do not trace the route to a named source. The `reviewed` scope
+  checks the upstream handoff specified in the source review.
 * Default area ratios range from 0.5 to 2. Use a room UID for repeated
   numbers. Explicit multilingual room-use aliases and matching residual
   names are heuristics. Within the filtered set, rank by smaller/larger
@@ -147,6 +148,114 @@ The pressure and length figures refer to the reviewed network as a whole.
 * Verify target loads, air distribution, noise, access, headroom, pressure
   and system continuity against the new brief and reopened deliverables.
   Use references for comparison only. No automatic model edit follows a hit.
+
+## Compare a native design with and without references
+
+The public Sales Office issuer looks under `BSA_PROJECT_ROOT/library/`
+or under `runs/library/` in the installation if no project root is set.
+A supplied `--library` takes precedence. The general
+`bsa coordination floor-plan` entry accepts `--library` with `--project`.
+Use an explicit placement separately. Its fixed positions cannot be replaced
+by a precedent. For a different room vocabulary, the local floor brief can
+supply `layout_rules` containing `uses` keyed by room number and an explicit
+`basis`. The public exercise assumes office use for Sales 010 and 011 for
+the purpose of geometric comparisons only.
+
+`case-find --scope layout` checks two horizontal supply bodies within the
+same projected room, their height, separation and direct port evidence.
+IFC is eligible for geometry only. A native pair needs a replayed air
+review. A case with missing space evidence or an unclear supply pair
+cannot supply a pattern. See `case-audit` for counts by grade or reason.
+
+Only relative XY is transferred. The planner tests direct scaling, a fit
+along the actual available trunk, and a reflection to the other side.
+It screens face footprints, projected door zones, opposing runouts,
+takeoff spacing, room corners and total transverse reach. The routing
+reserve uses the 400 mm approach required by this native author, the
+trunk half-width and the target neck diameter. The fitted version adds a
+neck radius for the straight stub. The square centred on each door is a
+graphic precaution with the door width as its side. Neither screening rule
+is a statutory clearance. The planner keeps the original when no candidate
+reduces reach while preserving outlet separation and the maximum corner
+distance. Those two distances cannot establish air distribution performance.
+
+The author checks saved outlet positions and sections, performs the
+existing source-bound design review and corrects supported service-gap
+failures. Whole-floor notes reserve space using the measured HVAC bounds
+and door zones. After AutoCAD reopens the DWG the exported text frames
+are tested again. Inspect actual plots for legibility and door arcs.
+
+### Local replay on activated Windows hosts
+
+Run in an extracted package with the private commands on PATH as above.
+Use a fresh `runs/air-study`. With no `--models` the control stages the
+pinned Autodesk source. Both runs start with its original HVAC and link
+hashes. The baseline capture in the library is a deliberate same-building
+exclusion control. The only required independent reference is the public
+Clinic file. The recorded trial also included the remaining model inventory.
+
+```powershell
+$r = 'runs/air-study'
+$h = (Get-Content .bsa/setup-result.json -Raw | ConvertFrom-Json).floor_hosts
+$app = @('--revit',$h.revit,'--runner',$h.runner)
+$hostsForIssue = $app + @('--autocad',$h.autocad)
+bsa coordination issue-office --out "$r/control" --without-cases @hostsForIssue
+bsa coordination capture-air-design "$r/control/model/M04_01_2024_001.rvt" "$r/control/model/Link Model 2024.rvt" --out "$r/control-capture" @app
+bsa knowledge case-admit "$r/control-capture" --brief benchmarks/floor-network/air-review.json --out "$r/library/sales" --project sales-office --source "Autodesk training model, local design"
+bsa knowledge case-sample clinic-hvac --out "$r/library/clinic-hvac"
+bsa coordination issue-office --out "$r/issued" --library "$r/library" @hostsForIssue
+bsa coordination capture-air-design "$r/issued/model/M04_01_2024_001.rvt" "$r/issued/model/Link Model 2024.rvt" --out "$r/issued-capture" @app
+bsa coordination capture-air-design "$r/issued/whole-storey/model/M04_01_2024_001 - Issue.rvt" "$r/issued/whole-storey/model/Link Model 2024.rvt" --out "$r/issued-sheets-capture" @app
+python benchmarks/model-cases/check_design.py $r --out "$r/comparison.json"
+bsa knowledge case-admit "$r/issued-sheets-capture" --brief benchmarks/floor-network/air-review.json --out "$r/approved/sales" --project sales-office --source "Sales Office final issue, private benchmark"
+bsa knowledge case-verify "$r/approved/sales"
+bsa knowledge case-audit "$r/approved/sales"
+```
+
+The MCP equivalents are `bsa_issue_public_vav_floor` with `without_cases`
+or `library`, `bsa_capture_air_design`, `bsa_admit_air_case` and
+`bsa_load_public_model_case`. Keep both plot directories with their native
+exports. Inspect `reviewed-plan.json`, `initial-review.json`,
+`corrections.json`, `final-review.json` and `case-readback.json` in the
+assisted run. The detailed DWG is bound to the branch model. The plan
+and schedule DWGs come from the separately saved sheet-bearing model.
+The last three commands replay the air review on that model. Keep its
+approved copy separate from the input library to avoid duplicate examples.
+
+### Recorded acceptance
+
+The [admission trials](../../docs/evidence/model-case-qualification.json)
+cover the baseline, physical disconnect, equal-total duty swap, missing
+service requirement and inadequate service space. Recreate the controls
+with the [floor-network procedure](../floor-network/README.md). Run
+`check_admission.py` after the independent verification step. The script
+compares CLI and MCP findings and checks that failed or pending attempts
+leave no published case directory.
+
+The [paired run](../../docs/evidence/model-case-design.json) uses the
+same Autodesk host, link, assignment and family mapping for both issues.
+The comparison tests the effect of enabling BSA references. It does not
+measure stock Codex performance. On both runs 38 scoped checks passed.
+
+| Reopened evidence | Without cases | With cases |
+| --- | ---: | ---: |
+| Sales 010 and 011 outlet duties in L/s | 45, 55 and 50, 60 | 45, 55 and 50, 60 |
+| Ten duct lengths in total, m | 11.837513 | 11.069699 |
+| Native elbows | 0 | 0 |
+| Critical drop recorded by Revit, Pa | 79.474000 | 79.472501 |
+| VAV bottom gap in both rooms, mm | 77.1625 | 77.1625 |
+| Reciprocal physical links | 20 | 20 |
+| Editable detail dimensions | 8 | 8 |
+| Floor plan notes and schedule cells | 22 and 228 | 22 and 228 |
+
+The reference was Clinic HVAC 2D11. Direct scaling failed both takeoff
+checks. Fitting to the actual discharge and reflecting the pair in 010
+cleared a door arc visible in the control. The 0.767814 m reduction applies
+only to those two branches. The endpoint positions changed. These trials
+provide no fixed-station pressure ranking or evidence of energy savings.
+The automatic 47 mm correction met this exercise's 76.2 mm vertical target.
+The reference exercise does not cover central plant, full access, comfort,
+acoustics, code compliance or the design of the other fourteen rooms.
 
 ## Data credits
 

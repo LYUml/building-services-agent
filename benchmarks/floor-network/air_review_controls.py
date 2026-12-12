@@ -2,7 +2,7 @@
 
 
 def prepare_benchmark_case(doc, control):
-    if control in ("baseline", "alternative"):
+    if control in ("baseline", "alternative", "as-issued"):
         with open(JOB["plan_file"], encoding="utf-8") as stream:
             plan = json.load(stream)
         links = [l for l in DB.FilteredElementCollector(doc).OfClass(DB.RevitLinkInstance)
@@ -11,7 +11,10 @@ def prepare_benchmark_case(doc, control):
             raise ValueError("Expected the public Sales Office link")
         for branch in plan["branches"]:
             # Proposed coordination revision in mm. The published room and ceiling stay fixed.
-            branch["vav_mm"][2] += 60
+            # The public issuer now corrects the gap automatically. Keep a real
+            # uncorrected model in the private control set for the access test.
+            if control != "as-issued":
+                branch["vav_mm"][2] += 60
             if control == "alternative":
                 branch["main_end_x_mm"] += 150
         author(doc, links[0], plan)

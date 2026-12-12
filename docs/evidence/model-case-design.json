@@ -1,0 +1,426 @@
+{
+  "schema": "bsa.air-case-comparison/1",
+  "brief_sha256": "fc9cbe2d1a60f786341061892bfeed5c42f3abb8f5d6959cd443a957ebd97da6",
+  "review_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+  "input_sha256": {
+    "M04_01_2024_001.rvt": "e9ea1d5341fdd5cf3e301a2952d94467e0fa3e67c65c7590fc381cfef4436b8a",
+    "Link Model 2024.rvt": "0b6a3ae4f825c4e02d70d009898989fb7c1916104b72c8c9a0955590546e354e"
+  },
+  "mapping_sha256": "9f651f02c35d00996131992e0f24849c2ef4f95361fa04387b7cef4357672edc",
+  "control": {
+    "model_sha256": "d945e2a1f589c8c29e37bd2588485acdd447036c019239e9145eb8debee73ed1",
+    "dwg_sha256": "2e6f3d3930336a2684e718d350f8b8a5594ff35294aad54777e918a5598a5e02",
+    "export_sha256": "6b232cf48adef58de2ba79832dccced142bb3f00be1fa040d637c61742fc1c3c",
+    "source_elements_preserved": 44,
+    "new_elements": 22,
+    "physical_links": 20,
+    "room_loops": 2,
+    "duct_paths_and_sizes": 10,
+    "editable_dimensions": 8,
+    "devices": [
+      {
+        "mark": "VAV-010",
+        "id": 1058986,
+        "flow_and_offsets": [
+          100.0,
+          800.0,
+          1920.0
+        ]
+      },
+      {
+        "mark": "SA-010-1",
+        "id": 1058992,
+        "flow_and_offsets": [
+          45.0,
+          2484.0,
+          2918.0
+        ]
+      },
+      {
+        "mark": "SA-010-2",
+        "id": 1059005,
+        "flow_and_offsets": [
+          55.0,
+          4494.0,
+          922.0
+        ]
+      },
+      {
+        "mark": "VAV-011",
+        "id": 1059015,
+        "flow_and_offsets": [
+          110.0,
+          800.0,
+          1920.0
+        ]
+      },
+      {
+        "mark": "SA-011-1",
+        "id": 1059020,
+        "flow_and_offsets": [
+          50.0,
+          2467.0,
+          2918.0
+        ]
+      },
+      {
+        "mark": "SA-011-2",
+        "id": 1059032,
+        "flow_and_offsets": [
+          60.0,
+          4464.0,
+          922.0
+        ]
+      }
+    ],
+    "notes": {
+      "lines": 44,
+      "bounded_members": 66,
+      "door_zones": 13,
+      "overlaps": [],
+      "status": "pass"
+    },
+    "sheets": [
+      {
+        "sheet": "M-L1-201",
+        "issue_date": "2026-12-12",
+        "dwg_sha256": "6b02c298540004ca473df0fccfdc2596e08a636082d31621c8be684eadec9f6b",
+        "plot_sha256": "54abf831567d7b90f6f31d7aacba5d17b074ee556435ab4ec54a38269ae16369",
+        "export_sha256": "f4fa4382555f623393a1ad3122517e8400e653766f31fed5fa2d73868becc4c4",
+        "plan_notes": 22,
+        "schedule_cells": 0,
+        "printed_strings": 43
+      },
+      {
+        "sheet": "M-L1-601",
+        "issue_date": "2026-12-12",
+        "dwg_sha256": "d07330a25811be1b86908edbfdbe3b96133e092aaa7598c980f0fe6cc61bb53d",
+        "plot_sha256": "27701559a8835a096bb86eb9414334c2e17bce91c1762fc68e432f858e9b5fed",
+        "export_sha256": "47cf5f3530937dca5569ca2c83d9303966f6b836ff3450997e7813debb07d00e",
+        "plan_notes": 0,
+        "schedule_cells": 228,
+        "printed_strings": 87
+      }
+    ],
+    "issued_model_sha256": "37da12e5be507cc0b36aa56ed90e98ad46e0e93c0380eabcd545416e1fbcc307",
+    "terminal_labels": 8,
+    "detail_plot_sha256": "692a492ea04eef5b84630b9ee007486e3d4828ade2b545d28abc7fbeb167bbed",
+    "observation_sha256": "2641c859f451c52e887ac9c17b2bbb8a67d21f2c877736d814e58df32e40a0cc",
+    "floor_rooms": 16,
+    "scheduled_members": 38,
+    "confirmed_terminals": {
+      "010": [
+        {
+          "mark": "SA-010-1",
+          "l_s": 45.0,
+          "error_mm": 0.0,
+          "neck_mm": 152.4
+        },
+        {
+          "mark": "SA-010-2",
+          "l_s": 55.0,
+          "error_mm": 1e-06,
+          "neck_mm": 152.4
+        }
+      ],
+      "011": [
+        {
+          "mark": "SA-011-1",
+          "l_s": 50.0,
+          "error_mm": 0.0,
+          "neck_mm": 152.4
+        },
+        {
+          "mark": "SA-011-2",
+          "l_s": 60.0,
+          "error_mm": 0.0,
+          "neck_mm": 152.4
+        }
+      ]
+    },
+    "corrections_mm": [
+      47,
+      47
+    ],
+    "service_gap_mm": [
+      77.1625,
+      77.1625
+    ],
+    "installed_m": 11.837513,
+    "elbows": 0,
+    "critical_pa": 79.474,
+    "pressure_method": "Revit 27.3.0.28 native critical sections",
+    "air": {
+      "viscosity_pa_s": 1.8054337103110004e-05,
+      "density_kg_m3": 1.2029865993844064
+    },
+    "checks": {
+      "pass": 38
+    },
+    "design_review": "pass"
+  },
+  "case_assisted": {
+    "model_sha256": "a6615e582b81199d19a9e907b15c9a3c3d3e30e79e3010b98d4e4fe8a44294c1",
+    "dwg_sha256": "ccf2aa550fabf44656c1ec2edb4ccdc12aa369857254a0ea854eb948860b6349",
+    "export_sha256": "f28586c4079a13dcac1be5017d8f8ee08ce40e14806cd9910c83401aae0bc1c2",
+    "source_elements_preserved": 44,
+    "new_elements": 22,
+    "physical_links": 20,
+    "room_loops": 2,
+    "duct_paths_and_sizes": 10,
+    "editable_dimensions": 8,
+    "devices": [
+      {
+        "mark": "VAV-010",
+        "id": 1058986,
+        "flow_and_offsets": [
+          100.0,
+          800.0,
+          1920.0
+        ]
+      },
+      {
+        "mark": "SA-010-1",
+        "id": 1058992,
+        "flow_and_offsets": [
+          45.0,
+          2255.0,
+          920.0
+        ]
+      },
+      {
+        "mark": "SA-010-2",
+        "id": 1059004,
+        "flow_and_offsets": [
+          55.0,
+          4764.0,
+          2533.0
+        ]
+      },
+      {
+        "mark": "VAV-011",
+        "id": 1059015,
+        "flow_and_offsets": [
+          110.0,
+          800.0,
+          1920.0
+        ]
+      },
+      {
+        "mark": "SA-011-1",
+        "id": 1059020,
+        "flow_and_offsets": [
+          50.0,
+          2246.0,
+          2533.0
+        ]
+      },
+      {
+        "mark": "SA-011-2",
+        "id": 1059032,
+        "flow_and_offsets": [
+          60.0,
+          4731.0,
+          920.0
+        ]
+      }
+    ],
+    "notes": {
+      "lines": 44,
+      "bounded_members": 66,
+      "door_zones": 13,
+      "overlaps": [],
+      "status": "pass"
+    },
+    "sheets": [
+      {
+        "sheet": "M-L1-201",
+        "issue_date": "2026-12-12",
+        "dwg_sha256": "e8a1c17db6ecf279850f3060e7650ed907ab1b8029868ca38a0586c2980b7c5f",
+        "plot_sha256": "313e1108b721e703e9fde711cee0e3645504eae94a13e397a69f3c63a09044eb",
+        "export_sha256": "3894af0a12ff9852552a187a02f7c8c312eb8a950aaf0620a8bea706c8f65c4c",
+        "plan_notes": 22,
+        "schedule_cells": 0,
+        "printed_strings": 43
+      },
+      {
+        "sheet": "M-L1-601",
+        "issue_date": "2026-12-12",
+        "dwg_sha256": "933c9ea9cd5f2adb8fdf7616ab7980d28586acf18f2c59c1f4e7beff8ef134d6",
+        "plot_sha256": "ab29746e975a08bb3f9830f76de3d2a502c93c26d6ea3806adfbc8b6c8ef25cd",
+        "export_sha256": "a08f8725e3e250ec25476b5133e8c2d838bff10d6b291786ded8313c2e576748",
+        "plan_notes": 0,
+        "schedule_cells": 228,
+        "printed_strings": 87
+      }
+    ],
+    "issued_model_sha256": "240cb758d999a29e4e3d87734d006748497f6030080223c52214630c449647bd",
+    "terminal_labels": 8,
+    "detail_plot_sha256": "4fc2a71547065acc988dd933a0853fdcc9061112b82e4007d2dbb7c854ffe914",
+    "observation_sha256": "729dc0989e2beef84df3a73f6e31730c6d152e0451936d3bab7823502f319276",
+    "floor_rooms": 16,
+    "scheduled_members": 38,
+    "confirmed_terminals": {
+      "010": [
+        {
+          "mark": "SA-010-1",
+          "l_s": 45.0,
+          "error_mm": 0.0,
+          "neck_mm": 152.4
+        },
+        {
+          "mark": "SA-010-2",
+          "l_s": 55.0,
+          "error_mm": 0.0,
+          "neck_mm": 152.4
+        }
+      ],
+      "011": [
+        {
+          "mark": "SA-011-1",
+          "l_s": 50.0,
+          "error_mm": 0.0,
+          "neck_mm": 152.4
+        },
+        {
+          "mark": "SA-011-2",
+          "l_s": 60.0,
+          "error_mm": 0.0,
+          "neck_mm": 152.4
+        }
+      ]
+    },
+    "corrections_mm": [
+      47,
+      47
+    ],
+    "service_gap_mm": [
+      77.1625,
+      77.1625
+    ],
+    "installed_m": 11.069699,
+    "elbows": 0,
+    "critical_pa": 79.472501,
+    "pressure_method": "Revit 27.3.0.28 native critical sections",
+    "air": {
+      "viscosity_pa_s": 1.8054337103110004e-05,
+      "density_kg_m3": 1.2029865993844064
+    },
+    "checks": {
+      "pass": 38
+    },
+    "design_review": "pass"
+  },
+  "choices": [
+    {
+      "room": "010",
+      "native_use": "Sales",
+      "use_basis": "Sales Office benchmark assumption. Treat Sales 010 and 011 as office workspaces only for comparing diffuser positions. Retain the original terminal schedule.",
+      "source_room": "2D11",
+      "source_model": [
+        "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b"
+      ],
+      "attribution": "BSI (2020) \"Medical-Dental Test Files,\" buildingSMART International. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships.",
+      "source_grade": "ifc_geometry",
+      "source_ids": [
+        4634,
+        4531
+      ],
+      "excluded": [
+        {
+          "case": "sales",
+          "reason": "project_key"
+        }
+      ],
+      "recalculated": {
+        "terminal_l_s": [
+          45,
+          55
+        ],
+        "discharge_l_s": 100,
+        "neck_velocity_m_s": [
+          2.46691,
+          3.01511
+        ],
+        "discharge_velocity_m_s": 1.0065
+      },
+      "selected": "reflect_trunk",
+      "screens": [
+        {
+          "method": "direct",
+          "issues": [
+            "insufficient_runout",
+            "takeoff_outside_trunk"
+          ]
+        },
+        {
+          "method": "fit_trunk",
+          "issues": [
+            "projected_door_zone"
+          ]
+        },
+        {
+          "method": "reflect_trunk",
+          "issues": []
+        }
+      ]
+    },
+    {
+      "room": "011",
+      "native_use": "Sales",
+      "use_basis": "Sales Office benchmark assumption. Treat Sales 010 and 011 as office workspaces only for comparing diffuser positions. Retain the original terminal schedule.",
+      "source_room": "2D11",
+      "source_model": [
+        "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b"
+      ],
+      "attribution": "BSI (2020) \"Medical-Dental Test Files,\" buildingSMART International. https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic · https://creativecommons.org/licenses/by/4.0/ · Original IFC unchanged. BSA derived room geometry and distribution relationships.",
+      "source_grade": "ifc_geometry",
+      "source_ids": [
+        4634,
+        4531
+      ],
+      "excluded": [
+        {
+          "case": "sales",
+          "reason": "project_key"
+        }
+      ],
+      "recalculated": {
+        "terminal_l_s": [
+          50,
+          60
+        ],
+        "discharge_l_s": 110,
+        "neck_velocity_m_s": [
+          2.74101,
+          3.28921
+        ],
+        "discharge_velocity_m_s": 1.10715
+      },
+      "selected": "fit_trunk",
+      "screens": [
+        {
+          "method": "direct",
+          "issues": [
+            "insufficient_runout",
+            "takeoff_outside_trunk"
+          ]
+        },
+        {
+          "method": "fit_trunk",
+          "issues": []
+        },
+        {
+          "method": "reflect_trunk",
+          "issues": [
+            "projected_door_zone"
+          ]
+        }
+      ]
+    }
+  ],
+  "final_independent_capture_sha256": "3768332a13a5090cc1a2a589e55bbc95fb23fead31dcfedafbaba647e8c81c9e",
+  "saved_m": 0.767814,
+  "length_reduction_percent": 6.486,
+  "scope": "Two office bays, four target duties, one supply interface per VAV. Diffuser positions vary. No fixed-station pressure ranking, comfort or energy conclusion. The room use is a benchmark assumption. Plot appearance requires separate visual inspection."
+}

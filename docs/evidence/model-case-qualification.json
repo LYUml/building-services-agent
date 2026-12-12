@@ -47,12 +47,14 @@
   "source_inventory": "docs/evidence/model-case-library.json",
   "admission": [
     {
-      "case": "base",
+      "case": "baseline",
       "expected": "pass",
       "observed": "pass",
       "published": true,
-      "observation_sha256": "a580f9df4805615f6ad3e20ba29d0cd2774947d6cbe20a42a86f3054cee3de74",
-      "model_sha256": "8896e212853791e842d36ccf406b76622812eead077b61a8fb05ea4707ad5c1c",
+      "cli_exit": 0,
+      "mcp_matches_cli": true,
+      "observation_sha256": "8f6344187eba9fcb80286fbe3dca5bcc858405fe8d2f3bce13ed2c21694bfcc9",
+      "model_sha256": "eb2ae4ec7eb36d4346ad946c933b1a3eb97cf1c987d907a0e7920eae95d240c0",
       "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
       "checks": []
     },
@@ -61,8 +63,10 @@
       "expected": "fail",
       "observed": "fail",
       "published": false,
-      "observation_sha256": "ed626186753bfc981c464e3cd106ab30c816ac32438fc3291897e6f7f8b1627c",
-      "model_sha256": "6f1ba566507d1cc6e86ffba2e47c92bd622d24082c0b00161514740e7bd6b23b",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "observation_sha256": "07f10c0fd377a67503464696dd36f12eceb17b6d4913d38ff14924d1fd273621",
+      "model_sha256": "c63e9a291516e91cd8ac40b099590e1c8d654a8aadb42ae5c65d41105ef21b54",
       "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
       "checks": [
         {
@@ -80,8 +84,10 @@
       "expected": "fail",
       "observed": "fail",
       "published": false,
-      "observation_sha256": "515dab13337a0c88146fb67f2db3a4e2d09e584f85b2e868f1aab67a663122ef",
-      "model_sha256": "17655e90f51ecc57199176561a447dab8e8663a44b407df964269c078fa28865",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "observation_sha256": "d758ea3a8d289c2aba252271b8db66965c85cc671b0e5d9749a4684f7945c957",
+      "model_sha256": "df8d436213ef96936db537925253cfbd6d937707a8fe5fde833d04b29afee0f2",
       "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
       "checks": [
         {
@@ -109,13 +115,15 @@
       ]
     },
     {
-      "case": "missing",
+      "case": "missing-dimension",
       "expected": "pending",
       "observed": "pending",
       "published": false,
-      "observation_sha256": "a580f9df4805615f6ad3e20ba29d0cd2774947d6cbe20a42a86f3054cee3de74",
-      "model_sha256": "8896e212853791e842d36ccf406b76622812eead077b61a8fb05ea4707ad5c1c",
-      "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "observation_sha256": "8f6344187eba9fcb80286fbe3dca5bcc858405fe8d2f3bce13ed2c21694bfcc9",
+      "model_sha256": "eb2ae4ec7eb36d4346ad946c933b1a3eb97cf1c987d907a0e7920eae95d240c0",
+      "brief_sha256": "db19ef267f80aec59ee5df4892386ac668d24d7f312ddfcb8e06134f739c6420",
       "checks": [
         {
           "check": "service_gap",
@@ -138,8 +146,10 @@
       "expected": "fail",
       "observed": "fail",
       "published": false,
-      "observation_sha256": "163c4bdf60b14e172490579dfc1c2217dc7de7e2675f1a0f9c0e4333b5d40f13",
-      "model_sha256": "1e59c1a8fea837670e3bc8df260d902e4f754aaf0452acaba96c46fc82e77c7e",
+      "cli_exit": 2,
+      "mcp_matches_cli": true,
+      "observation_sha256": "7a1ee09ce9987a7308486fefc0430b3593066a154a001dcc281a8cb21ab48818",
+      "model_sha256": "84bccbec0896fb91167981e6efeaf9cbdb82ace7226496a9f090622d8c05f234",
       "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
       "checks": [
         {
@@ -181,5 +191,79 @@
     }
   ],
   "altered_clearance_evidence": "rejected on verification",
-  "scope": "The five admission trials refer to one teaching floor. The independent Clinic HVAC layout supplies only a pair of relative XY positions. No unresolved terminal was assigned by inference."
+  "scope": "The five admission trials and the final sheet model refer to the same training floor. The independent Clinic HVAC layout supplies only a pair of relative XY positions. No unresolved terminal was assigned by inference.",
+  "independent_review": {
+    "baseline": {
+      "expected": "pass",
+      "observed": "pass",
+      "mcp_matches_cli": true,
+      "model_sha256": "eb2ae4ec7eb36d4346ad946c933b1a3eb97cf1c987d907a0e7920eae95d240c0",
+      "observation_sha256": "8f6344187eba9fcb80286fbe3dca5bcc858405fe8d2f3bce13ed2c21694bfcc9"
+    },
+    "disconnected": {
+      "expected": "fail",
+      "observed": "fail",
+      "mcp_matches_cli": true,
+      "model_sha256": "c63e9a291516e91cd8ac40b099590e1c8d654a8aadb42ae5c65d41105ef21b54",
+      "observation_sha256": "07f10c0fd377a67503464696dd36f12eceb17b6d4913d38ff14924d1fd273621"
+    },
+    "redistributed": {
+      "expected": "fail",
+      "observed": "fail",
+      "mcp_matches_cli": true,
+      "model_sha256": "df8d436213ef96936db537925253cfbd6d937707a8fe5fde833d04b29afee0f2",
+      "observation_sha256": "d758ea3a8d289c2aba252271b8db66965c85cc671b0e5d9749a4684f7945c957"
+    },
+    "missing-dimension": {
+      "expected": "pending",
+      "observed": "pending",
+      "mcp_matches_cli": true,
+      "model_sha256": "eb2ae4ec7eb36d4346ad946c933b1a3eb97cf1c987d907a0e7920eae95d240c0",
+      "observation_sha256": "8f6344187eba9fcb80286fbe3dca5bcc858405fe8d2f3bce13ed2c21694bfcc9"
+    },
+    "wrong-handoff": {
+      "expected": "fail",
+      "observed": "fail",
+      "mcp_matches_cli": true,
+      "model_sha256": "eb2ae4ec7eb36d4346ad946c933b1a3eb97cf1c987d907a0e7920eae95d240c0",
+      "observation_sha256": "8f6344187eba9fcb80286fbe3dca5bcc858405fe8d2f3bce13ed2c21694bfcc9"
+    },
+    "alternative": {
+      "expected": "pass",
+      "observed": "pass",
+      "mcp_matches_cli": true,
+      "model_sha256": "9f3dac013c91aed0b4301c47bbd691653be6013bac0db5acd84a0af2a0803d5d",
+      "observation_sha256": "32ddd218ee54eb218bb72f9e40536290a9424c992355682ec5b31e32f1357084"
+    },
+    "comparison": {
+      "expected": "pass",
+      "observed": "pass",
+      "mcp_matches_cli": true,
+      "model_sha256": "eb2ae4ec7eb36d4346ad946c933b1a3eb97cf1c987d907a0e7920eae95d240c0",
+      "observation_sha256": "8f6344187eba9fcb80286fbe3dca5bcc858405fe8d2f3bce13ed2c21694bfcc9"
+    },
+    "as-issued": {
+      "expected": "fail",
+      "observed": "fail",
+      "mcp_matches_cli": true,
+      "model_sha256": "84bccbec0896fb91167981e6efeaf9cbdb82ace7226496a9f090622d8c05f234",
+      "observation_sha256": "7a1ee09ce9987a7308486fefc0430b3593066a154a001dcc281a8cb21ab48818"
+    }
+  },
+  "sheet_model_review": {
+    "model_sha256": "240cb758d999a29e4e3d87734d006748497f6030080223c52214630c449647bd",
+    "observation_sha256": "3768332a13a5090cc1a2a589e55bbc95fb23fead31dcfedafbaba647e8c81c9e",
+    "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+    "status": "pass",
+    "published": true,
+    "critical_drop_pa": 79.47250142803648,
+    "rooms": [
+      "010",
+      "011"
+    ],
+    "pair_review": {
+      "reviewed_native": 2,
+      "supply_pair_not_established": 14
+    }
+  }
 }
