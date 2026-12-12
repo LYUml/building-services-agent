@@ -15,6 +15,13 @@ Use `bsa coordination providers` for the installed analysis and exchange provide
 The [coordination guide](../../../docs/workflow/COORDINATION_TOOLS.md) includes
 source-backed examples, native file checks and the supported scope of each task.
 
+When a model library is available, use `bsa_extract_model_case` with a stable
+project key across revisions and disciplines. Search other projects with
+`bsa_find_model_cases` before proposing room layouts. Inspect the source room,
+terminal and port evidence with `bsa_inspect_model_case`. Preserve attribution
+and report empty matches. Recalculate flows, geometry and access for the new
+building. [Case retrieval and checks](../../../benchmarks/model-cases/README.md)
+
 Use `bsa coordination terminal-product` for saved GRD selections, `lighting-sheet` for a two-page English DIALux room summary, and `fan-curves` for the TCF M300 native vector chart. The installed source also provides view packing, callout placement and CAD schedule editing. Match the page, unit and calculation surface before carrying any value into a project issue.
 
 For a supply-duct plan or revision, trace flow from the source to each specified

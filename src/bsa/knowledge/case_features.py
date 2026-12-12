@@ -110,7 +110,7 @@ def ifc_features(path):
     projects = model.by_type("IfcProject")
     if len(projects) != 1 or not projects[0].UnitsInContext:
         raise ValueError("One IFC project with declared units required")
-    units = [u for u in projects[0].UnitsInContext.Units if u.UnitType == "LENGTHUNIT"]
+    units = [u for u in projects[0].UnitsInContext.Units if getattr(u, "UnitType", None) == "LENGTHUNIT"]
     if len(units) != 1:
         raise ValueError("One IFC length unit required")
     ifc_port_inventory.validate_length_unit(units[0])

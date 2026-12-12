@@ -10,7 +10,14 @@ from bsa.source_refs import file_hash
 REVISION = "31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08"
 REPO = "buildingsmart-community/Community-Sample-Test-Files"
 SOURCE = f"https://github.com/{REPO}/tree/{REVISION}"
+CREDITS = {
+    "clinic": 'BSI (2020) "Medical-Dental Test Files," buildingSMART International',
+    "duplex": 'BSI (2020) "Duplex Apartment Test Files," buildingSMART International',
+    "esplan": "© Esplan, http://www.esplan.ee/en",
+}
 SAMPLES = {
+    "esplan-architecture": ("esplan", "Esplanades/1807_EP_AR_v18.ifc",
+                            "b97db10a2cb679a6543ccf4e34cfa8e77753f14e67f51b403e6cd9a819e3748f"),
     "clinic-hvac": ("clinic", "Medical-Dental Clinic/Clinic_HVAC.ifc",
                     "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b"),
     "clinic-architecture": ("clinic", "Medical-Dental Clinic/Clinic_Architectural.ifc",
@@ -20,6 +27,12 @@ SAMPLES = {
     "duplex-mep": ("duplex", "Duplex Apartment/Duplex_MEP_20110907.ifc",
                    "13976a8e223f177a6d7123679e4b02e750cd90c13f7bb20c593be125d9407119"),
 }
+
+
+def attribution(family, path):
+    folder = quote("IFC 2.3.0.1 (IFC 2x3)/" + path.split("/")[0])
+    return (f"{CREDITS[family]}. {SOURCE}/{folder} · https://creativecommons.org/licenses/by/4.0/ · "
+            "Original IFC unchanged. BSA derived room geometry and distribution relationships.")
 
 
 def sample(key, out):
@@ -39,4 +52,10 @@ def sample(key, out):
             shutil.copyfileobj(response, dest)
         if file_hash(path) != digest:
             raise ValueError("Public IFC differs from its pinned LFS object")
-        return extract(path, out, project, "CC-BY-4.0", SOURCE + "/" + relative)
+        # Failed downloads and geometry reads leave the requested name available for retry.
+        staged = Path(temp) / "indexed"
+        record = extract(path, staged, project, "CC-BY-4.0", attribution(project, name))
+        if out.exists():
+            raise ValueError("Case output already exists")
+        staged.rename(out)
+        return dict(record, receipt=str(out / "case.json"))

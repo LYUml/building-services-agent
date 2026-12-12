@@ -2,7 +2,9 @@
 
 [Ifc2Graph](src/bsa/knowledge/ifc2graph/upstream.json) by Jakob Bjørnskov
 (BSD-2-Clause) supplies the adapted storey and space mesh traversal.
-The opt-in Clinic and Duplex IFC examples come from the
+The opt-in [BSI (2020) "Medical-Dental Test Files," buildingSMART International](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic),
+[BSI (2020) "Duplex Apartment Test Files," buildingSMART International](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08/IFC%202.3.0.1%20%28IFC%202x3%29/Duplex%20Apartment)
+and [© Esplan](http://www.esplan.ee/en) IFC examples come from the
 [buildingSMART community collection](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/31eb1dd0a0406fb9ebf0ebd823b48e1ec95afc08)
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The original models stay in the local case folders. BSA derives room measurements

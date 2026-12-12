@@ -13,11 +13,11 @@ from .cases import load, project_key
 USES = {
     "office": ("office", "büro", "事務室", "办公室", "辦公室", "ofc"),
     "meeting": ("meeting", "conference", "besprechung", "会议室", "會議室", "会議室"),
-    "corridor": ("corridor", "gang", "flur", "廊下", "走廊"),
+    "corridor": ("corridor", "gang", "flur", "koridor", "廊下", "走廊"),
     "storage": ("storage", "lager", "储藏室", "倉庫"),
     "stair": ("stair", "stairs", "staircase", "stiegenhaus", "階段室", "楼梯间"),
     "kitchen": ("kitchen", "küche", "厨房", "廚房"),
-    "toilet": ("toilet", "restroom", "wc", "wc男", "wc女", "卫生间", "洗手间"),
+    "toilet": ("toilet", "restroom", "tualettruum", "wc", "wc男", "wc女", "卫生间", "洗手间"),
     "bedroom": ("bedroom", "schlafen", "卧室", "臥室"),
 }
 ALIASES = {term: use for use, terms in USES.items() for term in terms}

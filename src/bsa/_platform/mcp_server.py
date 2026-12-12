@@ -67,7 +67,7 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=True))
     def bsa_load_public_model_case(key:str,out:str)->dict[str,Any]:
-        """Download and index one SHA-pinned community IFC. Keys: clinic-hvac, clinic-architecture, duplex-architecture, duplex-mep."""
+        """Download and index one SHA-pinned community IFC. Keys: clinic-hvac, clinic-architecture, duplex-architecture, duplex-mep, esplan-architecture."""
         return invoke("bsa.knowledge.case_samples.sample",key,local(out))
 
     @server.tool(annotations=read)

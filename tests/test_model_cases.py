@@ -1,4 +1,6 @@
 """Engineering controls independent of Autodesk seats and the public network."""
+import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -122,3 +124,29 @@ class ModelCases(unittest.TestCase):
         with self.assertRaises(ValueError):
             cases.extract("unknown.rvt", self.library / "unused", "example", "unknown", "")
         self.assertFalse((self.library / "unused").exists())
+
+    def test_pinned_sample_retry_and_project_attribution(self):
+        out = self.library / "new"
+        with patch.object(case_samples, "urlopen", return_value=io.BytesIO(b"wrong")):
+            with self.assertRaisesRegex(ValueError, "pinned"):
+                case_samples.sample("clinic-hvac", out)
+        self.assertFalse(out.exists())
+        a = self.case("architect", name="KORIDOR")
+        b = self.case("mechanical", name="Corridor")
+        pins = {key: ("clinic", "Medical-Dental Clinic/fake.ifc", file_hash(folder / "source/fixture.json"))
+                for key, folder in (("architect", a), ("mechanical", b))}
+        with patch.dict(case_samples.SAMPLES, pins):
+            self.assertIn("buildingSMART International", cases.verify(b)["attribution"])
+            result = case_search.find(self.library, a, "101")
+            self.assertEqual(result["use"], "corridor")
+            self.assertIn(dict(case="mechanical", reason="sample_family"), result["excluded"])
+            with patch.object(case_samples, "urlopen", return_value=io.BytesIO(b"mechanical")), \
+                    patch("bsa.knowledge.case_features.ifc_features", side_effect=ValueError("broken mesh")):
+                with self.assertRaisesRegex(ValueError, "broken mesh"):
+                    case_samples.sample("mechanical", out)
+            self.assertFalse(out.exists())
+            with patch.object(case_samples, "urlopen", return_value=io.BytesIO(b"mechanical")), \
+                    patch("bsa.knowledge.case_features.ifc_features", return_value=revit_features(inventory("a"))):
+                receipt = case_samples.sample("mechanical", out)
+            self.assertEqual(Path(receipt["receipt"]), out / "case.json")
+            self.assertEqual(json.loads((out / "case.json").read_text(encoding="utf-8"))["rights"], "CC-BY-4.0")

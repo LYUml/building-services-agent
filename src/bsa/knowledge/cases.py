@@ -6,7 +6,7 @@ import shutil
 from bsa import workspace
 from bsa.module_contract import read_json
 from bsa.source_refs import file_hash
-from .case_samples import SAMPLES
+from .case_samples import SAMPLES, attribution
 
 RIGHTS = ("local-authorized", "host-sample", "CC-BY-4.0")
 SCHEMA = "bsa.model-case/1"
@@ -55,10 +55,18 @@ def extract(model, out, project, rights, source, *, architecture=None, revit=Non
     return publish(out, project, rights, source, evidence, features)
 
 
+def sample_identity(evidence):
+    return next(((family, path) for family, path, digest in SAMPLES.values()
+                 if digest in evidence["files"].values()), None)
+
+
 def publish(out, project, rights, source, evidence, features):
     from bsa.storey_issue import write
     network = features.pop("network")
-    identity = [name for name, _, digest in SAMPLES.values() if digest in evidence["files"].values()]
+    identity = sample_identity(evidence)
+    if identity:
+        source = attribution(*identity)
+        rights = "CC-BY-4.0"
     write(out / "network.json", network)
     write(out / "rooms.json", features)
     hashes = {name: file_hash(out / name) for name in ("rooms.json", "network.json")}
@@ -94,6 +102,10 @@ def load(folder):
             raise ValueError("Invalid Revit receipt")
     if set(case["data_sha256"]) != required or not evidence["files"]:
         raise ValueError("Incomplete model case")
+    identity = sample_identity(evidence)
+    if identity:
+        # A re-labelled receipt cannot bypass the cross-discipline exclusion or attribution.
+        case.update(sample_family=identity[0], rights="CC-BY-4.0", attribution=attribution(*identity))
     source = folder / "source"
     if source.resolve() != source:
         raise ValueError("Case sources must be local")
