@@ -2,6 +2,20 @@
 
 ### Engineering case retrieval
 
+The office issue now reuses the [maintained textalloc overlap kernel](../src/bsa/_cad/textalloc/upstream.json)
+under MIT in `storey_callouts.py`. It checks model-space rectangles before
+placing native room and leader notes, then recomputes text extents from the
+AutoCAD export with the installed ezdxf engine. The first two plots had 16
+of 44 text frames intersecting projected HVAC bounds. After moving the notes,
+the controls had no such intersections. Enlarged plot review also exposed
+a door arc over a terminal and an east-wall label overrun. The planner now
+tests reflection against door zones. The native view and detail author put
+the mark on the inside when needed. The DWG check rejected the earlier
+overrun and verified eight mark and flow labels on the regenerated detail.
+Door zones are a graphics screen only. The [qualification record](evidence/model-case-qualification.json)
+links the case counts and negative controls. A local stale-copy test also
+confirmed that a change to the access source invalidates the stored review.
+
 The floor planner and `case-find --scope layout` share the same cross-project
 filter, ranking and source checks. The Ifc2Graph storey and mesh adaptation,
 IfcOpenShell 0.8.5 world-coordinate vertex reader and Shapely projection are

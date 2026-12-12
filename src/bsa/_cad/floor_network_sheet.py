@@ -132,6 +132,9 @@ def recipe(native, checked):
             line(lo[:2],hi[:2],"M-EQUIP",t["uid"])
             line((lo[0],hi[1]),(hi[0],lo[1]),"M-EQUIP",t["uid"])
             tx,ty=(hi[0]+95,y+60) if y>(low+high)/2 else (x-380,lo[1]-145)
+            reserve = max(110*len(t["mark"]), 102*len(f'{t["flow_l_s"]:g} L/s'))
+            if tx + reserve + 95 > right:
+                tx = lo[0] - 95 - reserve
             label(tx,ty,t["mark"],110,source=t["uid"])
             label(tx,ty-145,f'{t["flow_l_s"]:g} L/s',102,source=t["uid"])
         main_port=next(p for p in vav["ports"] if p["direction"]=="Out")
@@ -266,6 +269,7 @@ def reconcile(native,verified,spec,reopened_dxf):
     from collections import defaultdict
     from decimal import Decimal
     import ezdxf
+    from ezdxf import bbox
     from .floor_network_check import require
 
     indexed={r["id"]:r["source"] for r in spec["entities"]}
@@ -277,12 +281,25 @@ def reconcile(native,verified,spec,reopened_dxf):
             actual[indexed[key]].append(e)
     elements={e["id"]:e for e in native["elements"]}
     checked=[]
+    terminal_labels = 0
     for branch in verified["branches"]:
         room=next(r for r in native["architecture"]["rooms"] if r["number"]==branch["room"])
         bounds=room["loops_mm"][0]
         west,south=min(p[0] for p in bounds),min(p[1] for p in bounds)
         east=max(p[0] for p in bounds)
+        north=max(p[1] for p in bounds)
         terms=[elements[k] for k in branch["terminals"]]
+        for term in terms:
+            labels = [e for e in actual[term["uid"]] if e.dxftype()=="TEXT" and
+                      west < e.dxf.insert.x < east and south < e.dxf.insert.y < north]
+            require(sorted(e.dxf.text for e in labels) == sorted([term["mark"], f'{term["flow_l_s"]:g} L/s']),
+                    "Missing room-specific diffuser mark or airflow label")
+            for label in labels:
+                ext = bbox.extents([label])
+                require(ext.has_data and west < ext.extmin.x and ext.extmax.x < east
+                        and south < ext.extmin.y and ext.extmax.y < north,
+                        "A reopened diffuser label crosses its room boundary")
+                terminal_labels += 1
         xs=[west,*sorted(t["xyz_mm"][0] for t in terms),east]
         expected=sorted([b-a for a,b in zip(xs,xs[1:])]+[east-west])
         dims=sorted(e.get_measurement() for e in actual[room["uid"]] if e.dxftype()=="DIMENSION")
@@ -315,4 +332,5 @@ def reconcile(native,verified,spec,reopened_dxf):
             checked.append(dict(tag=e["mark"],native_id=e["id"],width_mm=round(measured,3),
                                 flow_l_s=e["flow_l_s"],velocity_m_s=float(round(v,2))))
     return dict(checked_ducts=checked,checked_native_dimensions=4*len(verified["branches"]),
+                checked_terminal_labels=terminal_labels,
                 source_export_sha256=digest(Path(reopened_dxf)))

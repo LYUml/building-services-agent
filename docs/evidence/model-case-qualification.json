@@ -1,0 +1,185 @@
+{
+  "schema": "bsa.reference-qualification/1",
+  "counts": {
+    "clinic-hvac": {
+      "air_terminals": 440,
+      "assigned": 437,
+      "exceptions": {
+        "no_direct_ifc_space": 3
+      }
+    },
+    "gold": {
+      "air_terminals": 31,
+      "assigned": 22,
+      "exceptions": {
+        "outside_footprints": 2,
+        "outside_height": 7
+      }
+    },
+    "jp": {
+      "air_terminals": 153,
+      "assigned": 119,
+      "exceptions": {
+        "outside_height": 34
+      }
+    },
+    "sales": {
+      "air_terminals": 12,
+      "assigned": 12,
+      "exceptions": {}
+    },
+    "snow": {
+      "air_terminals": 509,
+      "assigned": 366,
+      "exceptions": {
+        "outside_footprints": 66,
+        "outside_height": 44,
+        "overlapping_prisms": 33
+      }
+    }
+  },
+  "unresolved": {
+    "no_direct_ifc_space": 3,
+    "outside_footprints": 68,
+    "outside_height": 85,
+    "overlapping_prisms": 33
+  },
+  "source_inventory": "docs/evidence/model-case-library.json",
+  "admission": [
+    {
+      "case": "base",
+      "expected": "pass",
+      "observed": "pass",
+      "published": true,
+      "observation_sha256": "a580f9df4805615f6ad3e20ba29d0cd2774947d6cbe20a42a86f3054cee3de74",
+      "model_sha256": "8896e212853791e842d36ccf406b76622812eead077b61a8fb05ea4707ad5c1c",
+      "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+      "checks": []
+    },
+    {
+      "case": "disconnected",
+      "expected": "fail",
+      "observed": "fail",
+      "published": false,
+      "observation_sha256": "ed626186753bfc981c464e3cd106ab30c816ac32438fc3291897e6f7f8b1627c",
+      "model_sha256": "6f1ba566507d1cc6e86ffba2e47c92bd622d24082c0b00161514740e7bd6b23b",
+      "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+      "checks": [
+        {
+          "check": "physical_path",
+          "status": "fail",
+          "components": [
+            "VAV-010",
+            "SA-010-1"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "redistributed",
+      "expected": "fail",
+      "observed": "fail",
+      "published": false,
+      "observation_sha256": "515dab13337a0c88146fb67f2db3a4e2d09e584f85b2e868f1aab67a663122ef",
+      "model_sha256": "17655e90f51ecc57199176561a447dab8e8663a44b407df964269c078fa28865",
+      "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+      "checks": [
+        {
+          "check": "terminal_duty",
+          "status": "fail",
+          "components": [
+            "SA-010-1"
+          ]
+        },
+        {
+          "check": "terminal_duty",
+          "status": "fail",
+          "components": [
+            "SA-010-2"
+          ]
+        }
+      ],
+      "observed_l_s": {
+        "SA-010-1": 55.0,
+        "SA-010-2": 45.0
+      },
+      "target_l_s": [
+        45,
+        55
+      ]
+    },
+    {
+      "case": "missing",
+      "expected": "pending",
+      "observed": "pending",
+      "published": false,
+      "observation_sha256": "a580f9df4805615f6ad3e20ba29d0cd2774947d6cbe20a42a86f3054cee3de74",
+      "model_sha256": "8896e212853791e842d36ccf406b76622812eead077b61a8fb05ea4707ad5c1c",
+      "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+      "checks": [
+        {
+          "check": "service_gap",
+          "status": "pending",
+          "components": [
+            "VAV-010"
+          ]
+        },
+        {
+          "check": "service_gap",
+          "status": "pending",
+          "components": [
+            "VAV-011"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "as-issued",
+      "expected": "fail",
+      "observed": "fail",
+      "published": false,
+      "observation_sha256": "163c4bdf60b14e172490579dfc1c2217dc7de7e2675f1a0f9c0e4333b5d40f13",
+      "model_sha256": "1e59c1a8fea837670e3bc8df260d902e4f754aaf0452acaba96c46fc82e77c7e",
+      "brief_sha256": "4da97833e88839540bcd419f50bc7f1dc753ee63fd79fa8e789b157e16aa7006",
+      "checks": [
+        {
+          "check": "service_gap",
+          "status": "fail",
+          "components": [
+            "VAV-010"
+          ]
+        },
+        {
+          "check": "service_gap",
+          "status": "fail",
+          "components": [
+            "VAV-011"
+          ]
+        }
+      ]
+    }
+  ],
+  "admitted_rooms": [
+    "010",
+    "011"
+  ],
+  "layout_evidence": {
+    "sales": {
+      "reviewed_native": 2,
+      "supply_pair_not_established": 14
+    },
+    "clinic_hvac": {
+      "ifc_geometry": 13,
+      "room_projection": 1,
+      "supply_pair_not_established": 249
+    }
+  },
+  "same_project": [
+    {
+      "case": "base",
+      "reason": "project_key"
+    }
+  ],
+  "altered_clearance_evidence": "rejected on verification",
+  "scope": "The five admission trials refer to one teaching floor. The independent Clinic HVAC layout supplies only a pair of relative XY positions. No unresolved terminal was assigned by inference."
+}

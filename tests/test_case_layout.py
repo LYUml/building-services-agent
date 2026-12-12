@@ -47,6 +47,36 @@ class CaseLayout(unittest.TestCase):
         self.assertIn("overlapping_takeoffs", result["candidates"][1]["problems"])
         self.assertIn("same_trunk_side", result["candidates"][1]["problems"])
 
+    def test_door_projection_flips_geometry_without_swapping_duties(self):
+        branch, hardware, match = fixture()
+        opening = dict(category="OST_Doors", xyz_mm=[1460, 3880, 0], width_mm=2440)
+        result = layout.fit(branch, (0, 0, 5900, 3800), hardware, [match], [opening])
+        self.assertIn("projected_door_zone", result["candidates"][1]["problems"])
+        self.assertEqual(result["selected"]["method"], "reflect_trunk")
+        self.assertLess(result["selected"]["xy_mm"][0][1], result["start_xy_mm"][1])
+        self.assertEqual(layout.target_duties(branch, hardware)["terminal_l_s"], [45, 55])
+
+    def test_office_label_checks_use_reopened_extents(self):
+        import ezdxf
+        from bsa.storey_callouts import exported_boxes, reserve
+        notes = [dict(key="room-1", text="Sales", xy_mm=[2000,2000])]
+        rooms = [dict(id=1, loops_mm=[[[0,0],[4200,0],[4200,4000],[0,4000]]])]
+        elements = [dict(id=11, bounds_mm=[[1900,1400,10],[2900,2100,15]])]
+        opening = dict(category="OST_Doors", xyz_mm=[950,2000,0], width_mm=1050)
+        doc = ezdxf.new()
+        label = doc.modelspace().add_mtext("Sales", dxfattribs={"insert":(2000,2000),"char_height":120})
+        bad = exported_boxes(doc, elements, notes, [opening])
+        self.assertEqual(bad["overlaps"][0]["element_ids"], [11])
+        result = reserve(notes, rooms, elements, [opening])
+        self.assertEqual(result[0]["status"], "pass")
+        label.dxf.insert = notes[0]["xy_mm"]
+        self.assertEqual(exported_boxes(doc, elements, notes, [opening])["status"], "pass")
+        label.dxf.insert = (850, 2000)
+        self.assertTrue(exported_boxes(doc, elements, notes, [opening])["overlaps"][0]["door_zone"])
+        label.text = "Stale"
+        with self.assertRaisesRegex(ValueError, "lines differ"):
+            exported_boxes(doc, elements, notes)
+
     def test_unverified_shape_and_mixed_hardware(self):
         self.assertIsNone(layout.hardware([], {"vav": 8, "terminal": 10}))
         term = dict(xyz_mm=[0, 0, 2400], type_id=10, bounds_mm=[[-305,-305,2380],[305,305,2500]],

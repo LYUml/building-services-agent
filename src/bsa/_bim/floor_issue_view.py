@@ -25,7 +25,10 @@ def labels(architecture, elements, branches):
             device = by_mark[terminal["tag"]]
             tx, ty = device["xyz_mm"][:2]
             diameter = device["ports"][0]["size_mm"][0]
-            notes.append(('{}\rD{:g} mm\r{:g} L/s'.format(device["mark"],diameter,device["flow_l_s"]), tx+385, ty+210))
+            label = '{}\rD{:g} mm\r{:g} L/s'.format(device["mark"],diameter,device["flow_l_s"])
+            width = 110*max(map(len,label.splitlines()))
+            x = tx+385 if tx+385+width+95 <= max(p[0] for p in loop) else tx-385-width
+            notes.append((label, x, ty+210))
     return notes, corners
 
 

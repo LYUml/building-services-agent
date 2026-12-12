@@ -14,6 +14,12 @@ break point, ceiling top, clearance basis and native critical sections. The
 [air design review reference](references/air-design.md) covers inputs, evidence,
 comparison boundaries and CLI replay.
 
+Use `bsa_admit_air_case` to put an authorised capture through the review gate
+for later reuse. Require `published=true` before treating its scoped rooms as
+reviewed. Check `bsa_audit_model_case` and inspect the `exceptions` section
+for unresolved room associations. A geometry-only IFC match does not establish
+design flow, service access or a continuous physical supply path.
+
 For supply-air plan labels, use `bsa_verify_duct_flow_labels` when a reopened
 DXF, an independently sourced airflow tree and the drawing layers are available.
 Pass centreline layers, label layers and justified endpoint and label tolerances

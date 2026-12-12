@@ -201,6 +201,7 @@ def office_selection(reopened, model, link, out, level_id):
     for e in data["elements"]:
         groups.setdefault(e["category"],[]).append((e["id"],e["uid"]))
     write(out,dict(schema="bsa.public-storey-selection/1",model_sha256=data["model_sha256"],level="Sales floor",level_id=level_id,office_title=True,
+                   openings=data["architecture"].get("openings", []),
                    model_file=model.name,architecture=link.stem,model_files={model.name:data["model_sha256"],
                    link.name:data["link_sha256"]},source_inventory_sha256=file_hash(reopened),members=groups))
 
@@ -257,19 +258,39 @@ def run(models,selection,out,*,revit,runner,autocad=None):
         recognized=storey_rooms.recognise(before["rooms"],out/"rooms")
         write(out/"room-areas.json",recognized)
         work=make_work(before,recognized,out)
-        if read(index).get("office_title"):work["office_title"]="Sales Office"
+        if read(index).get("office_title"):
+            from .storey_callouts import reserve
+            work["office_title"]="Sales Office"
+            openings = read(index).get("openings", [])
+            work["note_reservations"] = reserve(work["notes"], before["rooms"], before["elements"], openings)
+            if any(r["status"] != "pass" for r in work["note_reservations"]):
+                write(out/"pending-labels.json", work["note_reservations"])
+                raise ValueError("No clear office label placement. See pending-labels.json")
         write(job["work"],work)
     except Exception as exc:
         (out/"planning-error.txt").write_text(str(exc),encoding="utf-8")
+        revit_batch.wait_for_exit(proc, timeout=120)
         raise
-    native=revit_batch.wait(job["receipt"],proc,600)
-    exit_code=revit_batch.wait_for_exit(proc)
+    try:
+        native=revit_batch.wait(job["receipt"],proc,600)
+    finally:
+        exit_code=revit_batch.wait_for_exit(proc, timeout=120)
     if not native.get("saved_closed_reopened"):raise ValueError("Missing native save and reopen receipt")
     sheets=read(job["sheets"])
     result=compare(before,read(job["after"]),sheets,work)
     if autocad:
         from .storey_sheet_check import verify
         result["cad"]=verify(job["plots"],sheets,work,out/"cad",autocad)
+        if work.get("note_reservations"):
+            import ezdxf
+            from .storey_callouts import exported_boxes
+            plan, = [sheet for sheet in sheets if sheet["number"] == work["plan_sheet"]]
+            doc = ezdxf.readfile(out / "cad" / str(plan["id"]) / "source-export.dxf")
+            audit = exported_boxes(doc, before["elements"], work["notes"], openings)
+            write(out / "callout-review.json", audit)
+            if audit["status"] != "pass":
+                raise ValueError("Overlap on the reopened plan. See callout-review.json")
+            result["callout_review"] = audit
     result.update(model_sha256=file_hash(job["issued"]),application=native["application"],issued=job["issued"],revit_exit_code=exit_code,
                   native_plot=str(out/"plots"/"Mechanical floor issue.pdf"))
     write(out/"storey-issue.json",result)

@@ -49,7 +49,7 @@ def target_duties(branch, equipment):
                 discharge_velocity_m_s=round(sum(flows)*1000/(w*h), 5))
 
 
-def assess(points, bounds, start, end_x, equipment):
+def assess(points, bounds, start, end_x, equipment, doors=()):
     """Plan-distance proxies only. Saved native lengths and critical losses are reviewed later."""
     x0, y0, x1, y1 = bounds
     radius = equipment["half_face_mm"]
@@ -61,6 +61,9 @@ def assess(points, bounds, start, end_x, equipment):
             errors.append("face_outside_bay")
         if not start[0]+diameter/2 < x < end_x-diameter/2:
             errors.append("takeoff_outside_trunk")
+        if any(left-radius < x < right+radius and bottom-radius < y < top+radius
+               for left, bottom, right, top in doors):
+            errors.append("projected_door_zone")
     if offsets[0]*offsets[1] >= 0:
         errors.append("same_trunk_side")
     if abs(points[1][0]-points[0][0]) <= diameter:
@@ -77,13 +80,15 @@ def assess(points, bounds, start, end_x, equipment):
                 farthest_corner_mm=max(min(math.dist(c, p) for p in points) for c in corners))
 
 
-def fit(branch, bounds, equipment, matches):
+def fit(branch, bounds, equipment, matches, openings=()):
     """Keep the original as a candidate and require shorter reach without worse spatial spread."""
     x0, y0, x1, y1 = bounds
     width, depth = x1-x0, y1-y0
     start = [a+b for a, b in zip(branch["vav_mm"][:2], equipment["outlet_offset_mm"])]
     end = branch["main_end_x_mm"]
-    baseline = assess([t["xy_mm"] for t in branch["terminals"]], bounds, start, end, equipment)
+    from .storey_callouts import door_boxes
+    doors = list(door_boxes(openings))
+    baseline = assess([t["xy_mm"] for t in branch["terminals"]], bounds, start, end, equipment, doors)
     options = []
     for index, ref in enumerate(matches):
         pair = ref["reference"]["layout_evidence"]["supply_pair"]
@@ -94,8 +99,9 @@ def fit(branch, bounds, equipment, matches):
         reach = max(abs(uv[0][1]-uv[1][1])*depth/2,
                     400 + equipment["trunk_mm"][0]/2 + 1.5*equipment["neck_mm"])
         routed = [[start[0]+u*(end-start[0]), start[1]+math.copysign(reach, v-.5)] for u, v in uv]
-        for mode, points in (("direct", literal), ("fit_trunk", routed)):
-            row = assess(points, bounds, start, end, equipment)
+        mirrored = [[x, 2*start[1]-y] for x,y in routed]
+        for mode, points in (("direct", literal), ("fit_trunk", routed), ("reflect_trunk", mirrored)):
+            row = assess(points, bounds, start, end, equipment, doors)
             if row["separation_mm"] < baseline["separation_mm"]:
                 row["problems"].append("closer_outlets")
             if row["farthest_corner_mm"] > baseline["farthest_corner_mm"]:
@@ -104,7 +110,8 @@ def fit(branch, bounds, equipment, matches):
                 row["problems"].append("no_reach_saving")
             options.append(dict(source_index=index, method=mode, **row))
     accepted = [r for r in options if not r["problems"]]
-    selected = min(accepted, key=lambda r: (r["total_reach_mm"], r["farthest_corner_mm"], r["source_index"]),
+    selected = min(accepted, key=lambda r: (round(r["total_reach_mm"], 3), r["source_index"], r["method"] == "reflect_trunk",
+                                             r["farthest_corner_mm"]),
                    default=None)
     return dict(baseline=baseline, candidates=options, selected=selected, start_xy_mm=start)
 
@@ -131,7 +138,7 @@ def plan(library, project, inventory, branch, room, bounds, type_ids, rules=None
     decision.update(hardware=equipment, recalculated=target_duties(branch, equipment))
     if not search["matches"]:
         return decision
-    result = fit(branch, bounds, equipment, search["matches"])
+    result = fit(branch, bounds, equipment, search["matches"], inventory["architecture"].get("openings", []))
     decision["screen"] = result
     choice = result["selected"]
     if choice is None:

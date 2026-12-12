@@ -22,6 +22,14 @@ terminal and port evidence with `bsa_inspect_model_case`. Preserve attribution
 and report empty matches. Recalculate flows, geometry and access for the new
 building. [Case retrieval and checks](../../../benchmarks/model-cases/README.md)
 
+For two-outlet bays use `scope="layout"` for screened placement geometry and
+`scope="reviewed"` for rooms whose source air design review can be replayed.
+Keep these scopes separate. The office issuer searches the project's
+`library/` when present. For other supported bays, supply the library and
+stable project key to `bsa_plan_native_floor_branches`. Respect a fixed
+placement. Review rejected alternatives and compare saved lengths and duties
+before claiming an improvement. Never transfer the source airflow or pressure.
+
 Use `bsa coordination terminal-product` for saved GRD selections, `lighting-sheet` for a two-page English DIALux room summary, and `fan-curves` for the TCF M300 native vector chart. The installed source also provides view packing, callout placement and CAD schedule editing. Match the page, unit and calculation surface before carrying any value into a project issue.
 
 For a supply-duct plan or revision, trace flow from the source to each specified
