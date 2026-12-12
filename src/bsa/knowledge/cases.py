@@ -118,6 +118,7 @@ def load(folder):
         raise ValueError("Case counts disagree")
     for room in features["rooms"]:
         room.pop("review", None)
+        room.pop("layout_evidence", None)
     if "admission" in evidence:
         from .case_admission import replay
         result = replay(folder, evidence, features)

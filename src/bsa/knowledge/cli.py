@@ -40,7 +40,7 @@ def configure(subparsers):
     command.add_argument("library", type=Path)
     command.add_argument("--target", type=Path, required=True)
     command.add_argument("--room", required=True, help="Target room UID or unambiguous room number")
-    command.add_argument("--scope", choices=("rooms","air","supply","reviewed"), default="air")
+    command.add_argument("--scope", choices=("rooms","air","supply","reviewed","layout"), default="air")
     command.add_argument("--limit", type=int, default=5)
     command.add_argument("--max-area-ratio", type=float, default=2.0)
     command = commands.add_parser('build')

@@ -2,6 +2,25 @@
 
 ### Engineering case retrieval
 
+The floor planner and `case-find --scope layout` share the same cross-project
+filter, ranking and source checks. The Ifc2Graph storey and mesh adaptation,
+IfcOpenShell 0.8.5 world-coordinate vertex reader and Shapely projection are
+reused. BSA checks explicit space and port relations, horizontal supply
+bodies, elevation, overlap and containment. Thirteen of fourteen candidate
+pairs in the Clinic HVAC example passed this geometry-only screen. Native
+pairs need the replayed air review. No reference contributes target flows.
+
+The source bearing and outlet location come from a matching target VAV
+symbol. BSA fits the pair to the available trunk, keeping the native
+400 mm flex approach and checking the spacing and room-corner distances.
+In the first default-library MCP issue both direct mappings from Clinic 2D11
+failed. Both fitted pairs passed. Independent RVT recapture and the drawing
+grader measured 11.069699 m of duct against 11.837513 m in the control.
+The two critical losses were 79.4725 and 79.4740 Pa. The changed terminal
+locations preclude a fixed-station pressure comparison. These are layout
+observations, with no inferred energy saving. All 79 targeted tests passed.
+The first whole-floor plot revealed a callout over the moved diffuser.
+
 The admission gate reuses the existing NetworkX port path implementation,
 the source-linked air brief reader, face-host and service-space checks and
 native critical-section reconciliation. A connected component alone cannot

@@ -92,7 +92,7 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
 
     @server.tool(annotations=read)
     def bsa_find_model_cases(library:str,target:str,room:str,scope:str="air",limit:int=5,max_area_ratio:float=2.0)->dict[str,Any]:
-        """Rank other projects by room use and geometry. Scopes: rooms, air, supply (positive Revit flow with contact), reviewed (replayed scoped native review). Recalculate target duties independently."""
+        """Rank other projects by room use and geometry. Scopes: rooms, air, supply (Revit contact and flow), reviewed (native review), layout (checked pair geometry). Recalculate duties independently."""
         return invoke("bsa.knowledge.case_search.find",local(library),local(target),room,
                       scope=scope,limit=limit,max_area_ratio=max_area_ratio)
 
@@ -136,12 +136,12 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
                       revit=revit,runner=pyrevit_runner,autocad=options["autocad"])
 
     @server.tool(annotations=write)
-    def bsa_issue_public_vav_floor(out:str,models:str|None=None)->dict[str,Any]:
-        """Recognize the complete public office floor, author the scheduled native VAV branches, save and reopen the RVT and issue the drawings with the configured local hosts."""
+    def bsa_issue_public_vav_floor(out:str,models:str|None=None,library:str|None=None,without_cases:bool=False)->dict[str,Any]:
+        """Issue and reopen the native office floor and drawings. Search library/ by default or specify a local library. Use without_cases for a control run."""
         if not (revit and pyrevit_runner and options.get("autocad")):
             raise ValueError("The office issue needs the configured Revit, private runner and AutoCAD hosts")
         return invoke("bsa.public_floor.issue",local(out),revit=revit,runner=pyrevit_runner,autocad=options["autocad"],
-                      models=local(models) if models else None)
+                      models=local(models) if models else None,library=local(library) if library else None,without_cases=without_cases)
 
     @server.tool(annotations=write)
     def bsa_issue_revit_storey(models:str,selection:str,out:str)->dict[str,Any]:
@@ -234,11 +234,12 @@ def create_server(*,execute_options=None,pdftoppm=None,report_font=None,fds_rele
                       plan=local(plan) if plan else None)
 
     @server.tool(annotations=write)
-    def bsa_plan_native_floor_branches(inventory:str,model:str,brief:str,mapping:str,out:str,placement_input:str|None=None)->dict[str,Any]:
-        """Recognise actual linked room and ceiling bays and plan two-terminal VAV branches with design flows."""
+    def bsa_plan_native_floor_branches(inventory:str,model:str,brief:str,mapping:str,out:str,placement_input:str|None=None,library:str|None=None,project:str|None=None)->dict[str,Any]:
+        """Plan two-outlet VAV branches from linked rooms and target duties. Supply a library and stable project key to test independent diffuser layouts."""
         runtime=options.get('module_runtime') or {}
         return invoke('bsa.floor_branches.plan',local(inventory),local(model),local(brief),local(mapping),local(out),
-                      upstream=runtime.get('upstream'),deps=runtime.get('deps'),placement_input=local(placement_input) if placement_input else None)
+                      upstream=runtime.get('upstream'),deps=runtime.get('deps'),placement_input=local(placement_input) if placement_input else None,
+                      library=local(library) if library else None,project=project)
 
     @server.tool(annotations=read)
     def bsa_check_native_floor(inventory:str,reopened:str,brief:str,model:str)->dict[str,Any]:

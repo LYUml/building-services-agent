@@ -60,7 +60,7 @@ def eligible(room, scope):
         return False
     if scope == "rooms":
         return True
-    if scope == "air":
+    if scope in ("air", "layout"):
         return bool(room["terminals"])
     if scope == "reviewed":
         return room.get("review", {}).get("status") == "pass"
@@ -95,6 +95,8 @@ def rank(target, candidates, limit):
                         examples=sorted(terminals, key=lambda t: (t["system"] != "SupplyAir", t["uid"]))[:4])
         if "review" in room:
             observed["native_review"] = room["review"]
+        if "layout_evidence" in room:
+            observed["layout_evidence"] = room["layout_evidence"]
         matches.append(dict(project=case["project"], case=case["directory"], score=round(score, 6),
             room=describe(room), reference=observed, attribution=case["attribution"], rights=case["rights"],
             files=case["evidence"]["files"], network_basis=case["network_basis"],
@@ -109,9 +111,9 @@ def find(library, target, room, *, scope="air", limit=5, max_area_ratio=2.0):
     library = Path(library).resolve()
     if not library.is_dir() or not workspace.allowed(library):
         raise ValueError("Select a project library directory")
-    if (type(limit) is not int or not 1 <= limit <= 20 or scope not in ("rooms", "air", "supply", "reviewed")
+    if (type(limit) is not int or not 1 <= limit <= 20 or scope not in ("rooms", "air", "supply", "reviewed", "layout")
             or type(max_area_ratio) not in (int, float) or not 1 <= max_area_ratio <= 10):
-        raise ValueError("Use rooms, air, supply or reviewed, limit 1–20 and area ratio 1–10")
+        raise ValueError("Use rooms, air, supply, reviewed or layout, limit 1–20 and area ratio 1–10")
     current = load(target)
     selected = [r for r in current["rooms"] if r["uid"] == room]
     if not selected:
@@ -119,6 +121,14 @@ def find(library, target, room, *, scope="air", limit=5, max_area_ratio=2.0):
     if len(selected) != 1:
         raise ValueError("Specify a unique target room UID or number")
     query = selected[0]
+    return select(library, current, query, scope=scope, limit=limit, max_area_ratio=max_area_ratio)
+
+
+def select(library, current, query, *, scope, limit, max_area_ratio):
+    """Run the identical holdout and ranking rules on an index or live native inventory."""
+    library = Path(library).resolve()
+    if not library.is_dir() or not workspace.allowed(library):
+        raise ValueError("Select a project library directory")
     if not eligible(query, "rooms") or not use(query):
         raise ValueError("Confirm target room geometry and unambiguous use before searching")
     excluded, candidates, rejected = [], [], Counter()
@@ -132,8 +142,9 @@ def find(library, target, room, *, scope="air", limit=5, max_area_ratio=2.0):
         if reason or identity in seen:
             excluded.append(dict(case=folder.name, reason=reason or "duplicate_source"))
             continue
-        if scope != "reviewed" or "admission" in case["evidence"]:
+        if scope not in ("reviewed", "layout") or "admission" in case["evidence"] or case.get("ifc_project"):
             seen.add(identity)
+        shortlist = []
         for reference in case["rooms"]:
             if use(reference) != use(query):
                 rejected["other_use"] += 1
@@ -142,7 +153,18 @@ def find(library, target, room, *, scope="air", limit=5, max_area_ratio=2.0):
             elif not 1/max_area_ratio <= reference["area_m2"]/query["area_m2"] <= max_area_ratio:
                 rejected["area_outside_filter"] += 1
             else:
-                candidates.append((case, reference))
+                shortlist.append(reference)
+        if scope == "layout":
+            from .layout_patterns import evaluate
+            decisions = evaluate(folder, case, shortlist)
+            for reference in shortlist:
+                assessment = decisions[reference["uid"]]
+                if assessment["status"] == "pass":
+                    candidates.append((case, dict(reference, layout_evidence=assessment)))
+                else:
+                    rejected[assessment["reason"]] += 1
+        else:
+            candidates.extend((case, reference) for reference in shortlist)
     result = rank(query, candidates, limit)
     return dict(schema="bsa.case-matches/1", target=describe(query), target_project=current["project"],
                 use=use(query), scope=scope, max_area_ratio=max_area_ratio, eligible=len(candidates),

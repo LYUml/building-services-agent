@@ -79,8 +79,16 @@ def wait_for(path, target, process, timeout):
         time.sleep(0.5)
 
 
-def issue(target, *, revit, autocad, archive=None, runner=None, models=None):
+def issue(target, *, revit, autocad, archive=None, runner=None, models=None, library=None, without_cases=False):
     target = Path(target).resolve()
+    if library is not None and without_cases:
+        raise ValueError("Choose either a reference library or the comparison without cases")
+    if library is None and not without_cases:
+        default = (workspace.project_root() or workspace.ROOT / "runs") / "library"
+        if default.is_dir():
+            library = default
+    if library is not None and (not workspace.allowed(library) or not Path(library).is_dir()):
+        raise ValueError("Use an existing library in the selected workspace")
     if not all(Path(host).is_file() for host in (revit, autocad)):
         raise ValueError("Existing Revit and AutoCAD Core Console installations required")
     if runner:
@@ -93,14 +101,20 @@ def issue(target, *, revit, autocad, archive=None, runner=None, models=None):
         print(f"Opening a dedicated Revit sample. If Dynamo asks, open and run {target / 'Issue floor.dyn'}.", flush=True)
         process = subprocess.Popen([str(revit), str(journal)], cwd=target)
     before, reopened = target / "inventory.json", target / "reopened.json"
-    wait_for(before, target, process, 600)
     try:
+        wait_for(before, target, process, 600)
         if runner:
             from . import storey_rooms
             rooms=storey_rooms.recognise(json.loads(before.read_text(encoding="utf-8"))["architecture"]["rooms"],
                                         target/"all-office-rooms")
             (target/"all-room-areas.json").write_text(json.dumps(rooms,indent=2),encoding="utf-8")
-        planned = floor_branches.plan(before, model, SOURCE / "brief.json", SOURCE / "family-map.json", target / "rooms")
+        rules = None
+        if library is not None:
+            rules = dict(uses={"010": "office", "011": "office"},
+                         basis="Sales Office benchmark assumption. Treat Sales 010 and 011 as office workspaces "
+                               "only for comparing diffuser positions. Retain the original terminal schedule.")
+        planned = floor_branches.plan(before, model, SOURCE / "brief.json", SOURCE / "family-map.json", target / "rooms",
+                                      library=library, project="sales-office", layout_rules=rules)
         temporary = target / "reviewed-plan.tmp"
         temporary.write_text(json.dumps(planned, allow_nan=False), encoding="utf-8")
         temporary.rename(target / "reviewed-plan.json")
@@ -114,20 +128,28 @@ def issue(target, *, revit, autocad, archive=None, runner=None, models=None):
         moves = floor_issue_review.corrections(first,planned)
         temporary.write_text(json.dumps(moves,allow_nan=False),encoding="utf-8")
         temporary.rename(target/"corrections.json")
+        wait_for(target / "native.json", target, process, 300)
     except Exception as exc:
         (target / "planning-error.txt").write_text(str(exc), encoding="utf-8")
         raise
-    wait_for(target / "native.json", target, process, 300)
-    if runner:
-        author_exit_code = revit_batch.wait_for_exit(process)
+    finally:
+        if runner:
+            author_exit_code = revit_batch.wait_for_exit(process, timeout=120)
     final = review(target/"design-after.json")
     (target/"final-review.json").write_text(json.dumps(final,indent=2),encoding="utf-8")
     if final["status"] != "pass":
         raise ValueError("Saved design did not pass reinspection. See final-review.json")
+    if library is not None:
+        from . import case_layout
+        checked = case_layout.verify(planned, floor_branches.read(reopened))
+        floor_branches.write(target/"case-readback.json", checked)
     result = floor_network_sheet.run(before, reopened, SOURCE / "brief.json", model, target / "issue", autocad=autocad)
     receipt=dict(model=str(model), drawing=str(target / "issue" / "sheet" / "Drawing.dwg"),
                 evidence=str(target / "issue" / "floor-sheet.json"),
                 physical_links=result["model"]["physical_links"], design_status=final["status"], corrections=moves)
+    if library is not None:
+        receipt["case_results"] = [dict(room=r["room"], outcome=r["outcome"]) for r in planned["case_decisions"]]
+        receipt["case_readback"] = checked
     if runner:
         from . import storey_issue
         receipt["revit_exit_code"] = author_exit_code
@@ -146,5 +168,8 @@ if __name__ == "__main__":
     parser.add_argument("--autocad", type=Path, required=True)
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--runner", type=Path, help="Pinned job-local pyRevitRunner assembly")
+    parser.add_argument("--library", type=Path)
+    parser.add_argument("--without-cases", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(issue(args.out, revit=args.revit, autocad=args.autocad, archive=args.archive, runner=args.runner), indent=2))
+    print(json.dumps(issue(args.out, revit=args.revit, autocad=args.autocad, archive=args.archive, runner=args.runner,
+                           library=args.library, without_cases=args.without_cases), indent=2))

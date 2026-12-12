@@ -99,7 +99,8 @@ def reviewed_points(binding,model,source,work):
                          floor_sha256=spec["floor_export"]["sha256"],placement_sha256=spec["placement"]["sha256"])
 
 
-def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None, placement_input=None):
+def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None, placement_input=None,
+         library=None, project=None, layout_rules=None):
     from shapely.geometry import Point, Polygon
     source, work, family = (read(p) for p in (inventory, brief, mapping))
     out = Path(out).resolve()
@@ -110,10 +111,13 @@ def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None, pla
         raise ValueError("The native inventory must describe the selected model")
     if source.get("model_sha256") and source["model_sha256"]!=digest(model):
         raise ValueError("Working model changed since its native inventory")
+    if library is not None and (not project or placement_input):
+        raise ValueError("Case planning requires a project key and cannot override an explicit placement")
     proposals,provenance=reviewed_points(placement_input,model,source,work) if placement_input else ({},None)
     out.mkdir(parents=True,exist_ok=False)
     architecture = source["architecture"]
     rows = []
+    decisions = []
     for number, flows in work["room_duties_l_s"].items():
         if len(flows)!=2 or any(type(q) not in (float,int) or not math.isfinite(q) or q<=0 for q in flows):
             raise ValueError("Each room needs two positive terminal duties in L/s")
@@ -153,10 +157,16 @@ def plan(inventory, model, brief, mapping, out, *, upstream=None, deps=None, pla
         rows.append(dict(tag=tag,room_uid=room["uid"],room_number=number,area_m2=recognised["floor_area_m2"],
                     ceiling_id=ceilings[0]["id"],ceiling_z_mm=z,vav_mm=vav,
                     main_end_x_mm=x1-450,terminals=terms))
+        if library is not None:
+            from . import case_layout
+            decisions.append(case_layout.plan(library, project, source, rows[-1], room, polygon.bounds,
+                                              family["type_ids"], layout_rules or work.get("layout_rules")))
     result = dict(schema="bsa.floor-branches/1",model_sha256=digest(model),link_sha256=source["link_sha256"],
                   inventory_sha256=digest(Path(inventory)),brief_sha256=digest(Path(brief)),mapping_sha256=digest(Path(mapping)),
                   level_id=family["level_id"],system_duct_id=family["system_duct_id"],type_ids=family["type_ids"],branches=rows)
     if provenance:
         result["placement_source"]=provenance
+    if decisions:
+        result["case_decisions"] = decisions
     write(out/"plan.json",result)
     return result

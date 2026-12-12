@@ -107,6 +107,10 @@ def configure(sub):
     for name in ('issue-office','issue-storey'):
         issue=commands.add_parser(name,help='Issue and reopen native storey drawings using the configured local hosts')
         issue.add_argument('--models',required=name=='issue-storey',type=Path)
+        if name == 'issue-office':
+            options = issue.add_mutually_exclusive_group()
+            options.add_argument('--library',type=Path)
+            options.add_argument('--without-cases',action='store_true')
         if name=='issue-storey':issue.add_argument('--selection',required=True,type=Path)
         for option in ('out','revit','runner','autocad'):issue.add_argument('--'+option,required=True,type=Path)
     read_storey=commands.add_parser('read-storey',help='Read the whole native storey through the Revit MCP bridge')
@@ -163,6 +167,8 @@ def configure(sub):
     plan.add_argument('--out',type=Path,required=True)
     for name in ('moosas-upstream','moosas-deps'):plan.add_argument('--'+name,type=Path)
     plan.add_argument('--placement-input',type=Path,help='Model-bound floor export and point proposal with ordered diffuser indices')
+    plan.add_argument('--library',type=Path)
+    plan.add_argument('--project',help='Stable target project key for cross-project layout retrieval')
     check=commands.add_parser('floor-check',help='Reconcile the reopened native floor against the original and issued duties')
     for name in ('inventory','reopened','brief','model'):check.add_argument(name,type=Path)
     sheet=commands.add_parser('floor-sheet',help='Draw the reviewed native supply branches with actual duct sizes and terminal flows')
@@ -192,7 +198,8 @@ def dispatch(args):
         result=prepare_views(args.geometry,args.inventory,args.out)
     elif args.operation=='issue-office':
         from .public_floor import issue
-        result=issue(args.out,models=args.models,revit=args.revit,runner=args.runner,autocad=args.autocad)
+        result=issue(args.out,models=args.models,revit=args.revit,runner=args.runner,autocad=args.autocad,
+                     library=args.library,without_cases=args.without_cases)
     elif args.operation=='issue-storey':
         from .storey_issue import run
         result=run(args.models,args.selection,args.out,revit=args.revit,runner=args.runner,autocad=args.autocad)
@@ -232,7 +239,7 @@ def dispatch(args):
     elif args.operation=='floor-plan':
         from .floor_branches import plan
         result=plan(args.inventory,args.model,args.brief,args.mapping,args.out,upstream=args.moosas_upstream,deps=args.moosas_deps,
-                    placement_input=args.placement_input)
+                    placement_input=args.placement_input, library=args.library, project=args.project)
     elif args.operation=='floor-check':
         from .floor_network_check import check
         result=check(args.inventory,args.reopened,args.brief,args.model)
